@@ -1547,6 +1547,7 @@ window.__ModuleLoader__.load({
       const [cardTitle, setCardTitle] = useState('')
       const [cardPoint, setCardPoint] = useState('')
       const [cardBody, setCardBody] = useState('')
+      const [folder, setFolder] = useState('')
       const [notice, setNotice] = useState('')
 
       const load = useCallback(async () => {
@@ -1561,6 +1562,19 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => { load() }, [load])
+
+      // 网盘客户端下好文件后，直接指向那个文件夹批量登记
+      const importFolder = async () => {
+        try {
+          if (folder.trim() === '') throw new Error('先填文件夹路径')
+          const result = await postJson(API + '/resources/folder', { dir: folder.trim(), subject: cardSubject })
+          setNotice(result.line)
+          setFolder('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
 
       const addResource = async () => {
         try {
@@ -1614,6 +1628,15 @@ window.__ModuleLoader__.load({
             h('input', { style: styles.input, placeholder: '磁盘绝对路径（会话里上传的 PDF 可直接贴），会自动复制进 库根/资料/', value: file, onChange: e => setFile(e.target.value) }),
             h('textarea', { style: { ...styles.input, width: '100%', minWidth: 0, height: 60, fontFamily: 'inherit' }, placeholder: '摘要（会话抽完 PDF 后贴进来）', value: summary, onChange: e => setSummary(e.target.value) }),
             h('div', null, h('button', { style: styles.buttonPrimary, onClick: addResource }, '登记资料'))),
+          h('div', { style: { ...styles.toolbar, marginTop: 10 } },
+            h('input', {
+              style: { ...styles.input, flex: '1 1 320px' },
+              placeholder: '网盘下载好的文件夹路径，如 C:/Users/你/Downloads/专升本资料',
+              value: folder,
+              onChange: event => setFolder(event.target.value),
+            }),
+            h('button', { style: styles.button, onClick: importFolder }, '从文件夹批量登记'),
+            h('span', { style: styles.muted }, '只记索引，不复制文件')),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
@@ -1625,7 +1648,7 @@ window.__ModuleLoader__.load({
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resources.map(item => h('tr', { key: item.id },
                 h('td', { style: styles.td }, item.title),
-                h('td', { style: { ...styles.td, ...styles.mono } }, item.file || '—'),
+                h('td', { style: { ...styles.td, ...styles.mono } }, item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—')),
                 h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
                 h('td', { style: { ...styles.td, width: 170 } },
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
