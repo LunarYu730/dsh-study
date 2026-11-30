@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.4.2 — 2026-11-30
+
+- 修复：install.sh / patch-profile.mjs / check-schema.mjs / selftest.mjs 里写死了作者本机绝对路径
+- 现在全部按脚本自身位置推导仓库根，别人 clone 下来直接可用
+- selftest.mjs 补上缺失的 `import path`（1.4.1 里跑会 ReferenceError）
 ## 1.4.1 — 2026-11-30
 
 - 修复：31 个工具的 parameters 不是合法 JSON Schema（属性里写 `required: true`），会被 provider 整串拒绝

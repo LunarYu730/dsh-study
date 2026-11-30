@@ -2,6 +2,8 @@
  * 端到端自检：用临时档案把每个接口都走一遍，最后切回原档案并还原库根。
  * 只依赖 fetch，跑在宿主外部（node scripts/selftest.mjs）。
  */
+import path from 'node:path'
+
 const BASE = 'http://127.0.0.1:50525/dsh-study/api'
 const results = []
 
@@ -29,7 +31,8 @@ const scratchId = 'selftest-' + stamp
 const original = await call('GET /profiles (before)', '/profiles')
 const originalRoot = original ? original.libraryRoot : ''
 const originalActive = original ? original.active : 'author'
-const scratchRoot = 'C:/Users/a3093/Desktop/edu/dsh-study/.selftest-library'
+const repoRoot = path.resolve(import.meta.dirname, '..')
+const scratchRoot = path.join(repoRoot, '.selftest-library')
 
 await call('GET /health', '/health')
 await call('GET /overview', '/overview')

@@ -1,5 +1,9 @@
+import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-const mod = await import(pathToFileURL('C:/Users/a3093/Desktop/edu/dsh-study/index.js').href)
+
+// 仓库根目录由脚本位置推出，不写死任何人的本机路径
+const repoRoot = path.resolve(import.meta.dirname, '..')
+const mod = await import(pathToFileURL(path.join(repoRoot, 'index.js')).href)
 const tools = []
 const ctx = {
   logger: { info() {}, warn() {}, error() {} },

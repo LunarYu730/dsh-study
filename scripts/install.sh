@@ -2,7 +2,9 @@
 # 把 dsh-study 装进 Desktop profile（回滚：uninstall.sh）
 set -uo pipefail
 PROFILE="$HOME/.dsh/profiles/desktop"
-SRC_WIN='C:\Users\a3093\Desktop\edu\dsh-study'
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+SRC_WIN="$(cygpath -w "$REPO_DIR" 2>/dev/null || printf '%s' "$REPO_DIR")"
+SPEC="$(printf '%s' "$SRC_WIN" | sed 's#\\#/#g')"
 LINK="$PROFILE/node_modules/dsh-study"
 TS=$(date +%Y%m%d-%H%M%S)
 
@@ -17,13 +19,13 @@ if [ -e "$LINK" ]; then
   echo "== link already present: $LINK"
 else
   echo "== creating junction"
-  node "$(dirname "$0")/link.mjs" 'C:/Users/a3093/Desktop/edu/dsh-study' "$LINK" || { echo "link failed"; exit 1; }
+  node "$(dirname "$0")/link.mjs" "$SPEC" "$LINK" || { echo "link failed"; exit 1; }
 fi
 
 if [ -f "$LINK/package.json" ]; then echo "== junction ok"; else echo "== junction MISSING"; exit 1; fi
 
 echo "== patching package.json"
-node "$(dirname "$0")/patch-profile.mjs" "$PROFILE" add 'file:C:/Users/a3093/Desktop/edu/dsh-study' || exit 1
+node "$(dirname "$0")/patch-profile.mjs" "$PROFILE" add "file:$SPEC" || exit 1
 
 if grep -q -- '- id: dsh-study' "$PROFILE/cordis.patch.yml"; then
   echo "== patch layer already lists dsh-study"

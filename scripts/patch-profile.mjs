@@ -4,6 +4,11 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+// 默认 spec 用仓库自身位置，避免写死本机路径
+const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const defaultSpec = 'file:' + repoDir.split(path.sep).join('/')
 
 const [profileDir, action, spec] = process.argv.slice(2)
 if (!profileDir || !action) {
@@ -19,7 +24,7 @@ const bundles = Array.isArray(pkg.dsh.profile.bundles) ? pkg.dsh.profile.bundles
 const without = bundles.filter(name => name !== 'dsh-study')
 
 if (action === 'add') {
-  pkg.dependencies['dsh-study'] = spec || 'file:C:/Users/a3093/Desktop/edu/dsh-study'
+  pkg.dependencies['dsh-study'] = spec || defaultSpec
   without.push('dsh-study')
 } else {
   delete pkg.dependencies['dsh-study']
