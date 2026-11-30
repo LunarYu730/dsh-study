@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
     const module = { exports: {} }
     const React = require('react')
     const h = React.createElement
-    const { useCallback, useEffect, useMemo, useState } = React
+    const { useCallback, useEffect, useMemo, useRef, useState } = React
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
@@ -503,6 +503,7 @@ window.__ModuleLoader__.load({
       const [view, setView] = useState(null)
       const [tasks, setTasks] = useState(null)
       const [mastery, setMastery] = useState(null)
+      const [modules, setModules] = useState(null)
       const [notice, setNotice] = useState('')
       const [error, setError] = useState(null)
       const [editing, setEditing] = useState('')
@@ -520,12 +521,14 @@ window.__ModuleLoader__.load({
 
       const load = useCallback(async () => {
         try {
-          const [data, taskData, masteryData] = await Promise.all([
+          const [data, taskData, masteryData, wordsData, typingData, bankData] = await Promise.all([
             getJson(API + '/overview'), getJson(API + '/tasks'), getJson(API + '/mastery'),
+            getJson(API + '/words'), getJson(API + '/typing/stats'), getJson(API + '/questions?limit=1'),
           ])
           setView(data)
           setTasks(taskData)
           setMastery(masteryData)
+          setModules({ words: wordsData, typing: typingData, bank: bankData })
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -561,6 +564,47 @@ window.__ModuleLoader__.load({
       if (error && !view) return h('div', { style: { ...styles.error, marginTop: 12 } }, '总览读取失败：' + error)
 
       return h('div', null,
+        h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, props.t ? props.t('section.modules', '能力面板') : '能力面板'),
+          h('div', { style: styles.legend }, '四个模块各自独立推进：错题复习、单词听写、打字速度、题库组卷。点卡片右下按钮直达。'),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 } },
+            [
+              {
+                key: 'mistakes', title: '错题',
+                value: ((view && view.dueToday ? view.dueToday.mistakes : 0)) + ' 道到期',
+                hint: '看板 / 复习 / 框选拆题', tab: 'mistakes', action: '去复习',
+              },
+              {
+                key: 'words', title: '单词',
+                value: (modules && modules.words ? modules.words.deckSize : 0) + ' 词 · 今日包',
+                hint: '到期 ' + (modules && modules.words ? modules.words.due : 0) + ' · 全表 ' + (modules && modules.words ? modules.words.total : 0),
+                tab: 'words', action: '去听写',
+              },
+              {
+                key: 'typing', title: '打字',
+                value: modules && modules.typing && modules.typing.bestCpm !== null ? modules.typing.bestCpm + ' CPM' : '还没练',
+                hint: '近 10 次均 ' + (modules && modules.typing && modules.typing.avgCpm !== null ? modules.typing.avgCpm : '—')
+                  + ' · 准确率 ' + (modules && modules.typing && modules.typing.avgAccuracy !== null ? Math.round(modules.typing.avgAccuracy * 100) + '%' : '—'),
+                tab: 'typing', action: '开练',
+              },
+              {
+                key: 'bank', title: '题库',
+                value: (modules && modules.bank ? modules.bank.total : 0) + ' 题',
+                hint: '按知识点抽题组卷', tab: 'bank', action: '去组卷',
+              },
+            ].map(card => h('div', {
+              key: card.key,
+              style: { border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 12, padding: '12px 14px', background: 'var(--hero-content, #fff)' },
+            },
+            h('div', { style: { fontSize: 12, color: 'var(--hero-muted, #71717a)', marginBottom: 6 } }, card.title),
+            h('div', { style: { fontSize: 18, fontWeight: 700, letterSpacing: -0.2 } }, card.value),
+            h('div', { style: { fontSize: 12, color: 'var(--hero-muted, #71717a)', marginTop: 4, minHeight: 18 } }, card.hint),
+            h('div', { style: { marginTop: 8, textAlign: 'right' } },
+              h('button', {
+                style: { ...styles.button, padding: '3px 10px', fontSize: 12 },
+                onClick: () => props.onGoTab && props.onGoTab(card.tab),
+              }, card.action)))))),
+
         h('div', { style: { ...styles.row, alignItems: 'stretch' } },
           h('div', { style: { ...styles.card, flex: '1 1 200px' } },
             h('div', { style: styles.cardLabel }, '距考试'),
@@ -1735,6 +1779,39 @@ window.__ModuleLoader__.load({
         error ? h('div', { style: { ...styles.error, marginTop: 8 } }, error) : null)
     }
 
+
+    /** 兜底：页面任何渲染异常都显示错误信息，而不是整页空白。 */
+    class PageBoundary extends React.Component {
+      constructor (props) {
+        super(props)
+        this.state = { error: null }
+      }
+
+      static getDerivedStateFromError (error) {
+        return { error }
+      }
+
+      componentDidCatch (error, info) {
+        try { console.error('[dsh-study] render error', error, info) } catch { /* 忽略 */ }
+      }
+
+      render () {
+        if (this.state.error) {
+          return h('div', { style: { padding: 24, fontFamily: 'Inter, sans-serif' } },
+            h('div', { style: { fontSize: 16, fontWeight: 700, marginBottom: 8 } }, '页面渲染出错（已兜底，不再是白屏）'),
+            h('div', { style: { fontSize: 13, color: '#f31260', whiteSpace: 'pre-wrap' } },
+              String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error)),
+            h('button', {
+              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid #006FEE', background: '#006FEE', color: '#fff', cursor: 'pointer' },
+              onClick: () => this.setState({ error: null }),
+            }, '重试'))
+        }
+        return this.props.children
+      }
+    }
+
+    const StudyPageSafe = (props) => h(PageBoundary, null, h(StudyPage, props))
+
     function StudyPage () {
       const [health, setHealth] = useState(null)
       const [list, setList] = useState(null)
@@ -2103,7 +2180,7 @@ window.__ModuleLoader__.load({
       ctx.effect(() => slots.inject('main', () => slots.register({
         name: 'main',
         key: PANEL_ID,
-      }, StudyPage)), 'dsh-study: main page')
+      }, StudyPageSafe)), 'dsh-study: main page')
 
       ctx.effect(() => slots.inject('sidebar.panellist', () => slots.register({
         name: 'sidebar.panellist',
