@@ -578,7 +578,7 @@ window.__ModuleLoader__.load({
             h('button', { style: { ...styles.button, marginTop: 6, padding: '2px 8px', fontSize: 12 }, onClick: props.onOpenMistakes }, '去错题页'))),
 
         h('div', { style: styles.section },
-          h('div', { style: styles.sectionTitle }, '今日任务'),
+          h('div', { style: styles.sectionTitle }, props.t ? props.t('section.todayTasks', '今日任务') : '今日任务'),
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
             h('span', { style: styles.legend }, '规则引擎按「到期 / 待确认 / 薄弱点 / 门槛」算出来的，不是模型编的。'),
             h('div', { style: { display: 'flex', gap: 8 } },
@@ -595,7 +595,7 @@ window.__ModuleLoader__.load({
             : h('div', { style: styles.empty }, tasks ? '今天没有硬任务，按计划推进即可' : '正在计算…')),
 
         h('div', { style: styles.section },
-          h('div', { style: styles.sectionTitle }, '知识点掌握度'),
+          h('div', { style: styles.sectionTitle }, props.t ? props.t('section.mastery', '知识点掌握度') : '知识点掌握度'),
           h('div', { style: styles.legend }, '本地算的：测评得分率 − 错题惩罚 + 复习稳定性；没数据的点不算 0 分，标「未测」。'),
           mastery && mastery.points && mastery.points.length > 0
             ? h('div', { style: { display: 'grid', gap: 8 } },
@@ -616,7 +616,7 @@ window.__ModuleLoader__.load({
             : h('div', { style: styles.empty }, '还没有知识点数据：确认几条错题、录一次测评就会出来。')),
 
         h('div', { style: styles.section },
-          h('div', { style: styles.sectionTitle }, '四科进度'),
+          h('div', { style: styles.sectionTitle }, props.t ? props.t('section.subjects', '四科进度') : '四科进度'),
           h('div', { style: styles.legend }, '点卡片可改「学到哪一章 / 状态」；达成率需要测评数据，目前还没有测评，所以显示「未测」而不是编一个数。'),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 } },
             ((view && view.subjects) || []).map(subject => h('div', { key: subject.key, style: { border: BORDER, borderRadius: 10, padding: '10px 12px', background: 'var(--dsw-surface, #fafafa)' } },
@@ -1686,6 +1686,20 @@ window.__ModuleLoader__.load({
 
       // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
       const [mistakesView, setMistakesView] = useState('board')
+      // 中英切换：字典从 /locale 取，缺键回落中文
+      const [lang, setLang] = useState(() => {
+        try { return localStorage.getItem('dsh-study-lang') || 'zh' } catch { return 'zh' }
+      })
+      const [dict, setDict] = useState({})
+      useEffect(() => {
+        let alive = true
+        getJson(API + '/locale?lang=' + encodeURIComponent(lang))
+          .then(result => { if (alive) setDict(result.dict || {}) })
+          .catch(() => { if (alive) setDict({}) })
+        try { localStorage.setItem('dsh-study-lang', lang) } catch { /* 隐私模式忽略 */ }
+        return () => { alive = false }
+      }, [lang])
+      const t = (key, fallback) => (dict && dict[key]) || fallback
 
       const tabButton = (key, label) => h('button', {
         key,
@@ -1757,19 +1771,31 @@ window.__ModuleLoader__.load({
           h('h1', { style: styles.title }, 'dsh-study'),
           h('span', { style: styles.sub }, health ? health.profileName : '正在连接宿主…')),
         h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
-        h('div', { style: { marginTop: 10 } },
-          h(ProfileBar, { busy, onRefresh: () => load() })),
+        h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+          h(ProfileBar, { busy, onRefresh: () => load() }),
+          h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
+            [['zh', '中文'], ['en', 'English']].map(pair => h('button', {
+              key: pair[0],
+              style: {
+                border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
+                background: lang === pair[0] ? '#fff' : 'transparent',
+                color: lang === pair[0] ? '#11181C' : 'var(--hero-muted, #71717a)',
+                fontWeight: lang === pair[0] ? 600 : 500,
+                boxShadow: lang === pair[0] ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
+              },
+              onClick: () => setLang(pair[0]),
+            }, pair[1])))),
         h('div', { style: styles.tabBar },
-          tabButton('overview', '总览'),
-          tabButton('mistakes', '错题'),
-          tabButton('assessments', '测评'),
-          tabButton('papers', '试卷'),
-          tabButton('plan', '计划'),
-          tabButton('words', '单词'),
-          tabButton('resources', '资料'),
-          tabButton('bank', '题库')),
+          tabButton('overview', t('tab.overview', '总览')),
+          tabButton('mistakes', t('tab.mistakes', '错题')),
+          tabButton('assessments', t('tab.assessments', '测评')),
+          tabButton('papers', t('tab.papers', '试卷')),
+          tabButton('plan', t('tab.plan', '计划')),
+          tabButton('words', t('tab.words', '单词')),
+          tabButton('resources', t('tab.resources', '资料')),
+          tabButton('bank', t('tab.bank', '题库'))),
         h('div', { style: { display: tab === 'overview' ? 'block' : 'none' } },
-          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key) })),
+          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
         h('div', { style: { display: tab === 'mistakes' ? 'block' : 'none' } },
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, 'API 不可用：' + error) : null,
         h('div', { style: styles.row },

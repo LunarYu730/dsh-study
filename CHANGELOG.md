@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.5.0 — 2026-11-30
+
+- 中英双语：locale/zh.json + locale/en.json（各 32 条 UI 文案），GET /dsh-study/api/locale?lang= 返回字典，未知语言回落中文
+- 页面右上角新增语言切换（中文 / English），选择记在 localStorage
+- 页签与总览标题接入 t()：总览/错题/测评/试卷/计划/单词/资料/题库 + 今日任务/知识点掌握度/四科进度
 ## 1.4.2 — 2026-11-30
 
 - 修复：install.sh / patch-profile.mjs / check-schema.mjs / selftest.mjs 里写死了作者本机绝对路径

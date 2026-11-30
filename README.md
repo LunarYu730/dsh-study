@@ -14,6 +14,10 @@
 3. **诊断**：测评登记成达成率与门槛判定，知识点掌握度可回溯到具体错题；
 4. **产出**：错题本 Word、周报 Word、听写纸 Word、题库组卷、一键导入会话继续讲。
 
+## 中英双语
+
+页面右上角可切「中文 / English」；字典在 `locale/zh.json`、`locale/en.json`，接口 `GET /dsh-study/api/locale?lang=en`，未知语言回落中文。
+
 ## 8 个页签
 
 | 页签 | 做什么 |
