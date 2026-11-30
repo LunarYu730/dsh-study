@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.10.0 — 2026-12-01
+
+- 新增本地错题讲解：GET /mistakes/explain?id=…（工具 study_explain_mistake，共 38 个）
+- 讲解内容全部本地计算：判定、错因解释、该知识点的知识卡、同类错题、按错因给的分步动作
+- 修复 mistakesFileOf 未定义（应为 mistakesFile）
 ## 1.9.0 — 2026-12-01
 
 - 新增「学习文件夹」设置：资料与词表只从这里读取（/study-folder，工具 study_set_folder）
