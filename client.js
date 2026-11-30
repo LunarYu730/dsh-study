@@ -1369,6 +1369,17 @@ window.__ModuleLoader__.load({
     }
 
     /** 推荐：每天不同的知识点 / 单词 / 一题 / 写作句型 / 热门快讯。 */
+    function relTime (iso) {
+      if (!iso) return ''
+      const diff = Date.now() - new Date(iso).getTime()
+      if (!Number.isFinite(diff) || diff < 0) return ''
+      const minutes = Math.floor(diff / 60000)
+      if (minutes < 60) return minutes <= 1 ? '刚刚' : minutes + ' 分钟前'
+      const hours = Math.floor(minutes / 60)
+      if (hours < 24) return hours + ' 小时前'
+      return Math.floor(hours / 24) + ' 天前'
+    }
+
     function FeedTab (props) {
       const t = props.t || ((key, fallback) => fallback)
       const [feed, setFeed] = useState(null)
@@ -1449,14 +1460,17 @@ window.__ModuleLoader__.load({
               key: item.id,
               style: { display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)' },
             },
-            item.image
-              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 160, objectFit: 'cover', display: 'block' } })
-              : h('div', { style: { height: 160, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 26, letterSpacing: 2 } }, (item.source || '热')[0]),
+            h('div', { style: { position: 'relative' } },
+              item.image
+                ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 160, objectFit: 'cover', display: 'block' } })
+                : h('div', { style: { height: 160, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 26, letterSpacing: 2 } }, (item.source || '热')[0]),
+              h('span', { style: { position: 'absolute', left: 10, top: 10, padding: '2px 8px', borderRadius: 999, background: 'rgba(17,17,17,.55)', color: '#fff', fontSize: 11, backdropFilter: 'blur(4px)' } }, item.source || '资讯')),
+            
             h('div', { style: { padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto' } },
               h('div', { style: { fontSize: 14.5, fontWeight: 660, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.title),
               item.summary ? h('div', { style: { ...styles.muted, fontSize: 13, lineHeight: 1.65, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.summary) : null,
               h('div', { style: { display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 4, alignItems: 'center' } },
-                h('span', { style: styles.muted }, item.source || ''),
+                h('span', { style: styles.muted }, relTime(item.at)),
                 item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null)))))) : null)
     }
 
