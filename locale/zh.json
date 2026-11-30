@@ -30,5 +30,18 @@
   "mistakes.board": "看板",
   "mistakes.list": "列表",
   "mistakes.confirmPending": "只看待确认",
-  "mistakes.allSubjects": "全部科目"
+  "mistakes.allSubjects": "全部科目",
+  "tab.typing": "打字",
+  "section.typing": "打字练习",
+  "typing.start": "开始",
+  "typing.stop": "结束",
+  "typing.restart": "重来",
+  "typing.newWords": "换一组",
+  "typing.time": "时间",
+  "typing.accuracy": "准确率",
+  "typing.stats": "打字统计",
+  "typing.best": "最佳",
+  "typing.avg": "近 10 次",
+  "typing.total": "总次数",
+  "typing.weakest": "最常打错"
 }

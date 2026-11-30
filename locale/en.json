@@ -30,5 +30,18 @@
   "mistakes.board": "Board",
   "mistakes.list": "List",
   "mistakes.confirmPending": "Pending only",
-  "mistakes.allSubjects": "All subjects"
+  "mistakes.allSubjects": "All subjects",
+  "tab.typing": "Typing",
+  "section.typing": "Typing practice",
+  "typing.start": "Start",
+  "typing.stop": "Stop",
+  "typing.restart": "Restart",
+  "typing.newWords": "Shuffle",
+  "typing.time": "Time",
+  "typing.accuracy": "Accuracy",
+  "typing.stats": "Typing stats",
+  "typing.best": "Best",
+  "typing.avg": "Last 10",
+  "typing.total": "Sessions",
+  "typing.weakest": "Most mistyped"
 }
