@@ -49,5 +49,6 @@
   "feed.shuffle": "Shuffle",
   "feed.answer": "Show answer",
   "feed.hide": "Hide answer",
-  "section.modules": "Modules"
+  "section.modules": "Modules",
+  "tab.sprint": "Sprint"
 }

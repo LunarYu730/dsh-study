@@ -49,5 +49,6 @@
   "feed.shuffle": "换一批",
   "feed.answer": "显示答案",
   "feed.hide": "隐藏答案",
-  "section.modules": "能力面板"
+  "section.modules": "能力面板",
+  "tab.sprint": "冲刺"
 }

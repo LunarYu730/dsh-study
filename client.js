@@ -1303,6 +1303,71 @@ window.__ModuleLoader__.load({
 
 
 
+
+    /** 冲刺模式：倒计时 + 高频薄弱点 + 今日一套。 */
+    function SprintTab (props) {
+      const [view, setView] = useState(null)
+      const [mastery, setMastery] = useState(null)
+      const [tasks, setTasks] = useState(null)
+      const [error, setError] = useState(null)
+
+      useEffect(() => {
+        let alive = true
+        Promise.all([getJson(API + '/overview'), getJson(API + '/mastery'), getJson(API + '/tasks')])
+          .then(([overview, masteryData, taskData]) => {
+            if (!alive) return
+            setView(overview); setMastery(masteryData); setTasks(taskData); setError(null)
+          })
+          .catch(err => { if (alive) setError(err && err.message ? err.message : String(err)) })
+        return () => { alive = false }
+      }, [props.refreshKey])
+
+      const days = view && view.daysLeft !== null && view.daysLeft !== undefined ? view.daysLeft : null
+      const weak = ((mastery && mastery.points) || [])
+        .filter(item => item.mastery !== null && item.mastery < 0.7)
+        .sort((left, right) => left.mastery - right.mastery)
+        .slice(0, 5)
+      const taskList = (tasks && tasks.tasks) || []
+
+      return h('div', null,
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, error) : null,
+        h('div', { style: styles.section },
+          h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' } },
+            h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: -1 } }, days === null ? 'D-?' : 'D-' + days),
+            h('div', { style: styles.muted }, days === null ? '考试日未设置' : (days <= 30 ? '最后冲刺：只做高频题和错题' : '按计划推进，薄弱点优先')),
+            view && view.phase ? h('span', { style: { ...styles.pill, borderColor: 'rgba(0,111,238,.3)', color: '#006FEE' } }, view.phase.name) : null),
+          h('div', { style: styles.legend }, '冲刺逻辑：分低的知识点先补，错题到期先做，其余按计划推进。不做新东西。')),
+        h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, '高频薄弱点（前 5）'),
+          weak.length === 0
+            ? h('div', { style: styles.empty }, '还没有可算掌握度的数据，先做一套题或标几条错因。')
+            : h('div', { style: { display: 'grid', gap: 8 } },
+              weak.map(item => h('div', {
+                key: String(item.subject) + '|' + item.point,
+                style: { border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 12, padding: '10px 12px', background: 'var(--hero-content, #fff)' },
+              },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
+                h('span', { style: { fontWeight: 650 } }, item.point),
+                h('span', { style: { ...styles.muted, fontVariantNumeric: 'tabular-nums' } }, Math.round(item.mastery * 100) + '%')),
+              h('div', { style: { height: 6, borderRadius: 999, background: 'var(--hero-surface, #f4f4f5)', marginTop: 6, overflow: 'hidden' } },
+                h('div', { style: { height: '100%', width: Math.max(3, Math.round(item.mastery * 100)) + '%', background: item.mastery < 0.5 ? '#f31260' : '#f5a524', borderRadius: 999 } })),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, (item.subjectName || item.subject) + ' · 错过 ' + item.wrong + ' 道'))))),
+        h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, '今日一套'),
+          taskList.length === 0
+            ? h('div', { style: styles.empty }, '今天没有硬任务。可以抽一套卷子（试卷页）或复习到期错题。')
+            : h('div', { style: { display: 'grid', gap: 8 } },
+              taskList.map(task => h('div', { key: task.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 12, padding: '10px 12px', background: 'var(--hero-content, #fff)' } },
+                h('div', null,
+                  h('div', { style: { fontWeight: 600 } }, task.title),
+                  h('div', { style: styles.muted }, task.detail || '')),
+                task.tab ? h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab(task.tab) }, '去做') : null))),
+          h('div', { style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h('button', { style: styles.button, onClick: () => props.onGoTab && props.onGoTab('mistakes') }, '刷到期错题'),
+            h('button', { style: styles.button, onClick: () => props.onGoTab && props.onGoTab('bank') }, '抽一套卷子'),
+            h('button', { style: styles.button, onClick: () => props.onGoTab && props.onGoTab('words') }, '过今日单词'))))
+    }
+
     /** 推荐：每天不同的知识点 / 单词 / 一题 / 写作句型 / 热门快讯。 */
     function FeedTab (props) {
       const t = props.t || ((key, fallback) => fallback)
@@ -1342,13 +1407,20 @@ window.__ModuleLoader__.load({
               h('span', { style: styles.muted }, feed ? (feed.newsOnline ? '含热门快讯' : '离线模式') : '加载中…'),
               h('button', { style: styles.button, onClick: () => load(true) }, t('feed.shuffle', '换一批')))),
           h('div', { style: styles.legend }, '按日期做种子：同一天稳定、第二天自动换一批；知识点取你「薄弱（<70%）」的科目各一个。'),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 } },
+          h('div', { style: { display: 'grid', gap: 10 } },
             points.map(item => h('div', { key: item.id, style: cardStyle },
-              h('div', { style: { fontSize: 12, color: tones[item.subject.length % tones.length], fontWeight: 600, marginBottom: 4 } }, item.subjectName || item.subject),
-              h('div', { style: { fontSize: 15, fontWeight: 650 } }, item.title),
-              h('div', { style: { ...styles.muted, marginTop: 4 } }, item.detail || ''),
-              h('div', { style: { marginTop: 8 } },
-                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('mistakes') }, '去看错题')))))),
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 } },
+                h('span', { style: { fontSize: 12, color: tones[item.subject.length % tones.length], fontWeight: 650 } }, item.subjectName || item.subject),
+                h('span', { style: styles.muted }, item.detail || '')),
+              h('div', { style: { fontSize: 17, fontWeight: 720, marginTop: 4, letterSpacing: -0.2 } }, item.title),
+              item.brief ? h('div', { style: { fontSize: 13.5, lineHeight: 1.85, marginTop: 8, color: '#3f3f46' } }, item.brief) : null,
+              item.steps && item.steps.length > 0
+                ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } },
+                  item.steps.map((step, index) => h('li', { key: index, style: { fontSize: 13, lineHeight: 1.75, color: 'var(--hero-muted, #52525b)', marginBottom: 4 } }, step)))
+                : null,
+              h('div', { style: { marginTop: 10, display: 'flex', gap: 8 } },
+                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('mistakes') }, '去看错题'),
+                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('bank') }, '去练一道')))))),
         words ? h('div', { style: { ...styles.section } },
           h('div', { style: styles.sectionTitle }, words.title),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
@@ -1372,21 +1444,20 @@ window.__ModuleLoader__.load({
           pattern.source ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '出处：' + pattern.source) : null) : null,
         news.length > 0 ? h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '热门快讯'),
-          h('div', { style: { display: 'grid', gap: 8 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
             news.map(item => h('div', {
               key: item.id,
-              style: { padding: '10px 12px', borderRadius: 12, border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)' },
+              style: { display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)' },
             },
-            h('div', { style: { display: 'flex', gap: 10, alignItems: 'flex-start' } },
-              item.image
-                ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: 56, height: 56, borderRadius: 10, objectFit: 'cover', flex: '0 0 auto' } })
-                : h('span', { style: { width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tones[(item.tone || 0) % tones.length], color: '#fff', fontSize: 13, flex: '0 0 auto' } }, (item.source || '热')[0]),
-              h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
-                h('div', { style: { fontSize: 13.5, fontWeight: 620, lineHeight: 1.5 } }, item.title),
-                item.summary ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.summary) : null,
-                h('div', { style: { display: 'flex', gap: 10, marginTop: 6, alignItems: 'center' } },
-                  h('span', { style: styles.muted }, item.source || ''),
-                  item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null))))))) : null)
+            item.image
+              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 118, objectFit: 'cover', display: 'block' } })
+              : h('div', { style: { height: 118, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 22, letterSpacing: 2 } }, (item.source || '热')[0]),
+            h('div', { style: { padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto' } },
+              h('div', { style: { fontSize: 13.5, fontWeight: 650, lineHeight: 1.55, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.title),
+              item.summary ? h('div', { style: { ...styles.muted, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.summary) : null,
+              h('div', { style: { display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 4, alignItems: 'center' } },
+                h('span', { style: styles.muted }, item.source || ''),
+                item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null)))))) : null)
     }
 
     /** 打字练习：拿今日词包练，统计 CPM / 准确率 / 薄弱词（借鉴 monkeytype、keybr）。 */
@@ -2150,6 +2221,14 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
+        h('style', null, [
+          '@media (min-width: 900px) {',
+          '  .dsh-study-root > div { padding-left: 214px; }',
+          '  .dsh-study-nav { position: fixed !important; left: 12px; top: 76px; bottom: 12px; width: 186px; flex-direction: column !important; align-items: stretch !important; gap: 2px !important; overflow-y: auto !important; padding: 10px !important; border-radius: 16px; background: rgba(255,255,255,.74); backdrop-filter: blur(12px); border: 1px solid var(--hero-border, rgba(17,17,17,.08)); box-shadow: 0 8px 24px rgba(17,17,17,.06); z-index: 30; }',
+          '  .dsh-study-nav button { width: 100%; justify-content: flex-start !important; border-radius: 10px !important; padding: 8px 12px !important; text-align: left; }',
+          '}',
+          '@media (max-width: 899px) { .dsh-study-nav { flex-direction: row !important; overflow-x: auto; } }',
+        ].join('\n')),
         h('div', { style: styles.root },
         h('div', { style: styles.header },
           h('h1', { style: styles.title }, t('app.name', '学习')),
@@ -2169,9 +2248,10 @@ window.__ModuleLoader__.load({
               },
               onClick: () => setLang(pair[0]),
             }, pair[1])))),
-        h('div', { style: styles.tabBar },
+        h('div', { className: 'dsh-study-nav', style: styles.tabBar },
           tabButton('overview', t('tab.overview', '总览')),
           tabButton('feed', t('tab.feed', '推荐')),
+          tabButton('sprint', t('tab.sprint', '冲刺')),
           tabButton('mistakes', t('tab.mistakes', '错题')),
           tabButton('assessments', t('tab.assessments', '测评')),
           tabButton('papers', t('tab.papers', '试卷')),
@@ -2183,6 +2263,7 @@ window.__ModuleLoader__.load({
         h('div', { style: { display: tab === 'overview' ? 'block' : 'none' } },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
         h('div', { style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
+        h('div', { style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
         h('div', { style: { display: tab === 'mistakes' ? 'block' : 'none' } },
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, 'API 不可用：' + error) : null,
         h('div', { style: styles.row },
