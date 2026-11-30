@@ -1107,6 +1107,7 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState(null)
       const [text, setText] = useState('')
       const [notice, setNotice] = useState('')
+      const [wordFile, setWordFile] = useState('')
       const [playing, setPlaying] = useState(false)
       const [cursor, setCursor] = useState(0)
       const [reveal, setReveal] = useState(false)
@@ -1164,6 +1165,18 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // 从词表文件批量导入（txt/csv/json），默认找学习文件夹里的词表
+      const importWords = async () => {
+        try {
+          const result = await postJson(API + '/words/import', wordFile.trim() === '' ? {} : { path: wordFile.trim() })
+          setNotice(result.line)
+          setWordFile('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       const addWords = async () => {
         try {
           const lines = text.split(/[\r\n]+/).map(line => line.trim()).filter(Boolean)
@@ -1211,6 +1224,16 @@ window.__ModuleLoader__.load({
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '单词接口出错：' + error) : null,
         h('div', { style: styles.section },
+          h(SectionTitle, null, '从词表文件导入（txt / csv / json）'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+            h('input', {
+              style: { ...styles.input, flex: '1 1 320px', minWidth: 200 },
+              placeholder: '词表文件路径（留空则读学习文件夹里的 words.txt / 词表.txt / words.json）',
+              value: wordFile,
+              onChange: event => setWordFile(event.target.value),
+            }),
+            h('button', { style: styles.buttonPrimary, onClick: importWords }, '导入词表'),
+            h('span', { style: styles.muted }, '一行一词，可写 word | 释义；百词斩等导出的词表也能用')),
           h(SectionTitle, null, '批量录入（一行一个，可写 word | 释义）'),
           h('textarea', {
             style: { ...styles.input, width: '100%', minWidth: 0, height: 90, fontFamily: 'inherit' },
@@ -1343,22 +1366,27 @@ window.__ModuleLoader__.load({
             h('button', { style: { ...styles.button, marginLeft: 8 }, onClick: () => props.onGoTab && props.onGoTab('bank') }, '去题库'))) : null,
         pattern ? h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, pattern.title),
-          h('div', { style: { fontSize: 14, fontStyle: 'italic', lineHeight: 1.8 } }, '“' + pattern.detail + '”')) : null,
+          h('div', { style: { fontSize: 15, fontStyle: 'italic', lineHeight: 1.9 } }, '“' + pattern.detail + '”'),
+          pattern.cn ? h('div', { style: { fontSize: 14, marginTop: 6, color: 'var(--hero-muted, #52525b)' } }, pattern.cn) : null,
+          pattern.usage ? h('div', { style: { ...styles.muted, marginTop: 6 } }, '用法：' + pattern.usage) : null,
+          pattern.source ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '出处：' + pattern.source) : null) : null,
         news.length > 0 ? h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '热门快讯'),
           h('div', { style: { display: 'grid', gap: 8 } },
-            news.map(item => h('a', {
+            news.map(item => h('div', {
               key: item.id,
-              href: item.url,
-              target: '_blank',
-              rel: 'noreferrer',
-              style: { display: 'flex', gap: 10, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: '8px 10px', borderRadius: 10, border: '1px solid var(--hero-border, rgba(17,17,17,.06))' },
+              style: { padding: '10px 12px', borderRadius: 12, border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)' },
             },
-            item.image
-              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: 40, height: 40, borderRadius: 8, objectFit: 'cover', flex: '0 0 auto' } })
-              : h('span', { style: { width: 8, height: 8, borderRadius: 999, background: tones[(item.tone || 0) % tones.length], flex: '0 0 auto' } }),
-            h('span', { style: { fontSize: 13, flex: '1 1 auto' } }, item.title),
-            h('span', { style: { ...styles.muted, flex: '0 0 auto' } }, '↗'))))) : null)
+            h('div', { style: { display: 'flex', gap: 10, alignItems: 'flex-start' } },
+              item.image
+                ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: 56, height: 56, borderRadius: 10, objectFit: 'cover', flex: '0 0 auto' } })
+                : h('span', { style: { width: 34, height: 34, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tones[(item.tone || 0) % tones.length], color: '#fff', fontSize: 13, flex: '0 0 auto' } }, (item.source || '热')[0]),
+              h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
+                h('div', { style: { fontSize: 13.5, fontWeight: 620, lineHeight: 1.5 } }, item.title),
+                item.summary ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.summary) : null,
+                h('div', { style: { display: 'flex', gap: 10, marginTop: 6, alignItems: 'center' } },
+                  h('span', { style: styles.muted }, item.source || ''),
+                  item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null))))))) : null)
     }
 
     /** 打字练习：拿今日词包练，统计 CPM / 准确率 / 薄弱词（借鉴 monkeytype、keybr）。 */
@@ -1630,13 +1658,16 @@ window.__ModuleLoader__.load({
       const [cardPoint, setCardPoint] = useState('')
       const [cardBody, setCardBody] = useState('')
       const [folder, setFolder] = useState('')
+      const [studyFolder, setStudyFolder] = useState(null)
       const [notice, setNotice] = useState('')
 
       const load = useCallback(async () => {
         try {
-          const [r, c] = await Promise.all([getJson(API + '/resources'), getJson(API + '/cards')])
+          const [r, c, s] = await Promise.all([getJson(API + '/resources'), getJson(API + '/cards'), getJson(API + '/study-folder')])
           setResources(r.items || [])
           setCards(c.items || [])
+          setStudyFolder(s)
+          if (s && s.dir) setFolder(current => current || s.dir)
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -1645,11 +1676,22 @@ window.__ModuleLoader__.load({
 
       useEffect(() => { load() }, [load])
 
+      // 设定「学习文件夹」：资料/词表只从这里读
+      const saveFolder = async () => {
+        try {
+          const result = await postJson(API + '/study-folder', { dir: folder.trim() })
+          setNotice(result.line)
+          setError(null)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       // 网盘客户端下好文件后，直接指向那个文件夹批量登记
       const importFolder = async () => {
         try {
-          if (folder.trim() === '') throw new Error('先填文件夹路径')
-          const result = await postJson(API + '/resources/folder', { dir: folder.trim(), subject: cardSubject })
+          const result = await postJson(API + '/resources/folder', folder.trim() === '' ? {} : { dir: folder.trim(), subject: cardSubject })
           setNotice(result.line)
           setFolder('')
           await load()
@@ -1710,15 +1752,23 @@ window.__ModuleLoader__.load({
             h('input', { style: styles.input, placeholder: '磁盘绝对路径（会话里上传的 PDF 可直接贴），会自动复制进 库根/资料/', value: file, onChange: e => setFile(e.target.value) }),
             h('textarea', { style: { ...styles.input, width: '100%', minWidth: 0, height: 60, fontFamily: 'inherit' }, placeholder: '摘要（会话抽完 PDF 后贴进来）', value: summary, onChange: e => setSummary(e.target.value) }),
             h('div', null, h('button', { style: styles.buttonPrimary, onClick: addResource }, '登记资料'))),
-          h('div', { style: { ...styles.toolbar, marginTop: 10 } },
-            h('input', {
-              style: { ...styles.input, flex: '1 1 320px' },
-              placeholder: '网盘下载好的文件夹路径，如 C:/Users/你/Downloads/专升本资料',
-              value: folder,
-              onChange: event => setFolder(event.target.value),
-            }),
-            h('button', { style: styles.button, onClick: importFolder }, '从文件夹批量登记'),
-            h('span', { style: styles.muted }, '只记索引，不复制文件')),
+          h('div', { style: { ...styles.card, marginTop: 12, padding: '12px 14px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
+              h('div', { style: { fontWeight: 650 } }, '学习文件夹'),
+              h('span', { style: styles.muted }, studyFolder && studyFolder.dir ? (studyFolder.exists ? '已设置 · 存在' : '已设置 · 路径不存在') : '未设置')),
+            h('div', { style: styles.legend }, '只从这里读资料和词表；你下载完自己把文件移进来，插件不碰网盘目录。'),
+            h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
+              h('input', {
+                style: { ...styles.input, flex: '1 1 320px', minWidth: 200 },
+                placeholder: 'D:/BaiduNetdiskDownload/学习资料',
+                value: folder,
+                onChange: event => setFolder(event.target.value),
+              }),
+              h('button', { style: styles.button, onClick: saveFolder }, '保存文件夹'),
+              h('button', { style: styles.buttonPrimary, onClick: importFolder }, '扫描导入资料')),
+            studyFolder && studyFolder.dir
+              ? h('div', { style: { ...styles.muted, marginTop: 6, ...styles.mono } }, studyFolder.dir)
+              : null),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
