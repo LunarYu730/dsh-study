@@ -1,0 +1,6 @@
+# dsh-study · host half + client page
+# 只用纯 `insert` 行：这样插件市场可以热挂载本 bundle，不必重启宿主。
+# 需要 config 块的东西放进 $DSH_HOME/dsh-study/config.json，由宿主半自己读。
+- insert:
+    - id: dsh-study
+      name: dsh-study

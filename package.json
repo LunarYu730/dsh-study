@@ -1,0 +1,48 @@
+{
+  "name": "dsh-study",
+  "version": "1.4.1",
+  "description": "通用备考学习助手：错题归档与批改式识别、测评与达成率、出卷登记、计划、单词听写、资料与知识卡（DSH bundle：host + client）",
+  "type": "module",
+  "main": "index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "icon.svg",
+    "DETAIL.md",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "check": "node --check index.js && node --check client.js"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "study",
+    "exam",
+    "mistakes",
+    "spaced-repetition"
+  ],
+  "license": "MIT"
+}
