@@ -43,5 +43,11 @@
   "typing.best": "Best",
   "typing.avg": "Last 10",
   "typing.total": "Sessions",
-  "typing.weakest": "Most mistyped"
+  "typing.weakest": "Most mistyped",
+  "tab.feed": "For you",
+  "section.feed": "Today's picks",
+  "feed.shuffle": "Shuffle",
+  "feed.answer": "Show answer",
+  "feed.hide": "Hide answer",
+  "section.modules": "Modules"
 }

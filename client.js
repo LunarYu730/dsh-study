@@ -1279,6 +1279,88 @@ window.__ModuleLoader__.load({
 
 
 
+
+    /** 推荐：每天不同的知识点 / 单词 / 一题 / 写作句型 / 热门快讯。 */
+    function FeedTab (props) {
+      const t = props.t || ((key, fallback) => fallback)
+      const [feed, setFeed] = useState(null)
+      const [error, setError] = useState(null)
+      const [reveal, setReveal] = useState(false)
+
+      const load = useCallback(async (fresh) => {
+        try {
+          const result = await getJson(API + '/feed' + (fresh ? '?fresh=1' : ''))
+          setFeed(result)
+          setReveal(false)
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }, [])
+
+      useEffect(() => { load(false) }, [load, props.refreshKey])
+
+      const items = (feed && feed.items) || []
+      const points = items.filter(item => item.type === 'point')
+      const words = items.find(item => item.type === 'words')
+      const question = items.find(item => item.type === 'question')
+      const pattern = items.find(item => item.type === 'pattern')
+      const news = items.filter(item => item.type === 'news')
+      const tones = ['#006FEE', '#f31260', '#17c964', '#f5a524', '#9353d3', '#06b7db']
+
+      const cardStyle = { border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 12, padding: '12px 14px', background: 'var(--hero-content, #fff)' }
+
+      return h('div', null,
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '推荐接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' } },
+            h('div', { style: styles.sectionTitle }, t('section.feed', '今日推荐') + (feed ? ' · ' + feed.date : '')),
+            h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+              h('span', { style: styles.muted }, feed ? (feed.newsOnline ? '含热门快讯' : '离线模式') : '加载中…'),
+              h('button', { style: styles.button, onClick: () => load(true) }, t('feed.shuffle', '换一批')))),
+          h('div', { style: styles.legend }, '按日期做种子：同一天稳定、第二天自动换一批；知识点取你「薄弱（<70%）」的科目各一个。'),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 } },
+            points.map(item => h('div', { key: item.id, style: cardStyle },
+              h('div', { style: { fontSize: 12, color: tones[item.subject.length % tones.length], fontWeight: 600, marginBottom: 4 } }, item.subjectName || item.subject),
+              h('div', { style: { fontSize: 15, fontWeight: 650 } }, item.title),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, item.detail || ''),
+              h('div', { style: { marginTop: 8 } },
+                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('mistakes') }, '去看错题')))))),
+        words ? h('div', { style: { ...styles.section } },
+          h('div', { style: styles.sectionTitle }, words.title),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            words.words.map(word => h('span', { key: word.word, style: { ...styles.pill, borderColor: 'rgba(0,111,238,.35)', color: '#006FEE' } }, word.word + (word.meaning ? ' ' + word.meaning : '')))),
+          h('div', { style: { marginTop: 10 } },
+            h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('words') }, '去听写'),
+            h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12, marginLeft: 8 }, onClick: () => props.onGoTab && props.onGoTab('typing') }, '去打一遍'))) : null,
+        question ? h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, question.title),
+          h('div', { style: { fontSize: 14, lineHeight: 1.7 } }, question.stem || '（题干为空）'),
+          reveal && question.answer ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, background: 'var(--hero-surface, #f4f4f5)', fontSize: 13 } },
+            '答案：' + question.answer + (question.analysis ? ' · ' + question.analysis : '')) : null,
+          h('div', { style: { marginTop: 10 } },
+            h('button', { style: styles.buttonPrimary, onClick: () => setReveal(value => !value) }, reveal ? t('feed.hide', '隐藏答案') : t('feed.answer', '显示答案')),
+            h('button', { style: { ...styles.button, marginLeft: 8 }, onClick: () => props.onGoTab && props.onGoTab('bank') }, '去题库'))) : null,
+        pattern ? h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, pattern.title),
+          h('div', { style: { fontSize: 14, fontStyle: 'italic', lineHeight: 1.8 } }, '“' + pattern.detail + '”')) : null,
+        news.length > 0 ? h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, '热门快讯'),
+          h('div', { style: { display: 'grid', gap: 8 } },
+            news.map(item => h('a', {
+              key: item.id,
+              href: item.url,
+              target: '_blank',
+              rel: 'noreferrer',
+              style: { display: 'flex', gap: 10, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: '8px 10px', borderRadius: 10, border: '1px solid var(--hero-border, rgba(17,17,17,.06))' },
+            },
+            item.image
+              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: 40, height: 40, borderRadius: 8, objectFit: 'cover', flex: '0 0 auto' } })
+              : h('span', { style: { width: 8, height: 8, borderRadius: 999, background: tones[(item.tone || 0) % tones.length], flex: '0 0 auto' } }),
+            h('span', { style: { fontSize: 13, flex: '1 1 auto' } }, item.title),
+            h('span', { style: { ...styles.muted, flex: '0 0 auto' } }, '↗'))))) : null)
+    }
+
     /** 打字练习：拿今日词包练，统计 CPM / 准确率 / 薄弱词（借鉴 monkeytype、keybr）。 */
     function TypingTab (props) {
       const t = props.t || ((key, fallback) => fallback)
@@ -2039,6 +2121,7 @@ window.__ModuleLoader__.load({
             }, pair[1])))),
         h('div', { style: styles.tabBar },
           tabButton('overview', t('tab.overview', '总览')),
+          tabButton('feed', t('tab.feed', '推荐')),
           tabButton('mistakes', t('tab.mistakes', '错题')),
           tabButton('assessments', t('tab.assessments', '测评')),
           tabButton('papers', t('tab.papers', '试卷')),
@@ -2049,6 +2132,7 @@ window.__ModuleLoader__.load({
           tabButton('typing', t('tab.typing', '打字'))),
         h('div', { style: { display: tab === 'overview' ? 'block' : 'none' } },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
+        h('div', { style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
         h('div', { style: { display: tab === 'mistakes' ? 'block' : 'none' } },
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, 'API 不可用：' + error) : null,
         h('div', { style: styles.row },

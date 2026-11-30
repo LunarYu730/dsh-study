@@ -43,5 +43,11 @@
   "typing.best": "最佳",
   "typing.avg": "近 10 次",
   "typing.total": "总次数",
-  "typing.weakest": "最常打错"
+  "typing.weakest": "最常打错",
+  "tab.feed": "推荐",
+  "section.feed": "今日推荐",
+  "feed.shuffle": "换一批",
+  "feed.answer": "显示答案",
+  "feed.hide": "隐藏答案",
+  "section.modules": "能力面板"
 }
