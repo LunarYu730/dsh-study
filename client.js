@@ -1444,17 +1444,17 @@ window.__ModuleLoader__.load({
           pattern.source ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '出处：' + pattern.source) : null) : null,
         news.length > 0 ? h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '热门快讯'),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12 } },
             news.map(item => h('div', {
               key: item.id,
               style: { display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)' },
             },
             item.image
-              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 118, objectFit: 'cover', display: 'block' } })
-              : h('div', { style: { height: 118, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 22, letterSpacing: 2 } }, (item.source || '热')[0]),
+              ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 160, objectFit: 'cover', display: 'block' } })
+              : h('div', { style: { height: 160, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 26, letterSpacing: 2 } }, (item.source || '热')[0]),
             h('div', { style: { padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto' } },
-              h('div', { style: { fontSize: 13.5, fontWeight: 650, lineHeight: 1.55, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.title),
-              item.summary ? h('div', { style: { ...styles.muted, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.summary) : null,
+              h('div', { style: { fontSize: 14.5, fontWeight: 660, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.title),
+              item.summary ? h('div', { style: { ...styles.muted, fontSize: 13, lineHeight: 1.65, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.summary) : null,
               h('div', { style: { display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 4, alignItems: 'center' } },
                 h('span', { style: styles.muted }, item.source || ''),
                 item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null)))))) : null)
@@ -2221,14 +2221,6 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
-        h('style', null, [
-          '@media (min-width: 900px) {',
-          '  .dsh-study-root > div { padding-left: 214px; }',
-          '  .dsh-study-nav { position: fixed !important; left: 12px; top: 76px; bottom: 12px; width: 186px; flex-direction: column !important; align-items: stretch !important; gap: 2px !important; overflow-y: auto !important; padding: 10px !important; border-radius: 16px; background: rgba(255,255,255,.74); backdrop-filter: blur(12px); border: 1px solid var(--hero-border, rgba(17,17,17,.08)); box-shadow: 0 8px 24px rgba(17,17,17,.06); z-index: 30; }',
-          '  .dsh-study-nav button { width: 100%; justify-content: flex-start !important; border-radius: 10px !important; padding: 8px 12px !important; text-align: left; }',
-          '}',
-          '@media (max-width: 899px) { .dsh-study-nav { flex-direction: row !important; overflow-x: auto; } }',
-        ].join('\n')),
         h('div', { style: styles.root },
         h('div', { style: styles.header },
           h('h1', { style: styles.title }, t('app.name', '学习')),
@@ -2248,7 +2240,7 @@ window.__ModuleLoader__.load({
               },
               onClick: () => setLang(pair[0]),
             }, pair[1])))),
-        h('div', { className: 'dsh-study-nav', style: styles.tabBar },
+        h('div', { style: { ...styles.tabBar, position: 'sticky', top: 0, zIndex: 10, padding: '6px 4px', background: 'rgba(255,255,255,.86)', backdropFilter: 'blur(8px)', borderRadius: 12 } },
           tabButton('overview', t('tab.overview', '总览')),
           tabButton('feed', t('tab.feed', '推荐')),
           tabButton('sprint', t('tab.sprint', '冲刺')),
