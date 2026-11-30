@@ -1768,7 +1768,7 @@ window.__ModuleLoader__.load({
         h('style', null, PAGE_CSS),
         h('div', { style: styles.root },
         h('div', { style: styles.header },
-          h('h1', { style: styles.title }, 'dsh-study'),
+          h('h1', { style: styles.title }, t('app.name', '学习')),
           h('span', { style: styles.sub }, health ? health.profileName : '正在连接宿主…')),
         h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
         h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
@@ -1955,7 +1955,7 @@ window.__ModuleLoader__.load({
         name: 'sidebar.panellist',
         id: PANEL_ID,
         order: 30,
-        label: () => 'dsh-study',
+        label: () => '学习',
       }, PanelIcon)), 'dsh-study: panellist entry')
     }
 

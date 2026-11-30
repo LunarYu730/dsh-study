@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 1.5.1 — 2026-11-30
+
+- 显示名改成「学习」：侧边栏入口与页面标题均显示「学习」（英文界面为 Study）
+- 包名 / 插件 id / API 前缀仍是 dsh-study，安装与数据路径不受影响
 ## 1.5.0 — 2026-11-30
 
 - 中英双语：locale/zh.json + locale/en.json（各 32 条 UI 文案），GET /dsh-study/api/locale?lang= 返回字典，未知语言回落中文
