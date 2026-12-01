@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.15.1 — 2026-12-01
+
+- 修复：插件新建的会话在左侧落到「未分组」
+  - 原因：会话目录/投影缓存都有 cwd，但 ~/.dsh/storages/workspace.json 的
+    workspaces[].sessionIds 没有登记新会话，GUI 只按 sessionIds 分组
+  - 现在导入后会把新 sessionId 追加到 cwd 对应的工作区条目（最长前缀匹配），原子写回
+- 清理：错题集工作区里 6 个已删除会话的残留 id
+
 ## 1.15.0 — 2026-12-01
 
 - AI 讲解回写打通：新增 GET /session/latest（解码会话 zstd 归档取最后一条 assistant 文本）
