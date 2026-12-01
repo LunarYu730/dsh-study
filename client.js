@@ -2210,7 +2210,7 @@ window.__ModuleLoader__.load({
         try {
           const [planData, wordData, folderData] = await Promise.all([
             getJson(API + '/plan'),
-            getJson(API + '/words'),
+            getJson(API + '/words/config'),
             getJson(API + '/study-folder'),
           ])
           setPlan(planData)
