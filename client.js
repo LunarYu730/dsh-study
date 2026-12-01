@@ -1113,11 +1113,15 @@ window.__ModuleLoader__.load({
       const [reveal, setReveal] = useState(false)
       const [intervalSec, setIntervalSec] = useState(4)
       const [playedCount, setPlayedCount] = useState(0)
+      const [groups, setGroups] = useState([])
+      const [groupFilter, setGroupFilter] = useState('')
+      const [groupNotice, setGroupNotice] = useState('')
 
       const load = useCallback(async () => {
         try {
-          const list = await getJson(API + '/words')
+          const [list, groupData] = await Promise.all([getJson(API + '/words'), getJson(API + '/words/groups')])
           setData(list)
+          setGroups((groupData && groupData.groups) || [])
           if (list.intervalSec) setIntervalSec(list.intervalSec)
           setError(null)
         } catch (err) {
@@ -1128,6 +1132,18 @@ window.__ModuleLoader__.load({
       useEffect(() => { load() }, [load])
 
       const items = (data && data.items) || []
+      const labelOf = (item) => item.group || mmddLabel(item.createdAt) || '未分组'
+      const visibleItems = groupFilter === '' ? items : items.filter(item => labelOf(item) === groupFilter)
+
+      const generateGroups = async () => {
+        try {
+          const result = await postJson(API + '/words/group', {})
+          setGroupNotice(result.line)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
       const currentWord = items[cursor] ? items[cursor].word : ''
       // 播放：每换一个词念一次；朗读失败（没有英文语音包）时给出提示，不再静默
       useEffect(() => {
@@ -1280,16 +1296,30 @@ window.__ModuleLoader__.load({
               '已听 ' + playedCount + ' 次 · ' + (speechSupported ? '朗读走系统语音' : '当前环境不支持语音朗读')))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '词表'),
-          items.length === 0
+          h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 } },
+            h('button', {
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === '' ? '#006FEE' : undefined, color: groupFilter === '' ? '#fff' : undefined },
+              onClick: () => setGroupFilter(''),
+            }, '全部 ' + items.length),
+            groups.map(group => h('button', {
+              key: group.label,
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === group.label ? '#006FEE' : undefined, color: groupFilter === group.label ? '#fff' : undefined },
+              onClick: () => setGroupFilter(group.label),
+            }, group.label + ' · ' + group.count)),
+            h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: generateGroups }, '生成今日分组')),
+          groupNotice ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, groupNotice) : null,
+          visibleItems.length === 0
             ? h('div', { style: styles.empty }, '还没有单词。把阅读里遇到的词贴进来就行。')
             : h('table', { style: styles.table },
               h('thead', null, h('tr', null,
+                h('th', { style: styles.th }, '分组'),
                 h('th', { style: styles.th }, '单词'),
                 h('th', { style: styles.th }, '释义'),
                 h('th', { style: styles.th }, '轮次'),
                 h('th', { style: styles.th }, '下次'),
                 h('th', { style: styles.th }, '标记'))),
-              h('tbody', null, items.map(item => h('tr', { key: item.id },
+              h('tbody', null, visibleItems.map(item => h('tr', { key: item.id },
+                h('td', { style: styles.td }, labelOf(item)),
                 h('td', { style: styles.td }, h('strong', null, item.word), h('span', { style: styles.muted }, ' ' + (item.phonetic || ''))),
                 h('td', { style: styles.td }, item.meaning || '—'),
                 h('td', { style: styles.td }, String(item.stage)),
@@ -1369,6 +1399,13 @@ window.__ModuleLoader__.load({
     }
 
     /** 推荐：每天不同的知识点 / 单词 / 一题 / 写作句型 / 热门快讯。 */
+    /** 日期分组标签：11.30 */
+    function mmddLabel (value) {
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return ''
+      return String(date.getMonth() + 1).padStart(2, '0') + '.' + String(date.getDate()).padStart(2, '0')
+    }
+
     function relTime (iso) {
       if (!iso) return ''
       const diff = Date.now() - new Date(iso).getTime()
