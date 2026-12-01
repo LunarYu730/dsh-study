@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.15.2 — 2026-12-01
+
+- 生成的会话直接落到「错题集」工作区（preferredPaths 改为 [库根, 上一级]）
+- 会话标题同步：session/title 事件写入 built.title（如 错题 m_…（变式））
+- 实测：新建会话落在 --…-edu-~9519~9898~96C6-- 桶，workspace.json 的错题集
+  sessionIds 收录该 id，投影缓存标题与 built.title 一致
+
 ## 1.15.1 — 2026-12-01
 
 - 修复：插件新建的会话在左侧落到「未分组」
