@@ -2198,6 +2198,111 @@ window.__ModuleLoader__.load({
 
     const StudyPageSafe = (props) => h(PageBoundary, null, h(StudyPage, props))
 
+    function SettingsTab (props) {
+      const [plan, setPlan] = useState(null)
+      const [config, setConfig] = useState({ dailyLimit: 20, intervalSec: 4 })
+      const [folder, setFolder] = useState('')
+      const [notice, setNotice] = useState('')
+      const [error, setError] = useState(null)
+      const [saving, setSaving] = useState(false)
+
+      const load = useCallback(async () => {
+        try {
+          const [planData, wordData, folderData] = await Promise.all([
+            getJson(API + '/plan'),
+            getJson(API + '/words'),
+            getJson(API + '/study-folder'),
+          ])
+          setPlan(planData)
+          if (wordData && wordData.config) setConfig(wordData.config)
+          setFolder((folderData && (folderData.folder || folderData.dir)) || '')
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }, [])
+      useEffect(() => { load() }, [load, props.refreshKey])
+
+      const saveWords = async () => {
+        setSaving(true)
+        try {
+          const result = await postJson(API + '/words/config', {
+            dailyLimit: Number(config.dailyLimit) || 20,
+            intervalSec: Number(config.intervalSec) || 4,
+          })
+          setConfig(result.config)
+          setNotice(result.line)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      const saveExam = async (value) => {
+        try {
+          const result = await postJson(API + '/profile/update', { examDate: value })
+          setNotice(result.line)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const backup = async () => {
+        try {
+          const result = await postJson(API + '/export/backup', {})
+          setNotice(result.line || '已导出备份')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      return h('div', null,
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '设置接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '学习节奏'),
+          h('div', { style: styles.legend }, '每日词包数量与听写播放间隔；改完立即生效，第二天按新设置生成词包。'),
+          h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
+            h('span', { style: styles.muted }, '每天单词'),
+            h('input', {
+              style: { ...styles.input, width: 90 }, type: 'number', min: 1, max: 200,
+              value: config.dailyLimit,
+              onChange: event => setConfig(prev => ({ ...prev, dailyLimit: event.target.value })),
+            }),
+            h('span', { style: styles.muted }, '播放间隔（秒）'),
+            h('input', {
+              style: { ...styles.input, width: 90 }, type: 'number', min: 2, max: 15,
+              value: config.intervalSec,
+              onChange: event => setConfig(prev => ({ ...prev, intervalSec: event.target.value })),
+            }),
+            h('button', { style: styles.buttonPrimary, onClick: saveWords, disabled: saving }, saving ? '保存中…' : '保存'))),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '档案'),
+          h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
+            h('span', { style: styles.muted }, '考试日'),
+            h('input', {
+              style: { ...styles.input, width: 170 }, type: 'date',
+              value: (plan && plan.examDate) || '',
+              onChange: event => setPlan(prev => ({ ...(prev || {}), examDate: event.target.value })),
+            }),
+            h('button', {
+              style: styles.button,
+              onClick: () => saveExam((plan && plan.examDate) || ''),
+            }, '保存考试日')),
+          h('div', { style: styles.legend }, '科目与目标分在新建档案时确定；这里只调考试日，改完计划排期会按新日期重算。')),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '学习文件夹'),
+          h('div', { style: { fontSize: 13, lineHeight: 1.7 } }, folder || '未设置（资料与词表默认从库根读取）'),
+          h('div', { style: styles.legend }, '你自己把下载的资料/词表移进这个文件夹，插件只读不搬。')),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '数据'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h('button', { style: styles.button, onClick: backup }, '导出备份（zip）')),
+          h('div', { style: styles.legend }, '备份落在库根下的「备份」目录，含全部索引与 manifest；卸载插件不会删数据。'),
+          notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null))
+    }
+
     function StudyPage () {
       const [health, setHealth] = useState(null)
       const [list, setList] = useState(null)
@@ -2420,7 +2525,8 @@ window.__ModuleLoader__.load({
           tabButton('words', t('tab.words', '单词')),
           tabButton('resources', t('tab.resources', '资料')),
           tabButton('bank', t('tab.bank', '题库')),
-            tabButton('typing', t('tab.typing', '打字')))),
+            tabButton('typing', t('tab.typing', '打字')),
+            tabButton('settings', '设置'))),
           h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
             h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
@@ -2575,7 +2681,8 @@ window.__ModuleLoader__.load({
         h('div', { style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
         h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [] })),
         h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t }))),
+        h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
+        h('div', { style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
         selected
           ? h('div', {
             style: {
