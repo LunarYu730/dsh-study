@@ -31,6 +31,18 @@ const scratchId = 'selftest-' + stamp
 const original = await call('GET /profiles (before)', '/profiles')
 const originalRoot = original ? original.libraryRoot : ''
 const originalActive = original ? original.active : 'author'
+// 自检中途失败也要把档案与库根还原，否则会把全局 libraryRoot 留在 .selftest-library
+const restoreState = async () => {
+  try { await call('POST /profiles/switch restore', '/profiles/switch', 'POST', { id: originalActive }) } catch { /* 忽略 */ }
+  if (originalRoot) {
+    try { await call('POST /settings restore root', '/settings', 'POST', { libraryRoot: originalRoot }) } catch { /* 忽略 */ }
+  }
+}
+process.on('unhandledRejection', async (error) => {
+  await restoreState()
+  console.error(error)
+  process.exit(1)
+})
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const scratchRoot = path.join(repoRoot, '.selftest-library')
 
