@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.25.1'
+const CLIENT_VERSION = '1.26.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1868,6 +1868,12 @@ const CLIENT_VERSION = '1.25.1'
       const [importSubject, setImportSubject] = useState('cs')
       const [importParsed, setImportParsed] = useState(null)
       const [importBusy, setImportBusy] = useState(false)
+      const [auditFilter, setAuditFilter] = useState('')
+      const [verifyFilter, setVerifyFilter] = useState('')
+      const [verifyTarget, setVerifyTarget] = useState(null)
+      const [verifyForm, setVerifyForm] = useState({ institution: '', examYear: '', title: '', url: '', file: '' })
+      const [verifyBusy, setVerifyBusy] = useState(false)
+      const [onlyReviewed, setOnlyReviewed] = useState(false)
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -1883,7 +1889,7 @@ const CLIENT_VERSION = '1.25.1'
           setNotice(result.line)
           if (apply === true) {
             setImportText('')
-            await load(applied, subject)
+            await load(applied, subject, auditFilter, verifyFilter)
           }
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -1892,11 +1898,13 @@ const CLIENT_VERSION = '1.25.1'
         }
       }
 
-      const load = useCallback(async (nextKeyword, nextSubject) => {
+      const load = useCallback(async (nextKeyword, nextSubject, nextAudit, nextVerify) => {
         try {
           const params = []
           if (nextSubject) params.push('subject=' + encodeURIComponent(nextSubject))
           if (nextKeyword) params.push('q=' + encodeURIComponent(nextKeyword))
+          if (nextAudit) params.push('audit=' + encodeURIComponent(nextAudit))
+          if (nextVerify) params.push('verify=' + encodeURIComponent(nextVerify))
           const result = await getJson(API + '/questions' + (params.length > 0 ? '?' + params.join('&') : ''))
           setData(result)
           setError(null)
@@ -1905,13 +1913,13 @@ const CLIENT_VERSION = '1.25.1'
         }
       }, [])
 
-      useEffect(() => { load('', '') }, [load, props.refreshKey])
+      useEffect(() => { load('', '', '', '') }, [load, props.refreshKey])
 
       const remove = async (id) => {
         try {
           const result = await postJson(API + '/questions/remove', { id })
           setNotice(result.line)
-          await load(applied, subject)
+          await load(applied, subject, auditFilter, verifyFilter)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }
@@ -1921,9 +1929,51 @@ const CLIENT_VERSION = '1.25.1'
         try {
           const result = await postJson(API + '/questions/review', { id, status })
           setNotice(result.line)
-          await load(applied, subject)
+          await load(applied, subject, auditFilter, verifyFilter)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const verifySource = async (id, payload) => {
+        setVerifyBusy(true)
+        try {
+          const result = await postJson(API + '/questions/verify-source', { id, ...payload })
+          setNotice(result.line)
+          await load(applied, subject, auditFilter, verifyFilter)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setVerifyBusy(false)
+        }
+      }
+
+      const openVerifyForm = (item) => {
+        setVerifyTarget(item.id)
+        setVerifyForm({
+          institution: (item.sourceMeta && item.sourceMeta.publisher) || '',
+          examYear: (item.sourceMeta && item.sourceMeta.examYear) || '',
+          title: (item.sourceMeta && item.sourceMeta.title) || '',
+          url: (item.sourceMeta && item.sourceMeta.url) || '',
+          file: '',
+        })
+        setError(null)
+      }
+
+      const submitVerify = async () => {
+        if (verifyTarget === null) return
+        const evidence = {
+          institution: verifyForm.institution.trim(),
+          examYear: verifyForm.examYear.trim(),
+          title: verifyForm.title.trim(),
+          url: verifyForm.url.trim(),
+          file: verifyForm.file.trim(),
+        }
+        try {
+          await verifySource(verifyTarget, { status: 'verified', official: true, evidence, note: '题库页人工核验' })
+          setVerifyTarget(null)
+        } catch {
+          /* verifySource 已设置 error */
         }
       }
 
@@ -1933,6 +1983,7 @@ const CLIENT_VERSION = '1.25.1'
             title: title.trim() || undefined,
             subject: subject || undefined,
             count: Number(count) || 20,
+            auditPolicy: onlyReviewed ? 'verified-only' : undefined,
           })
           setNotice(result.line + '，去「试卷」页可以看到它')
           setTitle('')
@@ -1952,52 +2003,70 @@ const CLIENT_VERSION = '1.25.1'
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '题库接口出错：' + error) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
-          h(SectionTitle, null, '从公开资料导入题目（合规抓取 / 粘贴 / 评论区文案）'),
-          h('div', { style: styles.legend }, '只抓你明确给出的公开网页，先查 robots.txt，拒绝登录墙与 3MB 以上页面；B站只取公开简介（无登录接口）；评论区/字幕请复制文本粘贴。来源会写进题目备注。'),
-          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
-            h('select', { style: styles.select, value: importSubject, onChange: event => setImportSubject(event.target.value) },
-              h('option', { value: 'cs' }, '计算机基础'),
-              h('option', { value: 'c' }, 'C 语言'),
-              h('option', { value: 'math' }, '高等数学'),
-              h('option', { value: 'english' }, '英语')),
-            h('input', {
-              style: { ...styles.input, flex: '1 1 380px', minWidth: 240 },
-              placeholder: '公开网页链接（如讲义/题库页；留空则用下方粘贴文本）',
-              value: importUrl, onChange: event => setImportUrl(event.target.value),
-            }),
-            h('button', { style: styles.button, onClick: () => runImport(false), disabled: importBusy }, importBusy ? '处理中…' : '解析预览'),
-            h('button', { style: styles.buttonPrimary, onClick: () => runImport(true), disabled: importBusy }, '确认导入')),
-          h('textarea', {
-            style: { ...styles.input, width: '100%', minWidth: 0, height: 84, fontFamily: 'inherit', marginTop: 8 },
-            placeholder: '把 B站评论区/视频字幕/讲义正文粘贴到这里。格式：1. 题干（回车）A. 选项 …（回车）答案：B（回车）解析：…',
-            value: importText, onChange: event => setImportText(event.target.value),
-          }),
-          importParsed
-            ? h('div', { style: { ...styles.muted, marginTop: 8 } },
-              importParsed.line + (importParsed.robots ? ' · robots:' + importParsed.robots.reason : ''),
-              h('div', { style: { marginTop: 4 } }, (importParsed.preview || []).slice(0, 5).map((item, index) => h('div', { key: index }, '· ' + item.stem + (item.answer ? '（答案 ' + item.answer + '）' : '')))))
-            : null),
+          h(SectionTitle, null, '公开资料导入（已停用）'),
+          h('div', { style: styles.legend }, '公开网页抓取 / 粘贴导入已按用户决策停用（第二轮整改 R2-07）：默认关闭，未经重新授权不启用、不扩展。题目入库请用会话工具 study_question_add，来源会标注为 AI 原创 / 用户上传 / 待核实；官方真题需在题库页人工核验来源。')),
         h('div', { style: styles.section },
           h(SectionTitle, null, '题库'),
-          h('div', { style: styles.legend }, '每道题都带来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）和答案审核状态；AI 原创不会标成真题。同题干自动去重。审核列可直接标记：已审核 / 存疑 / 未审核。'),
+          h('div', { style: styles.legend }, '来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）与两种审核分开：「内容审核」只管答案/解析（答案+解析都审过才算已审核，单审一项显示「部分」）；「来源核验」只管来源真实性，官方真题必须人工核验并填写证据。AI 原创不会标成真题。'),
+          h('div', { style: { ...styles.muted, marginTop: 4 } },
+            '内容审核：未审核 ' + ((data && data.auditCounts && data.auditCounts.unreviewed) || 0)
+            + ' · 已审核 ' + ((data && data.auditCounts && data.auditCounts.reviewed) || 0)
+            + ' · 存疑 ' + ((data && data.auditCounts && data.auditCounts.disputed) || 0)
+            + '　｜　来源核验：未核验 ' + ((data && data.sourceVerifyCounts && data.sourceVerifyCounts.unverified) || 0)
+            + ' · 待核验 ' + ((data && data.sourceVerifyCounts && data.sourceVerifyCounts.pending) || 0)
+            + ' · 已核验 ' + ((data && data.sourceVerifyCounts && data.sourceVerifyCounts.verified) || 0)
+            + ' · 已拒绝 ' + ((data && data.sourceVerifyCounts && data.sourceVerifyCounts.rejected) || 0)),
           h('div', { style: { ...styles.toolbar, marginTop: 0 } },
             h('input', {
               style: styles.input, placeholder: '搜题干 / 知识点（回车）', value: keyword,
               onChange: event => setKeyword(event.target.value),
-              onKeyDown: event => { if (event.key === 'Enter') { setApplied(keyword); load(keyword, subject) } },
+              onKeyDown: event => { if (event.key === 'Enter') { setApplied(keyword); load(keyword, subject, auditFilter, verifyFilter) } },
             }),
-            h('button', { style: styles.buttonPrimary, onClick: () => { setApplied(keyword); load(keyword, subject) } }, '搜索'),
-            applied !== '' ? h('button', { style: styles.button, onClick: () => { setKeyword(''); setApplied(''); load('', subject) } }, '清空') : null,
-            h('select', { style: styles.select, value: subject, onChange: event => { setSubject(event.target.value); load(applied, event.target.value) } },
+            h('button', { style: styles.buttonPrimary, onClick: () => { setApplied(keyword); load(keyword, subject, auditFilter, verifyFilter) } }, '搜索'),
+            applied !== '' ? h('button', { style: styles.button, onClick: () => { setKeyword(''); setApplied(''); load('', subject, auditFilter, verifyFilter) } }, '清空') : null,
+            h('select', { style: styles.select, value: subject, onChange: event => { setSubject(event.target.value); load(applied, event.target.value, auditFilter, verifyFilter) } },
               h('option', { value: '' }, '全部科目'),
-              subjects.map(entry => h('option', { key: entry.key, value: entry.key }, entry.name)))),
+              subjects.map(entry => h('option', { key: entry.key, value: entry.key }, entry.name))),
+            h('select', {
+              style: styles.select, value: auditFilter, title: '按内容审核状态筛选',
+              onChange: event => { setAuditFilter(event.target.value); load(applied, subject, event.target.value, verifyFilter) },
+            },
+              h('option', { value: '' }, '内容审核：全部'),
+              h('option', { value: 'unreviewed' }, '未审核'),
+              h('option', { value: 'reviewed' }, '已审核'),
+              h('option', { value: 'disputed' }, '存疑')),
+            h('select', {
+              style: styles.select, value: verifyFilter, title: '按来源核验状态筛选',
+              onChange: event => { setVerifyFilter(event.target.value); load(applied, subject, auditFilter, event.target.value) },
+            },
+              h('option', { value: '' }, '来源核验：全部'),
+              h('option', { value: 'unverified' }, '未核验'),
+              h('option', { value: 'pending' }, '待核验'),
+              h('option', { value: 'verified' }, '已核验'),
+              h('option', { value: 'rejected' }, '已拒绝'))),
           h('div', { style: { ...styles.toolbar, margin: '10px 0 0' } },
             h('input', { style: styles.input, placeholder: '组卷标题（可空）', value: title, onChange: event => setTitle(event.target.value) }),
             h('input', { style: { ...styles.input, minWidth: 90, width: 90 }, type: 'number', min: 1, value: count, onChange: event => setCount(event.target.value) }),
             h('span', { style: styles.muted }, '题'),
+            h('label', { style: { ...styles.muted, display: 'flex', alignItems: 'center', gap: 4 } },
+              h('input', { type: 'checkbox', checked: onlyReviewed, onChange: event => setOnlyReviewed(event.target.checked) }),
+              '仅用已审核题'),
             h('button', { style: styles.button, onClick: build }, '从题库组卷')),
           points.length > 0
             ? h('div', { style: { ...styles.muted, marginTop: 10 } }, '按知识点：' + points.slice(0, 8).map(item => item.point + '×' + item.count).join(' · '))
+            : null,
+          verifyTarget !== null
+            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid rgba(0,111,238,.35)' } },
+              h('div', { style: styles.cardLabel }, '人工核验来源（仅人工操作；证据不全会拒绝）'),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 } },
+                h('input', { style: { ...styles.input, minWidth: 200 }, placeholder: '机构/院校（必填）', value: verifyForm.institution, onChange: event => setVerifyForm({ ...verifyForm, institution: event.target.value }) }),
+                h('input', { style: { ...styles.input, minWidth: 110, width: 120 }, placeholder: '考试年份（必填）', value: verifyForm.examYear, onChange: event => setVerifyForm({ ...verifyForm, examYear: event.target.value }) }),
+                h('input', { style: { ...styles.input, minWidth: 220, flex: '1 1 220px' }, placeholder: '资料标题（必填）', value: verifyForm.title, onChange: event => setVerifyForm({ ...verifyForm, title: event.target.value }) }),
+                h('input', { style: { ...styles.input, minWidth: 240, flex: '1 1 240px' }, placeholder: '官方 URL（与原始文件二选一）', value: verifyForm.url, onChange: event => setVerifyForm({ ...verifyForm, url: event.target.value }) }),
+                h('input', { style: { ...styles.input, minWidth: 200 }, placeholder: '原始文件标识（可选）', value: verifyForm.file, onChange: event => setVerifyForm({ ...verifyForm, file: event.target.value }) })),
+              h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
+                h('button', { style: styles.buttonPrimary, onClick: submitVerify, disabled: verifyBusy }, verifyBusy ? '核验中…' : '确认核验并标记官方真题'),
+                h('button', { style: styles.button, onClick: () => setVerifyTarget(null) }, '取消')))
             : null,
           items.length === 0
             ? h('div', { style: styles.empty }, '题库还是空的。把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。')
@@ -2009,7 +2078,8 @@ const CLIENT_VERSION = '1.25.1'
                   h('th', { style: styles.th }, '题型'),
                   h('th', { style: styles.th }, '难度'),
                   h('th', { style: styles.th }, '来源类型'),
-                  h('th', { style: styles.th }, '审核'),
+                  h('th', { style: styles.th }, '来源核验'),
+                  h('th', { style: styles.th }, '内容审核'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
                 h('tbody', null, items.map(item => h('tr', { key: item.id },
@@ -2021,18 +2091,38 @@ const CLIENT_VERSION = '1.25.1'
                     h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'rgba(180,83,9,.45)' : 'rgba(3,105,161,.4)', color: item.sourceType === 'ai_generated' ? '#b45309' : '#0369a1' } },
                       SOURCE_TEXT[item.sourceType] || '来源待核实')),
                   h('td', { style: styles.td },
-                    h('select', {
-                      style: { ...styles.select, padding: '2px 6px', fontSize: 12 },
-                      value: (item.audit && item.audit.status) || 'unreviewed',
-                      title: '答案：' + (item.audit && item.audit.answer === 'reviewed' ? '已审核' : '未审核')
-                        + ' · 解析：' + (item.audit && item.audit.analysis === 'reviewed' ? '已审核' : '未审核')
-                        + (item.audit && item.audit.reviewedAt ? ' · 最近审核 ' + String(item.audit.reviewedAt).slice(0, 16).replace('T', ' ') : '')
-                        + (item.audit && item.audit.note ? ' · ' + item.audit.note : ''),
-                      onChange: event => review(item.id, event.target.value),
-                    },
-                      h('option', { value: 'unreviewed' }, '未审核'),
-                      h('option', { value: 'reviewed' }, '已审核'),
-                      h('option', { value: 'disputed' }, '存疑'))),
+                    h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
+                      h('select', {
+                        style: { ...styles.select, padding: '2px 6px', fontSize: 12 },
+                        value: (item.sourceVerify && item.sourceVerify.status) || 'unverified',
+                        title: '来源核验（人工）：已核验需填写证据',
+                        onChange: event => {
+                          if (event.target.value === 'verified') openVerifyForm(item)
+                          else verifySource(item.id, { status: event.target.value })
+                        },
+                      },
+                        h('option', { value: 'unverified' }, '未核验'),
+                        h('option', { value: 'pending' }, '待核验'),
+                        h('option', { value: 'rejected' }, '已拒绝'),
+                        h('option', { value: 'verified' }, '已核验…')),
+                      h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openVerifyForm(item) }, '核验官方'))),
+                  h('td', { style: styles.td },
+                    h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
+                      h('select', {
+                        style: { ...styles.select, padding: '2px 6px', fontSize: 12 },
+                        value: (item.audit && item.audit.status) || 'unreviewed',
+                        title: '内容审核：答案 ' + (item.audit && item.audit.answer === 'reviewed' ? '已审核' : '未审核')
+                          + ' · 解析 ' + (item.audit && item.audit.analysis === 'reviewed' ? '已审核' : '未审核')
+                          + (item.audit && item.audit.reviewedAt ? ' · 最近审核 ' + String(item.audit.reviewedAt).slice(0, 16).replace('T', ' ') : '')
+                          + (item.audit && item.audit.note ? ' · ' + item.audit.note : ''),
+                        onChange: event => review(item.id, event.target.value),
+                      },
+                        h('option', { value: 'unreviewed' }, '未审核'),
+                        h('option', { value: 'reviewed' }, '已审核'),
+                        h('option', { value: 'disputed' }, '存疑')),
+                      item.audit && item.audit.status !== 'reviewed' && (item.audit.answer === 'reviewed' || item.audit.analysis === 'reviewed')
+                        ? h('span', { style: { ...styles.pill, borderColor: 'rgba(217,119,6,.45)', color: '#b45309' } }, '部分')
+                        : null)),
                   h('td', { style: styles.td }, (item.source && item.source.note) || (item.source && item.source.paperId) || '—'),
                   h('td', { style: styles.td },
                     h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => remove(item.id)) }, '删除')))))))))

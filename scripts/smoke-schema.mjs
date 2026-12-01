@@ -32,23 +32,49 @@ if (row1.audit.status !== 'unreviewed' || row1.audit.answer !== 'unreviewed') th
 if (row1.difficulty !== 5) throw new Error('难度 9 应夹到 5，实际 ' + row1.difficulty)
 if (row1.points !== null) throw new Error('省略 points 应为 null')
 if (row1.sourceMeta.title !== 'AI 生成练习，用于回归') throw new Error('sourceMeta.title 应回填来源备注')
+if (!row1.sourceVerify || row1.sourceVerify.status !== 'unverified') throw new Error('新题来源核验默认必须是 unverified')
 
-// 2. 显式 sourceType 尊重白名单；野值回退推断
+// 2. 负向：伪造官方来源 / 伪造审核字段必须被服务端拒绝或降级
 const explicit = await service.addQuestions({
   subject: 'math',
   source: { note: '某公开讲义' },
   items: [
-    { stem: 'schema 题 3：显式官方真题标记', answer: 'A', analysis: 'z', kind: 'fill', point: 'p2', sourceType: 'official_exam', audit: { answer: 'reviewed' }, points: 2.5 },
+    { stem: 'schema 题 3：显式官方真题标记', answer: 'A', analysis: 'z', kind: 'fill', point: 'p2', sourceType: 'official_exam', audit: { answer: 'reviewed', status: 'reviewed' }, points: 2.5 },
     { stem: 'schema 题 4：野值来源类型', answer: 'A', analysis: 'z', kind: 'fill', point: 'p2', sourceType: 'bogus' },
   ],
 })
 const rows2 = (await service.listQuestions({})).items
 const row3 = rows2.find(row => row.stem.startsWith('schema 题 3'))
 const row4 = rows2.find(row => row.stem.startsWith('schema 题 4'))
-if (row3.sourceType !== 'official_exam') throw new Error('显式白名单来源类型被覆盖')
-if (row3.audit.answer !== 'reviewed' || row3.audit.status !== 'unreviewed') throw new Error('显式 audit 字段应保留')
+if (row3.sourceType === 'official_exam') throw new Error('新题不得凭显式字段成为 official_exam')
+if (row3.sourceType !== 'unknown') throw new Error('伪造 official_exam 应降级为 unknown，实际 ' + row3.sourceType)
+if (row3.audit.answer !== 'unreviewed' || row3.audit.status !== 'unreviewed') throw new Error('显式 audit 字段必须被忽略，新题一律未审核')
+if (!row3.sourceVerify || row3.sourceVerify.status !== 'unverified') throw new Error('伪造记录来源核验也必须保持 unverified')
 if (row3.points !== 2.5) throw new Error('points 2.5 应保留')
 if (row4.sourceType !== 'public_practice') throw new Error('野值 sourceType 应按备注推断为公开练习：' + row4.sourceType)
+
+// 2.1 备注含「官方真题」不得自动推断为 official_exam
+const claim = await service.addQuestions({
+  subject: 'cs',
+  source: { note: '2026 安徽专升本官方真题（未核验）' },
+  items: [{ stem: 'schema 题 6：官方真题标题测试', answer: 'A', analysis: 'z', kind: 'choice', point: 'p3' }],
+})
+const row6 = (await service.listQuestions({})).items.find(row => row.stem.startsWith('schema 题 6'))
+if (row6.sourceType === 'official_exam') throw new Error('备注含「官方真题」不得自动成为 official_exam')
+if (row6.sourceType !== 'unknown') throw new Error('备注声称官方的题应为 unknown，实际 ' + row6.sourceType)
+
+// 2.2 显式 official_exam + 完整证据字段，仍不能直接入库为官方真题（必须走人工来源核验）
+const evidenceAttempt = await service.addQuestions({
+  subject: 'cs',
+  items: [{
+    stem: 'schema 题 7：带证据的官方来源', answer: 'A', analysis: 'z', kind: 'choice', point: 'p3',
+    sourceType: 'official_exam',
+    sourceMeta: { title: '某考试院真题', publisher: '某省考试院', url: 'https://example.edu/exam.pdf', examYear: '2026' },
+  }],
+})
+const row7 = (await service.listQuestions({})).items.find(row => row.stem.startsWith('schema 题 7'))
+if (row7.sourceType === 'official_exam') throw new Error('入库时不得直接成为官方真题，必须走人工来源核验')
+if (!row7.sourceMeta || row7.sourceMeta.title !== '某考试院真题' || row7.sourceMeta.url !== 'https://example.edu/exam.pdf') throw new Error('来源元数据应保留（但类型降级）')
 
 // 3.5 近似重复：3-gram Jaccard ≥0.6 只报告不拦截（题干微调仍入库）
 const nearDup = await service.addQuestions({
@@ -59,15 +85,16 @@ if (nearDup.added !== 1) throw new Error('近似重复不应被拦截：' + JSON
 if (!Array.isArray(nearDup.similar) || nearDup.similar.length === 0) throw new Error('近似重复未被报告：' + JSON.stringify(nearDup))
 if (nearDup.similar[0].id !== row1.id) throw new Error('近似重复匹配到的不是题 1：' + JSON.stringify(nearDup.similar))
 
-// 3.6 迁移预演/执行：apply 前先备份；不丢题
+// 3.6 迁移预演/执行：apply 前先备份；不丢题；dry-run 统计官方声明
 const dry = await service.migrateQuestions({})
-if (dry.dryRun !== true || dry.total !== 5) throw new Error('迁移预演不对：' + JSON.stringify(dry))
+if (dry.dryRun !== true || dry.total !== 7) throw new Error('迁移预演不对：' + JSON.stringify(dry))
+if (typeof dry.officialClaimWithoutEvidence !== 'number') throw new Error('迁移预演缺少 officialClaimWithoutEvidence 统计')
 const applied = await service.migrateQuestions({ apply: true })
 if (!applied.backup) throw new Error('apply 前没有备份')
 const stat = await fs.stat(applied.backup).catch(() => null)
 if (!stat || !stat.isFile()) throw new Error('备份文件不存在：' + applied.backup)
 const after = await service.listQuestions({})
-if (after.total !== 5) throw new Error('迁移后题数变化：' + after.total)
+if (after.total !== 7) throw new Error('迁移后题数变化：' + after.total)
 if (!after.items.every(row => ['unreviewed', 'reviewed', 'disputed'].includes(row.audit.status))) throw new Error('迁移后 audit 不合法')
 
 // 4.5 同题干不同阅读材料：视为不同题（去重哈希含材料）
@@ -96,10 +123,14 @@ console.log(JSON.stringify({
   dropped: added.dropped,
   inferredType: row1.sourceType,
   clampedDifficulty: row1.difficulty,
-  explicitType: row3.sourceType,
+  forgedOfficialDowngraded: row3.sourceType,
+  forgedAuditIgnored: row3.audit,
+  claimedByNote: row6.sourceType,
+  explicitWithEvidence: row7.sourceType,
   wildTypeFallback: row4.sourceType,
   noSourceType: row5.sourceType,
+  sourceVerifyDefault: row1.sourceVerify.status,
   nearDuplicate: { reported: nearDup.similar.length, matchedId: nearDup.similar[0] && nearDup.similar[0].id, notBlocked: nearDup.added === 1 },
   sameStemDifferentPassage: sameStem.added,
-  migrate: { dryRun: dry.dryRun, total: dry.total, backupAfterApply: !!applied.backup },
+  migrate: { dryRun: dry.dryRun, total: dry.total, officialClaimWithoutEvidence: dry.officialClaimWithoutEvidence, backupAfterApply: !!applied.backup },
 }, null, 2))

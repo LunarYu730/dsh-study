@@ -24,6 +24,7 @@ const cases = [
   ['smoke 组卷规则回归（P0-6）', ['scripts/smoke-paper.mjs', path.join(work, 'lib8')]],
   ['smoke 题库 schema v2 校验（P0-6）', ['scripts/smoke-schema.mjs', path.join(work, 'lib9')]],
   ['smoke 备份/恢复演练（P0-7）', ['scripts/smoke-backup.mjs', path.join(work, 'lib10')]],
+  ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
   ['蓝图配置合法（年份/考纲/来源）', ['scripts/check-blueprints.mjs']],

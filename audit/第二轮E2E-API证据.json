@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-01T17:33:43.404Z",
+  "profile": "e2e-r2",
+  "libraryRoot": "C:\\Users\\a3093\\.dsh\\dsh-study\\e2e-r2-library",
+  "results": {
+    "E03": {
+      "added": 0,
+      "sourceVerify": "verified",
+      "audit": "reviewed"
+    },
+    "E04": {
+      "sourceType": "official_exam",
+      "downgraded": false,
+      "note": "（调用方声称官方真题，入库按来源待核实处理，需人工来源核验）"
+    },
+    "E05": {
+      "auditIgnored": false
+    },
+    "E06": {
+      "status": "reviewed",
+      "answer": "reviewed",
+      "analysis": "reviewed",
+      "partial": false
+    },
+    "E07": {
+      "status": "reviewed",
+      "answer": "reviewed",
+      "analysis": "reviewed"
+    },
+    "E08": {
+      "status": "verified",
+      "sourceType": "official_exam",
+      "by": "manual",
+      "history": 2
+    },
+    "E10": {
+      "threw": true,
+      "code": "paper-incomplete",
+      "message": "题量不足，严格模式已取消生成：英语（公共课）·词汇与语法 缺 19；英语（公共课）·阅读理解 缺 19；英语（公共课）·翻译 缺 4；英语（公共课）·写作 缺 1；高等数学（公共课）·选择题 缺 10；高等数学（公共课）·填空题 缺 6；高",
+      "papersBefore": 1,
+      "papersAfter": 1
+    },
+    "E11": {
+      "itemCount": 3,
+      "gapCount": 43,
+      "realScore": 9.5,
+      "fullScore": 150,
+      "policy": "warn",
+      "unreviewed": 3
+    },
+    "E12": {
+      "stem": true,
+      "passage": true,
+      "sourceVerifyLabel": true,
+      "contentAuditLabel": true
+    },
+    "E13": {
+      "file": "出卷/E2E 英语单科卷.docx",
+      "exists": true,
+      "bytes": 1776
+    },
+    "E14": {
+      "before": 6,
+      "afterRemove": 5,
+      "afterRestore": 6,
+      "ok": true
+    },
+    "E15": {
+      "autoBackup": true,
+      "removedId": "q_mx4z73vl_0"
+    },
+    "E16": {
+      "total": 6,
+      "forgedStatus": "reviewed",
+      "forgedSourceType": "official_exam"
+    }
+  }
+}

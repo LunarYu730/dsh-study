@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 1.26.0 — 2026-12-02（第二轮整改：来源防伪 / 审核分离 / 蓝图校验 / 正式卷准入）
+
+- 来源防伪（R2-01）：新题入库不得凭显式字段成为 official_exam——调用方声明的 official_exam 一律降级 unknown 并记录声明；
+  `inferSourceType` 不再从备注文字（真题/官方/考试院）推断官方来源；官方真题只能经人工来源核验获得
+- 审核字段强制（R2-02）：新题入库忽略调用方传入的 audit，一律 answer/analysis/status=unreviewed；来源核验默认 unverified
+- 审核分离（R2-03）：新增 `sourceVerify{status:unverified/pending/verified/rejected, by, at, evidence, history}` 与
+  `POST /questions/verify-source`（人工核验，证据不全拒绝：机构/年份/标题/URL 或文件）；核验通过才可标记 official_exam，
+  驳回/待定会取消官方标记；来源核验不改变内容审核；内容审核「已审核」强制要求答案+解析都审核（否则 400 inconsistent-audit）
+- 题库 UI：新增「来源核验」列与人工核验表单、内容审核「部分」标记、按内容审核/来源核验筛选、双状态计数；
+  预览与 Word 每题显示「来源核验 / 内容审核」；组卷卡片新增「仅用已审核题」勾选
+- 蓝图校验（R2-04）：auditBlueprint 增加算术一致性（分节 count×points=科目满分、科目满分合计=总分）、
+  count 正整数/points 正数、单一题型、重复 section/题型、来源证据（publisher/fetchedAt/status/url 或 file）、
+  年份与 verification 状态（verified/reference/pending；2026 蓝图标记 reference 待官方原件核验）；
+  新增 scripts/smoke-blueprint.mjs（17 个负例）并入 npm test；check-blueprints 门禁同步收紧
+- 正式卷准入：组卷支持 auditPolicy=warn（默认，记录未审核数量并提示）/ verified-only（只抽内容已审核题）；
+  试卷记录 auditPolicy/unreviewedCount，预览头部显示已审核/未审核统计
+- 文档与口径（R2-06/07/08）：README 版本徽章 1.26.0；公开资料抓取/粘贴导入按用户决策停用
+  （路由返回 403 public-import-disabled，UI 显示停用说明，README 同步；代码保留，未经授权不启用）；
+  交接文档与 CHANGELOG 中的本机路径替换为占位符（<PROJECT_DIR>/<DSH_HOME>/<LIBRARY_ROOT>/<BACKUP_DIR>）
+
 ## 1.25.1 — 2026-12-02（英语阅读材料 + 卷预览修复）
 
 - 题库新增 passage（阅读材料）字段：题干 + 材料一起存储；去重哈希含材料（同题干不同文章视为不同题，无材料时与旧算法兼容）
@@ -165,7 +185,7 @@
 
 - 单词按日期分组：新增词自动带分组标签（如 12.01），GET /words/groups、POST /words/group
 - 单词页新增分组 chips（全部 / 12.01 · N）、「生成今日分组」按钮、词表新增「分组」列
-- 学习文件夹改为 C:/Users/a3093/Desktop/edu/单词词包（不再指向网盘下载目录）
+- 学习文件夹改为 <LIBRARY_ROOT>/单词词包（不再指向网盘下载目录）
 - 清理：删除 17 个 selftest-* 残留档案、desktop-profile 与错题集里的词包残留会话
 - 说明：档案下拉里的「自检档案」会触发切换档案导致整页刷新，已随档案一起删除
 
@@ -174,7 +194,7 @@
 - 修复「词包导入」报 session-N already exists：宿主按 session-N 编号且不自动跳号，
   现在遇到编号冲突会重试（最多 8 次），跳过被占用的编号
 - 确认会话落点：词包/错题导入落在库根所在的上级工作区（edu），不再单独占一个工作区
-- 恢复 libraryRoot 到 C:/Users/a3093/Desktop/edu/错题集（被自检污染的配置已修好）
+- 恢复 libraryRoot 到 <LIBRARY_ROOT>（被自检污染的配置已修好）
 
 ## 1.13.1 — 2026-12-01
 
@@ -182,7 +202,7 @@
   不再因为 cwd 是库根子目录而单独归到一个新工作区
 - 修复自检脚本失败时把全局 libraryRoot 留在 .selftest-library 的问题：
   自检子进程异常退出也会还原档案与库根
-- 手动把被污染的 config.json libraryRoot 恢复到 C:/Users/a3093/Desktop/edu/错题集
+- 手动把被污染的 config.json libraryRoot 恢复到 <LIBRARY_ROOT>
 
 ## 1.13.0 — 2026-12-01
 

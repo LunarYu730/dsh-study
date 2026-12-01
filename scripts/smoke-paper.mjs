@@ -97,6 +97,13 @@ const englishRow = (await service.listPapers({})).items.find(item => item.id ===
 const englishStems = englishRow.sections.flatMap(s => s.sections.flatMap(sec => sec.questions.map(q => q.stem)))
 if (englishStems.includes(judgeStem)) throw new Error('judge 被抽进英语卷（跨题型补位）')
 
+// —— 3.5 正式卷准入：仅用已审核题时只抽已审核，未审核计数如实记录 ——
+await service.reviewQuestion({ id: added.ids[0], status: 'reviewed' })
+const verifiedOnly = await service.generateExamPaper({ auditPolicy: 'verified-only', title: '准入回归卷' })
+if (verifiedOnly.paper.itemCount !== 1 || verifiedOnly.paper.gapCount !== 155) throw new Error('仅用已审核题应只抽到 1 题：' + JSON.stringify(verifiedOnly.paper))
+if (verifiedOnly.paper.auditPolicy !== 'verified-only' || verifiedOnly.paper.unreviewedCount !== 0) throw new Error('准入策略/未审核计数不对：' + JSON.stringify(verifiedOnly.paper))
+if (full.paper.auditPolicy !== 'warn' || full.paper.unreviewedCount !== 12) throw new Error('默认策略应记录 warn 与未审核计数：' + JSON.stringify({ policy: full.paper.auditPolicy, unreviewed: full.paper.unreviewedCount }))
+
 // —— 4. 蓝图列表可用 ——
 const blueprints = await service.blueprintsList()
 if (!blueprints.some(item => item.id === DEFAULT_BLUEPRINT_ID && item.examYear === '2026')) throw new Error('蓝图列表缺少默认蓝图或年份')
@@ -118,6 +125,7 @@ console.log(JSON.stringify({
   strict409: true,
   english: { itemCount: english.paper.itemCount, gapCount: english.paper.gapCount, realScore: english.paper.realScore, judgeExcluded: true },
   passage: { inPreview: true, docxX: passageCountX, docxY: passageCountY, printedOncePerGroup: passageCountX === 1 && passageCountY === 1 },
+  eligibility: { defaultPolicy: full.paper.auditPolicy, defaultUnreviewed: full.paper.unreviewedCount, verifiedOnlyItemCount: verifiedOnly.paper.itemCount, verifiedOnlyGapCount: verifiedOnly.paper.gapCount },
   bankDedup: bank1.ok && bank2.duplicate,
   bankPreviewHasStem: true,
 }, null, 2))
