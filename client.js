@@ -1475,6 +1475,15 @@ window.__ModuleLoader__.load({
     }
 
     /** 打字练习：拿今日词包练，统计 CPM / 准确率 / 薄弱词（借鉴 monkeytype、keybr）。 */
+    /** 统一页头：标题 + 一句说明 + 右侧操作。 */
+    function PageHeader (props) {
+      return h('div', { style: { marginBottom: 12 } },
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' } },
+          h('h2', { style: { margin: 0, fontSize: 19, fontWeight: 750, letterSpacing: -0.3 } }, props.title),
+          props.actions || null),
+        props.desc ? h('div', { style: { marginTop: 4, fontSize: 12.5, color: 'var(--hero-muted, #71717a)' } }, props.desc) : null)
+    }
+
     function TypingTab (props) {
       const t = props.t || ((key, fallback) => fallback)
       const [queue, setQueue] = useState([])
@@ -1565,12 +1574,11 @@ window.__ModuleLoader__.load({
       }
 
       const target = queue.length > 0 ? String(queue[index % queue.length] || '') : ''
-      return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, error) : null,
-        notice ? h('div', { style: { ...styles.muted, marginTop: 8, textAlign: 'center' } }, notice) : null,
+      return h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.55fr) minmax(0, 1fr)', gap: 14, alignItems: 'start' } },
+        error ? h('div', { style: { ...styles.error, marginTop: 12, gridColumn: '1 / -1' } }, error) : null,
+        notice ? h('div', { style: { ...styles.muted, marginTop: 8, textAlign: 'center', gridColumn: '1 / -1' } }, notice) : null,
         h('div', { style: styles.section },
-          h(SectionTitle, null, t('section.typing', '打字练习')),
-          h('div', { style: styles.legend }, '拿「今日词包」的词练。按空格或回车提交一个词，时间到自动结算；打错的词会进「最常打错」。'),
+          h(PageHeader, { title: t('section.typing', '打字练习'), desc: '拿「今日词包」的词练；空格/回车提交一个词，时间到自动结算，打错的词会进「最常打错」。' }),
           h('div', { style: { textAlign: 'center', padding: '12px 0 8px' } },
             h('div', { style: { fontSize: 34, fontWeight: 750, letterSpacing: 1.5, minHeight: 48 } },
               running ? target : (summary ? '本轮结束' : '准备好就开始')),
@@ -1607,7 +1615,7 @@ window.__ModuleLoader__.load({
               '本轮：' + summary.cpm + ' CPM · 准确率 ' + Math.round(summary.accuracy * 100) + '% · ' + summary.words + ' 词 / ' + Math.round(summary.durationSec) + 's')
             : null),
         h('div', { style: styles.section },
-          h(SectionTitle, null, t('typing.stats', '打字统计')),
+          h(PageHeader, { title: t('typing.stats', '打字统计'), desc: '本地记录，只存在你自己的数据目录里。' }),
           stats && stats.total > 0
             ? h('div', null,
               h('div', { style: styles.row },

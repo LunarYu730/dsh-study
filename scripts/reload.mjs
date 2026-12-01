@@ -7,7 +7,20 @@ import path from 'node:path'
 
 const profile = process.argv[2] ?? path.join(process.env.USERPROFILE ?? '', '.dsh', 'profiles', 'desktop')
 const file = path.join(profile, 'cordis.patch.yml')
-const healthUrl = 'http://127.0.0.1:50525/dsh-study/api/health'
+async function resolveHealthUrl () {
+  const urls = []
+  if (process.env.DSH_WEB_URL) urls.push(process.env.DSH_WEB_URL.replace(/\/$/, '') + '/dsh-study/api/health')
+  if (process.env.DSH_WEB_PORT) urls.push('http://127.0.0.1:' + process.env.DSH_WEB_PORT + '/dsh-study/api/health')
+  for (const base of ['http://127.0.0.1:58426', 'http://127.0.0.1:50525']) urls.push(base + '/dsh-study/api/health')
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(1500) })
+      if (response.ok) return url
+    } catch { /* 试下一个端口 */ }
+  }
+  return urls[urls.length - 1]
+}
+const healthUrl = await resolveHealthUrl()
 // 目标 build 只能通过参数传入；写死会在每次改版本后误报 NOT_RELOADED。
 // 不传参数时退化为「切换后宿主可达即算重载」，并把最终 build 打出来备查。
 const TARGET_BUILD = process.argv[3] ?? null
