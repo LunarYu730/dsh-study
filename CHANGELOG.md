@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 1.14.0 — 2026-12-01
+
+- 词库与今日词本分离：新增 wordbank.jsonl，大词表（如 3500 词）只进词库
+  - POST /words/bank/import（支持本地文件或 http(s) 链接）
+  - GET /words/bank、POST /words/bank/pick（抽 N 个进今日词本并带当天分组）
+- 单词页新增「词库」卡片：导入路径/链接、词库统计、取 20 个进今日词本
+- 错题详情改为右侧抽屉（fixed + 遮罩 + z-index 60）：不再挤压主内容布局，
+  按钮可正常点击，点遮罩关闭
+- 词表解析放宽：允许数字、点、连字符（如 3D、e-mail）
+
 ## 1.13.3 — 2026-12-01
 
 - 单词按日期分组：新增词自动带分组标签（如 12.01），GET /words/groups、POST /words/group

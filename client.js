@@ -180,7 +180,7 @@ window.__ModuleLoader__.load({
       error: { border: '1px solid rgba(243,18,96,.24)', background: '#fef2f6', color: '#c20e4d', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
       // 详情是「在流」的右栏，不是 fixed 浮层：既不压窗口按钮，也不和表格重叠
       panel: {
-        flex: '0 0 auto', width: 'min(28rem, 42%)', minWidth: 300,
+        flex: '1 1 auto', width: '100%', minWidth: 0,
         borderLeft: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #11181C)',
         overflowY: 'auto', padding: '18px 20px 36px',
       },
@@ -1108,6 +1108,8 @@ window.__ModuleLoader__.load({
       const [text, setText] = useState('')
       const [notice, setNotice] = useState('')
       const [wordFile, setWordFile] = useState('')
+      const [bankUrl, setBankUrl] = useState('')
+      const [bank, setBank] = useState(null)
       const [playing, setPlaying] = useState(false)
       const [cursor, setCursor] = useState(0)
       const [reveal, setReveal] = useState(false)
@@ -1119,9 +1121,10 @@ window.__ModuleLoader__.load({
 
       const load = useCallback(async () => {
         try {
-          const [list, groupData] = await Promise.all([getJson(API + '/words'), getJson(API + '/words/groups')])
+          const [list, groupData, bankData] = await Promise.all([getJson(API + '/words'), getJson(API + '/words/groups'), getJson(API + '/words/bank')])
           setData(list)
           setGroups((groupData && groupData.groups) || [])
+          setBank(bankData)
           if (list.intervalSec) setIntervalSec(list.intervalSec)
           setError(null)
         } catch (err) {
@@ -1181,12 +1184,28 @@ window.__ModuleLoader__.load({
         }
       }
 
-      // 从词表文件批量导入（txt/csv/json），默认找学习文件夹里的词表
-      const importWords = async () => {
+      // 导入「词库」：3500 词这类大词表只进词库，不直接污染今日词本
+      const importBank = async () => {
         try {
-          const result = await postJson(API + '/words/import', wordFile.trim() === '' ? {} : { path: wordFile.trim() })
+          const result = await postJson(API + '/words/bank/import', {
+            path: wordFile.trim(),
+            url: bankUrl.trim(),
+            source: '词库',
+          })
           setNotice(result.line)
           setWordFile('')
+          setBankUrl('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      // 从词库抽 20 个进「今日词本」，并带上当天分组
+      const pickBank = async () => {
+        try {
+          const result = await postJson(API + '/words/bank/pick', { count: 20 })
+          setNotice(result.line)
           await load()
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -1240,17 +1259,27 @@ window.__ModuleLoader__.load({
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '单词接口出错：' + error) : null,
         h('div', { style: styles.section },
-          h(SectionTitle, null, '从词表文件导入（txt / csv / json）'),
-          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          h(SectionTitle, null, '词库（大词表只进这里，不进今日词本）'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
             h('input', {
-              style: { ...styles.input, flex: '1 1 320px', minWidth: 200 },
+              style: { ...styles.input, flex: '1 1 280px', minWidth: 200 },
               placeholder: '词表文件路径（留空则读学习文件夹里的 words.txt / 词表.txt / words.json）',
               value: wordFile,
               onChange: event => setWordFile(event.target.value),
             }),
-            h('button', { style: styles.buttonPrimary, onClick: importWords }, '导入词表'),
-            h('span', { style: styles.muted }, '一行一词，可写 word | 释义；百词斩等导出的词表也能用')),
-          h(SectionTitle, null, '批量录入（一行一个，可写 word | 释义）'),
+            h('input', {
+              style: { ...styles.input, flex: '1 1 220px', minWidth: 180 },
+              placeholder: '或词表下载链接（http/https）',
+              value: bankUrl,
+              onChange: event => setBankUrl(event.target.value),
+            }),
+            h('button', { style: styles.buttonPrimary, onClick: importBank }, '导入词库'),
+            h('button', { style: styles.button, onClick: pickBank }, '取 20 个进今日词本')),
+          bank
+            ? h('div', { style: { ...styles.muted, marginBottom: 10 } },
+              '词库 ' + bank.total + ' 词 · 未取 ' + bank.unpicked + (bank.sources && bank.sources.length > 0 ? ' · 来源：' + bank.sources.map(item => item.source + ' ' + item.count).join(' / ') : ''))
+            : null,
+          h(SectionTitle, null, '批量录入（一行一个，可写 word | 释义）→ 进今日词本，用来记录今天背了多少'),
           h('textarea', {
             style: { ...styles.input, width: '100%', minWidth: 0, height: 90, fontFamily: 'inherit' },
             value: text, onChange: e => setText(e.target.value),
@@ -2455,7 +2484,24 @@ window.__ModuleLoader__.load({
         h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [] })),
         h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [] })),
         h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t }))),
-        selected ? h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord }) : null))
+        selected
+          ? h('div', {
+            style: {
+              position: 'fixed', top: 56, right: 12, bottom: 12, left: 236,
+              zIndex: 60, display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch', gap: 0,
+            },
+          },
+          h('div', {
+            style: { flex: '1 1 auto', background: 'rgba(17,17,17,.16)', borderRadius: 16 },
+            onClick: () => setSelected(null),
+          }),
+          h('div', {
+            style: {
+              width: 'min(32rem, 58vw)', display: 'flex', borderRadius: 16, overflow: 'hidden',
+              boxShadow: '0 18px 48px rgba(17,17,17,.22)', background: 'var(--hero-content, #fff)',
+            },
+          }, h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord })))
+          : null))
     }
 
     function PanelIcon () {
