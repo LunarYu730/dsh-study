@@ -978,6 +978,10 @@ window.__ModuleLoader__.load({
       const [phaseDraft, setPhaseDraft] = useState({})
       const [examDraft, setExamDraft] = useState('')
       const [draftReady, setDraftReady] = useState(false)
+      const [wizardMinutes, setWizardMinutes] = useState(120)
+      const [wizardSubjects, setWizardSubjects] = useState('')
+      const [wizardPreview, setWizardPreview] = useState(null)
+      const [wizardNotice, setWizardNotice] = useState('')
 
       useEffect(() => {
         if (!plan || draftReady) return
@@ -1069,6 +1073,26 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const runWizard = async (apply) => {
+        try {
+          const subjects = wizardSubjects.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+            const parts = line.split(/[|｜\t]/).map(item => item.trim())
+            return { book: parts[0] || '', progress: parts.slice(1).join(' · ') }
+          })
+          const result = await postJson(API + '/plan/generate', {
+            examDate: examDraft || (plan && plan.examDate) || '',
+            dailyMinutes: Number(wizardMinutes) || 120,
+            subjects,
+            apply: apply === true,
+          })
+          setWizardNotice(result.line)
+          setWizardPreview(result)
+          if (apply === true) await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       const phases = (plan && plan.phases) || []
       const tasks = (plan && plan.tasks) || []
       const phaseValue = (id, field) => (phaseDraft[id] && phaseDraft[id][field]) || ''
@@ -1076,6 +1100,27 @@ window.__ModuleLoader__.load({
       const todayIso = new Date().toLocaleDateString('sv')
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '计划接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '计划向导（按进度自动排周计划）'),
+          h('div', { style: styles.legend }, '填考试日 + 每天可用分钟 + 每科“书/资料 | 学到哪”，按 基础→强化→真题→冲刺 切成周任务；生成后仍可在下面逐条改。'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
+            h('input', { style: { ...styles.input, width: 170 }, type: 'date', value: examDraft, onChange: event => setExamDraft(event.target.value) }),
+            h('input', { style: { ...styles.input, width: 130 }, type: 'number', min: 20, max: 720, value: wizardMinutes, onChange: event => setWizardMinutes(event.target.value) }),
+            h('span', { style: styles.muted }, '每天分钟')),
+          h('textarea', {
+            style: { ...styles.input, width: '100%', minWidth: 0, height: 88, fontFamily: 'inherit', marginTop: 8 },
+            placeholder: '每行一科：科目书/资料 | 学到哪（例：高数 同济第七版 | 第 3 章，刚开始\n英语 专升本 3500 词 | 背到 1200）',
+            value: wizardSubjects,
+            onChange: event => setWizardSubjects(event.target.value),
+          }),
+          h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' } },
+            h('button', { style: styles.button, onClick: () => runWizard(false) }, '生成预览'),
+            h('button', { style: styles.buttonPrimary, onClick: () => runWizard(true) }, '生成并应用'),
+            wizardNotice ? h('span', { style: styles.muted }, wizardNotice) : null),
+          wizardPreview
+            ? h('div', { style: { ...styles.muted, marginTop: 8 } },
+              wizardPreview.weeks + ' 周 / ' + wizardPreview.taskCount + ' 项任务 · ' + (wizardPreview.phases || []).map(phase => phase.name + ' ' + phase.weeks + ' 周').join(' · '))
+            : null),
         h('div', { style: styles.section },
           h(SectionTitle, null, '排期（可自己调）'),
           h('div', { style: styles.legend }, '这些日期默认来自档案模板；改了只存在本档案的计划里，不影响模板，随时能恢复默认。'),
@@ -2308,6 +2353,26 @@ window.__ModuleLoader__.load({
         try {
           const result = await postJson(API + '/session/import', { kind, id, mode })
           setNotice(result.line)
+          // 讲透/引导：等模型回复落盘后，把讲解回写到错题解析里（联网靠会话，回写靠这里）
+          if (kind === 'mistakes' && id) {
+            let written = false
+            for (let attempt = 0; attempt < 40 && !written; attempt += 1) {
+              await new Promise(resolve => setTimeout(resolve, 3000))
+              try {
+                const latest = await getJson(API + '/session/latest?id=' + encodeURIComponent(result.sessionId))
+                if (latest.reply && latest.reply.length > 40) {
+                  const baseItem = selected && selected.id === id ? selected : null
+                  const base = baseItem && baseItem.analysis ? String(baseItem.analysis) : ''
+                  const merged = (base ? base + '\n\n' : '') + '【AI 讲解】\n' + latest.reply.slice(0, 4000)
+                  await postJson(API + '/mistakes/update', { id, analysis: merged })
+                  setNotice('已把 AI 讲解写回这条错题（约 ' + latest.reply.length + ' 字）')
+                  await load()
+                  written = true
+                }
+              } catch { /* 还没生成好，继续等 */ }
+            }
+            if (!written) setNotice('讲解已生成在会话里，但还没落盘；稍后到会话里查看，或重试一次')
+          }
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }
