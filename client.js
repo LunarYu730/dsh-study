@@ -181,8 +181,8 @@ window.__ModuleLoader__.load({
       // 详情是「在流」的右栏，不是 fixed 浮层：既不压窗口按钮，也不和表格重叠
       panel: {
         flex: '1 1 auto', width: '100%', minWidth: 0,
-        borderLeft: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #11181C)',
-        overflowY: 'auto', padding: '18px 20px 36px',
+        background: 'transparent', color: 'var(--hero-text, #11181C)',
+        padding: 0,
       },
       panelHead: {
         position: 'sticky', top: 0, zIndex: 1, display: 'flex', justifyContent: 'space-between',
@@ -376,6 +376,7 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = useState({})
       const [saving, setSaving] = useState(false)
       const [pickMode, setPickMode] = useState(false)
+      const [explain, setExplain] = useState(null)
 
       // 换一条错题就退出编辑态，避免把上一题的草稿写到这一题上
       useEffect(() => {
@@ -474,9 +475,35 @@ window.__ModuleLoader__.load({
               field('来源', item.crop ? '裁题区（同一页面的 ' + item.id + '）' : '整页归档'),
               field('文件', item.file),
               field('入库时间', fmtTime(item.createdAt))),
+            explain
+              ? h('div', { style: { marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'var(--hero-surface, #f4f4f5)', fontSize: 13, lineHeight: 1.8 } },
+                explain.error
+                  ? '讲解失败：' + explain.error
+                  : h('div', null,
+                    h('div', { style: { fontWeight: 650, marginBottom: 4 } }, explain.line || ''),
+                    explain.reason ? h('div', { style: styles.muted }, explain.reason) : null,
+                    explain.steps && explain.steps.length > 0
+                      ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } }, explain.steps.map((step, index) => h('li', { key: index }, step)))
+                      : null,
+                    explain.cards && explain.cards.length > 0
+                      ? h('div', { style: { marginTop: 8 } }, explain.cards.map(card => h('div', { key: card.id }, '知识卡：' + card.title + ' — ' + String(card.body || '').slice(0, 120))))
+                      : null))
+              : null,
             h('div', { style: { marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' } },
               h('button', { style: styles.buttonPrimary, onClick: () => props.onReview(item) }, '复习一轮'),
               h('button', { style: styles.button, onClick: startEdit }, '编辑'),
+              h('button', {
+                style: styles.button,
+                onClick: async () => {
+                  try {
+                    setExplain(null)
+                    const result = await getJson(API + '/mistakes/explain?id=' + encodeURIComponent(item.id))
+                    setExplain(result)
+                  } catch (err) {
+                    setExplain({ error: err && err.message ? err.message : String(err) })
+                  }
+                },
+              }, 'AI 讲解（本地）'),
               item.crop
                 ? null
                 : h('button', { style: styles.button, onClick: () => setPickMode(value => !value) }, pickMode ? '退出框选' : '框选拆题'),
@@ -2487,18 +2514,14 @@ window.__ModuleLoader__.load({
         selected
           ? h('div', {
             style: {
-              position: 'fixed', top: 56, right: 12, bottom: 12, left: 236,
-              zIndex: 60, display: 'flex', justifyContent: 'flex-end', alignItems: 'stretch', gap: 0,
+              position: 'fixed', top: 56, left: 236, right: 0, bottom: 0, zIndex: 60,
+              background: '#f4f5f7', overflowY: 'auto', padding: '18px 22px 48px',
             },
           },
           h('div', {
-            style: { flex: '1 1 auto', background: 'rgba(17,17,17,.16)', borderRadius: 16 },
-            onClick: () => setSelected(null),
-          }),
-          h('div', {
             style: {
-              width: 'min(32rem, 58vw)', display: 'flex', borderRadius: 16, overflow: 'hidden',
-              boxShadow: '0 18px 48px rgba(17,17,17,.22)', background: 'var(--hero-content, #fff)',
+              maxWidth: 900, margin: '0 auto', background: 'var(--hero-content, #fff)',
+              borderRadius: 16, padding: '18px 22px 28px', boxShadow: '0 1px 3px rgba(17,17,17,.06)',
             },
           }, h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord })))
           : null))
