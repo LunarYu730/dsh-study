@@ -1,46 +1,50 @@
 # dsh-study
 
-> 专升本 / 考研 / 四六级都能用的**本地错题闭环**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
-> DSH 插件（宿主半 + 页面半），**零网络请求**，数据全在本机。
+> 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
+> DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.4.0-006FEE) ![tools](https://img.shields.io/badge/tools-31-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.25.0-006FEE) ![tools](https://img.shields.io/badge/tools-37-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
 错题本的通病是"记了不看"。这个插件把四件事串起来：
 
-1. **入库**：手写错题拍照 → 复制进库（sha256 去重）→ 会话按题框选 → 逐题记录；
+1. **入库**：手写错题拍照 → 复制进库（sha256 去重）→ 会话按题框选 → 逐题记录；题库带**来源分类**（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）与**答案审核状态**（未审核 / 已审核 / 存疑），AI 原创不会标成真题；
 2. **复习**：FSRS 简化版调度（stability / difficulty / lapses），到期自动出现在今日任务；
 3. **诊断**：测评登记成达成率与门槛判定，知识点掌握度可回溯到具体错题；
-4. **产出**：错题本 Word、周报 Word、听写纸 Word、题库组卷、一键导入会话继续讲。
+4. **产出**：按考纲蓝图组卷（年份 / 考纲版本绑定，缺题明确报告不跨题型凑题）、错题本 Word、周报 Word、听写纸 Word、一键导入会话继续讲。
 
 ## 中英双语
 
 页面右上角可切「中文 / English」；字典在 `locale/zh.json`、`locale/en.json`，接口 `GET /dsh-study/api/locale?lang=en`，未知语言回落中文。
 
-## 8 个页签
+## 12 个页签
 
 | 页签 | 做什么 |
 |---|---|
 | **总览** | D-N 倒计时、今日任务、知识点掌握度热力条、四科进度、阶段门槛 |
+| **推荐** | 每日推荐流：薄弱知识点、今日单词、今日一题、写作句型、热门快讯 |
+| **冲刺** | D-N 倒计时、高频薄弱点 Top5、今日一套 + 快捷入口 |
 | **错题** | 看板（待确认 / 待复习 / 已完成）+ 列表现，详情可编辑、框选拆题、复习推进、导入会话 |
 | **测评** | 录入各题型得分、达成率、门槛判定、趋势 |
-| **试卷** | 登记已出好的卷子、录分后自动生成测评、从题库组卷 |
+| **试卷** | 登记已出好的卷子、录分后自动生成测评、按考纲组卷（严格模式可选） |
 | **计划** | 考试日 / 5 个阶段起止 / 任务日期都能自己调，改动进调整历史 |
-| **单词** | 今日词包（默认 20，到期优先）、进度条、朗读、听写纸导出 |
-| **资料** | PDF 讲义索引 + 知识卡 |
-| **题库** | 整卷识别沉淀的题目，按知识点抽题组卷 |
+| **单词** | 今日词包（默认 20，到期优先）、词库、进度条、朗读、听写纸导出 |
+| **资料** | 学习文件夹扫描导入、PDF 讲义索引 + 知识卡 |
+| **题库** | 整卷识别沉淀的题目，来源/审核可标记，按知识点或蓝图抽题组卷 |
+| **打字** | 两栏练习 + 统计（CPM / 准确率 / 薄弱词） |
+| **设置** | 学习节奏、档案、学习文件夹、导出备份 |
 
-## 31 个会话工具
+## 37 个会话工具
 
 会话里直接说人话即可，模型会调对应工具：
 
-- **入口**：`study_status` `study_overview` `study_tasks_today`
-- **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review`
+- **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed`
+- **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review` `study_explain_mistake`
 - **测评/试卷**：`study_assessment_add` `study_report` `study_paper_save` `study_paper_from_bank`
 - **题库**：`study_question_add` `study_questions_list`
-- **计划/单词/资料**：`study_plan_adjust` `study_word_add` `study_word_deck` `study_resource_save` `study_card_save` `study_state_update`
-- **诊断与协作**：`study_mastery` `study_open_in_session` `study_remove_record`
+- **计划/单词/资料/状态**：`study_plan_adjust` `study_word_add` `study_word_deck` `study_word_import_file` `study_resource_save` `study_resource_import_folder` `study_card_save` `study_state_update` `study_set_folder`
+- **诊断与协作**：`study_mastery` `study_open_in_session` `study_remove_record` `study_typing_stats`
 - **导出**：`study_export_report` `study_export_dictation` `study_export_backup`
 - **多档案**：`study_profile_list` `study_profile_create` `study_profile_switch`
 
@@ -64,34 +68,40 @@ ln -s /path/to/dsh-study ~/.dsh/profiles/desktop/node_modules/dsh-study   # Wind
 | 内容 | 位置 |
 |---|---|
 | 题库文件（图片） | 库根，默认 `~/Desktop/错题集/<科目>/<年-月>/<日期>-序号.jpg` |
-| 索引（JSONL） | `~/.dsh/dsh-study/profiles/<档案>/mistakes.jsonl` 等 |
+| 索引（JSONL） | `~/.dsh/dsh-study/profiles/<档案>/`（mistakes / questions / assessments / papers / words / cards / typing 等） |
 | 全局设置 | `~/.dsh/dsh-study/config.json` |
+| 组卷 Word | 库根 `出卷/` |
 
-**卸载不删数据**：索引和题图都不在插件目录里。备份用页面的「导出备份」或 `study_export_backup`（zip + manifest）。
+**卸载不删数据**：索引和题图都不在插件目录里。备份用页面的「导出备份」或 `study_export_backup`（zip + manifest，含全部索引文件）；恢复用 `POST /dsh-study/api/backup/restore`（校验 manifest 与白名单，覆盖档案索引）。破坏性操作（如 schema 迁移）执行前自动备份 `.bak-<时间戳>`。
 
 ## 隐私
 
-- 运行时**不发任何网络请求**，不调用模型：识别、讲解、出题全部发生在 DSH 会话里；
-- 图片只在本机复制与读取；路径默认落在当前用户桌面；
-- 唯一的对外依赖是宿主本身。
+- **核心学习数据零外发**：索引、题图、试卷、词表都只在本机读写；识别与讲解发生在 DSH 会话里（由你在会话中使用的模型完成）；
+- **联网仅在用户主动触发时发生**：公开资料导入（先查 robots.txt，拒绝登录墙与超大页面）、快讯 RSS 订阅、词表/资料链接下载；
+- 图片只在本机复制与读取；路径默认落在当前用户桌面。
 
 ## 自测
 
 ```bash
-npm test   # 7 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / 数据层 / L2 缩略图 / 资料复制 / HTTP 端到端
+npm test   # 13 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / 数据层 / L2 缩略图 / 资料复制 /
+           # 题目审核 / 组卷规则回归 / schema v2 校验 / 备份恢复演练 / 工具 schema / client 语法 / 蓝图门禁
+# 图像类 3 个用例需要 TEST_IMAGE 指向一张真实错题图才运行；
+# HTTP 端到端 selftest 需 DSH_STUDY_LIVE_SELFTEST=1 显式授权（临时档案，不污染真实数据）。
 ```
 
 ## 目录
 
 ```
-index.js           宿主入口（注册路由 + 31 个工具）
-lib/service.js     业务核心（错题/测评/试卷/计划/单词/资料/题库/掌握度/导出）
+index.js           宿主入口（注册路由 + 37 个工具）
+lib/service.js     业务核心（错题/测评/试卷/计划/单词/资料/题库/掌握度/审核/备份恢复/导出）
 lib/http.js        /dsh-study/api 路由
 lib/tools.js       会话工具定义
+lib/blueprints.js  考纲蓝图配置（院校/专业/年份/考纲版本/来源依据）
 lib/session.js     把记录导入成新的 DSH 会话
-lib/docx.js        零依赖 DOCX + ZIP 写入器
-client.js          页面（8 个页签，HeroUI 风格）
+lib/docx.js        零依赖 DOCX + ZIP 写入/读取器
+client.js          页面（12 个页签，HeroUI 风格）
 SPEC.md            需求与验收口径（先读这个）
+audit/             整改评估任务书与浏览器 E2E 验收清单
 ```
 
 ## 许可

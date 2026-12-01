@@ -15,6 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
+const CLIENT_VERSION = '1.25.1'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -39,6 +40,14 @@ window.__ModuleLoader__.load({
       const pad = (n) => String(n).padStart(2, '0')
       return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
         ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds())
+    }
+
+    /** 破坏性操作统一确认（2.6 数据安全：删除必须二次确认）。 */
+    function confirmThen (label, fn) {
+      return () => {
+        if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm(label)) return
+        fn()
+      }
     }
 
     function todayStr () {
@@ -516,7 +525,7 @@ window.__ModuleLoader__.load({
               h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'explain') }, '讲透它'),
               h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'socratic') }, '引导我'),
               h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'variant') }, '只出变式'),
-              h('button', { style: styles.danger, onClick: () => props.onRemove('mistakes', item.id) }, '删除'),
+              h('button', { style: styles.danger, onClick: confirmThen('确定删除这条错题？删除后不可撤销。', () => props.onRemove('mistakes', item.id)) }, '删除'),
               item.crop
                 ? h('span', { style: styles.muted }, '（裁题区不支持旋转，需重新拆分）')
                 : h('button', { style: styles.button, onClick: () => props.onSave(item, { rotation: (rotation + 90) % 360 }) }, '旋转 90°' + (rotation === 0 ? '' : '（当前 ' + rotation + '°）')))))
@@ -746,6 +755,10 @@ window.__ModuleLoader__.load({
     }
 
     const KIND_TEXT = { diagnostic: '诊断', phase: '阶段', weekly: '周测', mock: '模考', mini: '小测', chapter: '章节', special: '专项', variant: '变式' }
+    const SOURCE_TEXT = {
+      official_exam: '官方真题', public_practice: '公开练习',
+      ai_generated: 'AI 原创练习', user_uploaded: '用户上传', unknown: '来源待核实',
+    }
     const PAPER_STATUS_TEXT = { todo: '未做', done: '已做', graded: '已批改' }
     const TIER_KEYS = ['choice', 'fill', 'calc']
     const TIER_TEXT = { choice: '选择/判断', fill: '填空', calc: '计算' }
@@ -885,10 +898,17 @@ window.__ModuleLoader__.load({
       const [gradingId, setGradingId] = useState('')
       const [notice, setNotice] = useState('')
       const [total, setTotal] = useState('')
+      const [blueprint, setBlueprint] = useState(null)
+      const [genBusy, setGenBusy] = useState(false)
+      const [generated, setGenerated] = useState(null)
+      const [preview, setPreview] = useState('')
+      const [genSubject, setGenSubject] = useState('all')
+      const [genStrict, setGenStrict] = useState(false)
 
       const load = useCallback(async () => {
         try {
-          const list = await getJson(API + '/papers')
+          const [list, blueprintData] = await Promise.all([getJson(API + '/papers'), getJson(API + '/papers/blueprint')])
+          setBlueprint(blueprintData)
           setRows(list.items || [])
           setError(null)
         } catch (err) {
@@ -916,6 +936,21 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // 按考纲蓝图在插件内组卷：直接出 Word + 在线预览，不跳会话
+      const generateByBlueprint = async () => {
+        setGenBusy(true)
+        try {
+          const result = await postJson(API + '/papers/generate', { ...(genSubject === 'all' ? {} : { subject: genSubject }), strict: genStrict === true })
+          setGenerated(result)
+          setNotice(result.line)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setGenBusy(false)
+        }
+      }
+
       const grade = async (paper) => {
         try {
           const score = Number(total)
@@ -934,11 +969,52 @@ window.__ModuleLoader__.load({
       }
 
       return h('div', null,
+        preview
+          ? h('div', { style: { position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(17,17,17,.45)', display: 'flex', padding: 24 } },
+            h('div', { style: { flex: '1 1 auto', background: '#fff', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #eee' } },
+                h('strong', null, '试卷预览'),
+                h('button', { style: styles.button, onClick: () => setPreview('') }, '关闭')),
+              h('iframe', { src: preview, style: { flex: '1 1 auto', border: 'none', width: '100%' } })))
+          : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
       error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '试卷接口出错：' + error) : null,
         h('div', { style: styles.section },
+          h(SectionTitle, null, '按考纲组卷（安徽专升本 · 合肥大学计算机） · 客户端 ' + CLIENT_VERSION),
+          blueprint
+            ? h('div', { style: styles.legend }, blueprint.label + ' · 满分 ' + blueprint.total + '：' + blueprint.subjects.map(subject => subject.name + ' ' + subject.full).join(' / '))
+            : null,
+          blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } },
+            '考试年份 ' + (blueprint.examYear || '未注明') + ' · 考纲 ' + (blueprint.syllabusVersion || '未注明'),
+            (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: '#006FEE', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
+          blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } }, blueprint.note || '') : null,
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
+            h('select', { style: styles.select, value: genSubject, onChange: event => setGenSubject(event.target.value) },
+              h('option', { value: 'all' }, '全科（600 分）'),
+              h('option', { value: 'english' }, '英语（150 分）'),
+              h('option', { value: 'math' }, '高等数学（150 分）'),
+              h('option', { value: 'cs' }, '计算机专业基础（150 分）'),
+              h('option', { value: 'c' }, 'C 语言（150 分）')),
+            h('label', { style: { fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
+              h('input', { type: 'checkbox', checked: genStrict, onChange: event => setGenStrict(event.target.checked) }),
+              '缺题即取消（不改卷面结构）'),
+            h('button', { style: styles.buttonPrimary, onClick: generateByBlueprint, disabled: genBusy }, genBusy ? '组卷中…' : '生成这张卷（Word）')),
+          generated
+            ? h('div', { style: { ...styles.muted, marginTop: 8 } },
+              generated.paper.title + ' · ' + generated.paper.itemCount + ' 题 · 实得 ' + generated.paper.realScore + ' 分' + (generated.paper.gapCount > 0 ? '（缺 ' + generated.paper.gapCount + ' 题）' : ''),
+              generated.paper.gaps && generated.paper.gaps.length > 0
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } },
+                  '缺题明细：' + generated.paper.gaps.map(gap => gap.subjectName + '·' + gap.section + ' 缺 ' + gap.missing).join('；'))
+                : null,
+              h('div', { style: { display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' } },
+                h('button', { style: styles.buttonPrimary, onClick: () => setPreview(generated.previewUrl) }, '在线预览'),
+                h('a', { href: generated.fileUrl, download: '', style: { ...styles.button, textDecoration: 'none', display: 'inline-block' } }, '下载 Word'),
+                h('span', { style: styles.muted }, generated.paper.file || '')),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, '预览在插件内打开；Word 下载后用本地 Word 打开（也在库根/出卷/下）。'))
+            : null),
+        h('div', { style: styles.section },
           h(SectionTitle, null, '试卷'),
-          h('div', { style: styles.legend }, '卷子在会话里生成 Word/PDF，这里只登记状态与录分；录分会在测评页生成一条记录。'),
+          h('div', { style: styles.legend }, '按考纲组卷直接出 Word；这里可预览/下载/录分，录分会在测评页生成一条记录。'),
           rows.length === 0
             ? h('div', { style: styles.empty }, '还没有试卷。会话里说「出一张计基周测卷」即可，我会调 study_paper_save 登记。')
             : h('table', { style: styles.table },
@@ -963,8 +1039,13 @@ window.__ModuleLoader__.load({
                       h('input', { style: { ...styles.input, width: 70, minWidth: 0 }, placeholder: '总分', value: total, onChange: e => setTotal(e.target.value) }),
                       h('button', { style: { ...styles.buttonPrimary, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => grade(paper) }, '存'))
                     : h('button', { style: { ...styles.button, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => { setGradingId(paper.id); setTotal('') } }, '录分'),
-                  h('button', { style: { ...styles.button, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession(paper.id) }, '在会话里打开'),
-                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => removePaper(paper.id) }, '删除'))))))))
+                  paper.kind === 'blueprint'
+                    ? h('button', { style: { ...styles.button, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => setPreview(API + '/papers/preview?id=' + encodeURIComponent(paper.id)) }, '预览')
+                    : null,
+                  paper.file
+                    ? h('a', { href: API + '/media?path=' + encodeURIComponent(paper.file), download: '', style: { ...styles.button, textDecoration: 'none', marginLeft: 6, padding: '2px 8px', fontSize: 12 } }, 'Word')
+                    : null,
+                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这张试卷？', () => removePaper(paper.id)) }, '删除'))))))))
     }
 
     /** 计划：阶段时间线 + 任务勾选 + 调整历史。 */
@@ -1428,7 +1509,7 @@ window.__ModuleLoader__.load({
                 h('td', { style: styles.td },
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => mark(item.id, true) }, '已掌握'),
                   h('button', { style: { ...styles.button, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => mark(item.id, false) }, '易错'),
-                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => removeWord(item.id) }, '删除'))))))))
+                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这个词？', () => removeWord(item.id)) }, '删除'))))))))
     }
 
 
@@ -1782,6 +1863,34 @@ window.__ModuleLoader__.load({
       const [applied, setApplied] = useState('')
       const [title, setTitle] = useState('')
       const [count, setCount] = useState('20')
+      const [importUrl, setImportUrl] = useState('')
+      const [importText, setImportText] = useState('')
+      const [importSubject, setImportSubject] = useState('cs')
+      const [importParsed, setImportParsed] = useState(null)
+      const [importBusy, setImportBusy] = useState(false)
+
+      const runImport = async (apply) => {
+        setImportBusy(true)
+        try {
+          const result = await postJson(API + '/questions/import-public', {
+            url: importUrl.trim(),
+            text: importText,
+            subject: importSubject,
+            sourceNote: importUrl.trim() !== '' ? '公开网页 ' + importUrl.trim() : '粘贴文本',
+            apply: apply === true,
+          })
+          setImportParsed(result)
+          setNotice(result.line)
+          if (apply === true) {
+            setImportText('')
+            await load(applied, subject)
+          }
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setImportBusy(false)
+        }
+      }
 
       const load = useCallback(async (nextKeyword, nextSubject) => {
         try {
@@ -1801,6 +1910,16 @@ window.__ModuleLoader__.load({
       const remove = async (id) => {
         try {
           const result = await postJson(API + '/questions/remove', { id })
+          setNotice(result.line)
+          await load(applied, subject)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const review = async (id, status) => {
+        try {
+          const result = await postJson(API + '/questions/review', { id, status })
           setNotice(result.line)
           await load(applied, subject)
         } catch (err) {
@@ -1833,8 +1952,34 @@ window.__ModuleLoader__.load({
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '题库接口出错：' + error) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
+          h(SectionTitle, null, '从公开资料导入题目（合规抓取 / 粘贴 / 评论区文案）'),
+          h('div', { style: styles.legend }, '只抓你明确给出的公开网页，先查 robots.txt，拒绝登录墙与 3MB 以上页面；B站只取公开简介（无登录接口）；评论区/字幕请复制文本粘贴。来源会写进题目备注。'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
+            h('select', { style: styles.select, value: importSubject, onChange: event => setImportSubject(event.target.value) },
+              h('option', { value: 'cs' }, '计算机基础'),
+              h('option', { value: 'c' }, 'C 语言'),
+              h('option', { value: 'math' }, '高等数学'),
+              h('option', { value: 'english' }, '英语')),
+            h('input', {
+              style: { ...styles.input, flex: '1 1 380px', minWidth: 240 },
+              placeholder: '公开网页链接（如讲义/题库页；留空则用下方粘贴文本）',
+              value: importUrl, onChange: event => setImportUrl(event.target.value),
+            }),
+            h('button', { style: styles.button, onClick: () => runImport(false), disabled: importBusy }, importBusy ? '处理中…' : '解析预览'),
+            h('button', { style: styles.buttonPrimary, onClick: () => runImport(true), disabled: importBusy }, '确认导入')),
+          h('textarea', {
+            style: { ...styles.input, width: '100%', minWidth: 0, height: 84, fontFamily: 'inherit', marginTop: 8 },
+            placeholder: '把 B站评论区/视频字幕/讲义正文粘贴到这里。格式：1. 题干（回车）A. 选项 …（回车）答案：B（回车）解析：…',
+            value: importText, onChange: event => setImportText(event.target.value),
+          }),
+          importParsed
+            ? h('div', { style: { ...styles.muted, marginTop: 8 } },
+              importParsed.line + (importParsed.robots ? ' · robots:' + importParsed.robots.reason : ''),
+              h('div', { style: { marginTop: 4 } }, (importParsed.preview || []).slice(0, 5).map((item, index) => h('div', { key: index }, '· ' + item.stem + (item.answer ? '（答案 ' + item.answer + '）' : '')))))
+            : null),
+        h('div', { style: styles.section },
           h(SectionTitle, null, '题库'),
-          h('div', { style: styles.legend }, '整卷识别后由会话调 study_question_add 入库；同题干自动去重。组卷只登记，题面在会话里导出。'),
+          h('div', { style: styles.legend }, '每道题都带来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）和答案审核状态；AI 原创不会标成真题。同题干自动去重。审核列可直接标记：已审核 / 存疑 / 未审核。'),
           h('div', { style: { ...styles.toolbar, marginTop: 0 } },
             h('input', {
               style: styles.input, placeholder: '搜题干 / 知识点（回车）', value: keyword,
@@ -1863,6 +2008,8 @@ window.__ModuleLoader__.load({
                   h('th', { style: styles.th }, '知识点'),
                   h('th', { style: styles.th }, '题型'),
                   h('th', { style: styles.th }, '难度'),
+                  h('th', { style: styles.th }, '来源类型'),
+                  h('th', { style: styles.th }, '审核'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
                 h('tbody', null, items.map(item => h('tr', { key: item.id },
@@ -1870,9 +2017,25 @@ window.__ModuleLoader__.load({
                   h('td', { style: styles.td }, item.point || '—'),
                   h('td', { style: styles.td }, item.kind || '—'),
                   h('td', { style: styles.td }, String(item.difficulty || 3)),
+                  h('td', { style: styles.td },
+                    h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'rgba(180,83,9,.45)' : 'rgba(3,105,161,.4)', color: item.sourceType === 'ai_generated' ? '#b45309' : '#0369a1' } },
+                      SOURCE_TEXT[item.sourceType] || '来源待核实')),
+                  h('td', { style: styles.td },
+                    h('select', {
+                      style: { ...styles.select, padding: '2px 6px', fontSize: 12 },
+                      value: (item.audit && item.audit.status) || 'unreviewed',
+                      title: '答案：' + (item.audit && item.audit.answer === 'reviewed' ? '已审核' : '未审核')
+                        + ' · 解析：' + (item.audit && item.audit.analysis === 'reviewed' ? '已审核' : '未审核')
+                        + (item.audit && item.audit.reviewedAt ? ' · 最近审核 ' + String(item.audit.reviewedAt).slice(0, 16).replace('T', ' ') : '')
+                        + (item.audit && item.audit.note ? ' · ' + item.audit.note : ''),
+                      onChange: event => review(item.id, event.target.value),
+                    },
+                      h('option', { value: 'unreviewed' }, '未审核'),
+                      h('option', { value: 'reviewed' }, '已审核'),
+                      h('option', { value: 'disputed' }, '存疑'))),
                   h('td', { style: styles.td }, (item.source && item.source.note) || (item.source && item.source.paperId) || '—'),
                   h('td', { style: styles.td },
-                    h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: () => remove(item.id) }, '删除')))))))))
+                    h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => remove(item.id)) }, '删除')))))))))
     }
 
     /** 资料 + 知识卡。 */
@@ -2015,7 +2178,7 @@ window.__ModuleLoader__.load({
                 h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
                 h('td', { style: { ...styles.td, width: 170 } },
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
-                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => removeRow('resources', item.id) }, '删除'))))))),
+                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '知识卡'),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
@@ -2035,7 +2198,7 @@ window.__ModuleLoader__.load({
                 h('div', { style: { whiteSpace: 'pre-wrap', marginTop: 6, fontSize: 13 } }, card.body),
                 h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                   h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => openSession('cards', card.id) }, '在会话里打开'),
-                  h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: () => removeRow('cards', card.id) }, '删除')))))))
+                  h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这张知识卡？', () => removeRow('cards', card.id)) }, '删除')))))))
     }
 
     const speechSupported = typeof window !== 'undefined'
@@ -2205,17 +2368,27 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState('')
       const [error, setError] = useState(null)
       const [saving, setSaving] = useState(false)
+      const [wizardRows, setWizardRows] = useState('')
+      const [wizardDaily, setWizardDaily] = useState(120)
+      const [wizardFolder, setWizardFolder] = useState('')
+      const [wizardBusy, setWizardBusy] = useState(false)
 
       const load = useCallback(async () => {
         try {
-          const [planData, wordData, folderData] = await Promise.all([
+          const [planData, wordData, folderData, healthData] = await Promise.all([
             getJson(API + '/plan'),
             getJson(API + '/words/config'),
             getJson(API + '/study-folder'),
+            getJson(API + '/health'),
           ])
           setPlan(planData)
           if (wordData && wordData.config) setConfig(wordData.config)
-          setFolder((folderData && (folderData.folder || folderData.dir)) || '')
+          const currentFolder = (folderData && (folderData.folder || folderData.dir)) || ''
+          setFolder(currentFolder)
+          if (currentFolder !== '') setWizardFolder(prev => (prev === '' ? currentFolder : prev))
+          if (healthData && Array.isArray(healthData.subjects)) {
+            setWizardRows(prev => (prev !== '' ? prev : healthData.subjects.map(subject => subject.key + '|' + subject.name + '|150|').join('\n')))
+          }
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -2249,6 +2422,42 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // 首次向导：一次配好考试日/科目目标分/学习文件夹，可选直接生成计划
+      const runWizard = async (withPlan) => {
+        setWizardBusy(true)
+        try {
+          const subjects = wizardRows.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+            const parts = line.split(/[|｜\t]/).map(item => item.trim())
+            return { key: parts[0], name: parts[1] || parts[0], full: Number(parts[2]) || 150, target: Number(parts[3]) || 0 }
+          })
+          const profileResult = await postJson(API + '/profile/update', {
+            examDate: (plan && plan.examDate) || '',
+            subjects,
+          })
+          let folderLine = ''
+          if (wizardFolder.trim() !== '') {
+            const folderResult = await postJson(API + '/study-folder', { dir: wizardFolder.trim() })
+            folderLine = folderResult.line || ''
+          }
+          let planLine = ''
+          if (withPlan) {
+            const planResult = await postJson(API + '/plan/generate', {
+              examDate: (plan && plan.examDate) || '',
+              dailyMinutes: Number(wizardDaily) || 120,
+              subjects: subjects.map(subject => ({ key: subject.key, book: subject.name, progress: '' })),
+              apply: true,
+            })
+            planLine = planResult.line || ''
+          }
+          setNotice([profileResult.line, folderLine, planLine].filter(Boolean).join('；'))
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setWizardBusy(false)
+        }
+      }
+
       const backup = async () => {
         try {
           const result = await postJson(API + '/export/backup', {})
@@ -2260,6 +2469,28 @@ window.__ModuleLoader__.load({
 
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '设置接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '首次向导（3 步一次填完）'),
+          h('div', { style: styles.legend }, '① 考试日（选好日期）② 每科 key|名称|满分|目标分 ③ 学习文件夹；点一次配好档案，还能顺手生成周计划。'),
+          h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 } },
+            h('span', { style: styles.muted }, '每天可用分钟'),
+            h('input', {
+              style: { ...styles.input, width: 100 }, type: 'number', min: 20, max: 720,
+              value: wizardDaily, onChange: event => setWizardDaily(event.target.value),
+            })),
+          h('textarea', {
+            style: { ...styles.input, width: '100%', minWidth: 0, height: 96, fontFamily: 'inherit' },
+            placeholder: '每行一科：key|名称|满分|目标分（例：math|高等数学|150|85）',
+            value: wizardRows, onChange: event => setWizardRows(event.target.value),
+          }),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
+            h('input', {
+              style: { ...styles.input, flex: '1 1 320px', minWidth: 220 },
+              placeholder: '学习文件夹（资料/词表放这里，可空）',
+              value: wizardFolder, onChange: event => setWizardFolder(event.target.value),
+            }),
+            h('button', { style: styles.button, onClick: () => runWizard(false), disabled: wizardBusy }, '只保存档案'),
+            h('button', { style: styles.buttonPrimary, onClick: () => runWizard(true), disabled: wizardBusy }, wizardBusy ? '生成中…' : '保存并生成计划'))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '学习节奏'),
           h('div', { style: styles.legend }, '每日词包数量与听写播放间隔；改完立即生效，第二天按新设置生成词包。'),

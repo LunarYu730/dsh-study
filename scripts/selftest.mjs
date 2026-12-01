@@ -1,10 +1,18 @@
 /**
  * 端到端自检：用临时档案把每个接口都走一遍，最后切回原档案并还原库根。
  * 只依赖 fetch，跑在宿主外部（node scripts/selftest.mjs）。
+ * 安全门：会在真实运行中的宿主里建临时档案，必须显式 DSH_STUDY_LIVE_SELFTEST=1 才执行。
  */
 import path from 'node:path'
 
-const BASE = 'http://127.0.0.1:50525/dsh-study/api'
+// 安全门：selftest 通过 HTTP 调真实宿主并建临时档案，未显式授权直接跳过
+if (process.env.DSH_STUDY_LIVE_SELFTEST !== '1') {
+  console.log(JSON.stringify({ skipped: true, reason: '需要 DSH_STUDY_LIVE_SELFTEST=1 才允许写真实宿主' }))
+  process.exit(0)
+}
+
+const PORT = process.env.DSH_WEB_PORT || '58197'
+const BASE = 'http://127.0.0.1:' + PORT + '/dsh-study/api'
 const results = []
 
 async function call (label, path, method = 'GET', body) {

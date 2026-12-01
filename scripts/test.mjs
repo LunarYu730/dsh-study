@@ -20,9 +20,18 @@ const cases = [
   ['smoke 全量数据层', ['scripts/smoke-all.mjs', path.join(work, 'lib4')]],
   ['smoke L2/缩略图', ['scripts/smoke-media.mjs', path.join(work, 'lib5'), image]],
   ['smoke 资料复制', ['scripts/smoke-resource.mjs', path.join(work, 'lib6'), path.join(work, 'src', 'demo.pdf')]],
+  ['smoke 题目人工审核（P0-2b）', ['scripts/smoke-review.mjs', path.join(work, 'lib7')]],
+  ['smoke 组卷规则回归（P0-6）', ['scripts/smoke-paper.mjs', path.join(work, 'lib8')]],
+  ['smoke 题库 schema v2 校验（P0-6）', ['scripts/smoke-schema.mjs', path.join(work, 'lib9')]],
+  ['smoke 备份/恢复演练（P0-7）', ['scripts/smoke-backup.mjs', path.join(work, 'lib10')]],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
-  ['selftest HTTP 端到端', ['scripts/selftest.mjs']],
+  ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
+  ['蓝图配置合法（年份/考纲/来源）', ['scripts/check-blueprints.mjs']],
 ]
+// selftest 会通过 HTTP 调用真实运行中的宿主并在真实 home 建临时档案；默认跳过，显式授权才跑
+if (process.env.DSH_STUDY_LIVE_SELFTEST === '1') {
+  cases.push(['selftest HTTP 端到端（显式授权）', ['scripts/selftest.mjs']])
+}
 
 const results = []
 for (const [label, args] of cases) {

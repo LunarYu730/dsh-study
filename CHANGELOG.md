@@ -1,5 +1,111 @@
 # CHANGELOG
 
+## 1.25.1 — 2026-12-02（英语阅读材料 + 卷预览修复）
+
+- 题库新增 passage（阅读材料）字段：题干 + 材料一起存储；去重哈希含材料（同题干不同文章视为不同题，无材料时与旧算法兼容）
+- 试卷预览与 Word 按文章分组渲染：同一篇文章只在组首打印一次；组卷时按文章稳定排序，材料不会重复
+- 英语阅读理解 20 题重建为 4 篇 × 5 题（学习习惯 / 在线学习 / 运动健康 / 城市骑行），均标 AI 原创·未审核，sourceMeta 记录替换批次
+- 修复：题库组卷（kind=bank）的试卷预览此前没有题面——现在按 range.questionIds 即时组装
+- 新增/更新测试：smoke-paper 增加阅读材料渲染与分组断言（预览含材料、Word 同篇只出现 1 次、题库卷预览有题面）；smoke-schema 增加同题干不同材料不入重
+
+## 1.25.0 — 2026-12-01（P0-2b 审核入口 + P0-6 核心回归测试）
+
+- 题库列表「审核」列从只读文本改为下拉：未审核 / 已审核 / 存疑，改动即写库
+- 新接口 POST /questions/review：status=reviewed 联动确认答案+解析；disputed/unreviewed 打回未确认；
+  支持单独覆盖 answer/analysis 字段；写 reviewedAt/reviewedBy/note 审核轨迹
+- 试卷预览与 Word 每题 meta 行新增「审核：未审核/已审核/存疑」（与组卷快照一致，重新组卷即更新）
+- 修复：新题入库不再一律「来源待核实」——按来源备注推断 sourceType 并回填 sourceMeta.title（与迁移逻辑一致）
+- 核心回归测试并入 npm test：
+  - scripts/smoke-review.mjs：审核默认态/联动/字段覆盖/4 个错误分支/持久化
+  - scripts/smoke-paper.mjs：题数分值自洽（156 计划/10 抽到/146 缺口）、题型越界拒绝、
+    严格模式 409、蓝图年份绑定、预览含审核、Word 落盘、同批组卷去重
+  - scripts/smoke-schema.mjs：schema v2 来源推断/难度夹取/points/审核默认值/迁移备份不丢题
+- 浏览器 E2E 验收清单：audit/浏览器E2E清单.md（9 步，配合 A08/A11 人工验收）
+- P0-7 备份/恢复：exportBackup 补齐 questions.jsonl / wordbank.jsonl / typing.jsonl（此前题库不在备份里）；
+  新增 POST /backup/restore（库根路径围栏 + 文件名/manifest 校验 + 白名单文件覆盖）；
+  lib/docx.js 新增 readZip（本插件 zip 的只读解析）；scripts/smoke-backup.mjs 演练（导出→核对 zip→破坏→恢复→4 错误分支）并入 npm test
+- 对照任务书补漏：入库近似重复检测（3-gram Jaccard ≥0.6 只报告不拦截）；不完整题目（题干为空/结构不完整）
+  跳过时显式计数并提示；删除题目自动备份 questions.jsonl.bak-del-*；客户端 6 处破坏性删除统一二次确认
+
+## 1.24.0 — 2026-12-01（P0-5 预览/Word 一致 + 严格模式开关）
+
+- Word 与预览一致：都包含题干、选项（A./B./…）、参考答案、解析、知识点与来源类型
+- 试卷页新增「缺题即取消」复选框：勾选后题量不足返回 409，不改变卷面结构
+
+## 1.23.0 — 2026-12-01（P0-3 蓝图配置化）
+
+- 蓝图迁移到 lib/blueprints.js：含 examYear / syllabusVersion / sourceRefs / verifiedAt，
+  业务代码不再硬编码题量分值
+- 档案可绑定蓝图：POST /profile/update {blueprintId}，非法 id 返回 400 unknown-blueprint
+- 新接口 GET /papers/blueprints（可用蓝图列表）
+- 试卷记录与预览带「考试年份 / 考纲版本」，试卷页展示来源依据链接
+- 新增 scripts/check-blueprints.mjs（蓝图字段门禁）并入 npm test
+
+## 1.22.0 — 2026-12-01（P0-4 严格组卷）
+
+- 删除跨题型补位：选题只允许 section.kinds 内的题型，不够就报缺
+- 蓝图收紧为单一题型（阅读=reading、翻译=translation、证明=proof、判断=judge、简答=short）
+- 组卷自校验：题型越界/题数不符/分值不符直接拒绝落库（500 paper-invalid）
+- 缺题明细：返回 gaps[{科目,题型,计划,实际,缺}]，页面与接口行都列出
+- 新增 strict 模式：题量不足时 409 取消生成，不改变卷面结构
+
+## 1.21.0 — 2026-12-01（P0-2 题库来源与审核）
+
+- 题目 schema v2：新增 sourceType（official_exam/public_practice/ai_generated/user_uploaded/unknown）、
+  sourceMeta（标题/机构/URL/获取日期/考试年份/考纲版本/许可）、audit（答案/解析/状态）、points
+- AI 生成题统一标记「AI 原创练习」，不再与官方真题混淆；旧的 159 题已迁移并备份
+- 题库列表新增「来源类型」「审核」两列
+- 试卷预览与 Word 每题显示来源类型
+- 新增 POST /questions/migrate（dry-run/apply，apply 前自动备份 questions.jsonl）
+
+## 1.20.1 — 2026-12-01（P0-0/P0-1）
+
+- 修复 client.js 第 990 行多余括号导致的语法错误（新客户端无法加载、宿主只能用旧 bundle）
+- 新增 scripts/check-client.mjs，并入 npm test；client 语法错误会直接挡住测试
+- selftest 增加安全门：必须 DSH_STUDY_LIVE_SELFTEST=1 才允许写真实宿主；端口改为 DSH_WEB_PORT
+- 测试隔离核对：npm test 前后真实 profiles 均为 1（author），无新增
+- 备份：_backup/dsh-study-2026-12-01-2225（源码+config+author 数据）
+
+## 1.20.0 — 2026-12-01
+
+- 组卷支持按单科出：全科 600 / 英语 150 / 高数 150 / 计算机专业基础 150 / C 语言 150
+- 试卷列表每行新增「预览」「Word」按钮（不依赖刚生成的结果，历史卷也能直接看）
+- 移除列表里点了不跳转的「在会话里打开」按钮
+- 修复：组卷标题按所选科目命名，卷面满分按单科 150 计
+
+## 1.19.0 — 2026-12-01
+
+- 新增「公开资料导入题目」：POST /questions/import-public
+  - 合规抓取：只抓用户给的公开链接，先查 robots.txt（最长前缀匹配），拒登录墙/超大页面，UA 标明用途
+  - 支持粘贴 B站评论区/字幕/讲义文本；B站视频额外用公开 API 的简介兜底
+  - 解析「1. 题干 / A-D 选项 / 答案：X / 解析：…」，预览确认后再入库，来源写进题目备注
+  - 实测：C 语言文本 2 题 → 预览 2 / 入库 2；题库 34→36
+- 题库页新增导入卡片（科目选择 + 链接 + 粘贴框 + 解析预览/确认导入）
+
+## 1.18.1 — 2026-12-01
+
+- 修复试卷「在线预览 / 打开 Word」点了没反应：插件界面里 window.open 被拦，
+  改为页内 iframe 弹层预览 + <a download> 下载 Word，并显示文件相对路径
+- 试卷预览接口实测：text/html 200（6005 字节）；docx 200（2269 字节）
+
+## 1.18.0 — 2026-12-01
+
+- 组卷改为「插件内直接出 Word + 在线预览」，不再建会话/丢进未分组：
+  - GET /papers/blueprint：安徽专升本（合肥大学计算机）600 分蓝图
+  - POST /papers/generate：按蓝图抽题库 → <库根>/出卷/*.docx，返回预览/下载地址
+  - GET /papers/preview?id=：HTML 预览（题面/答案/解析/缺题位）
+- 蓝图依据合肥大学 2026 章程与 2026 计算机科学与技术专业课大纲：
+  计算机专业基础（选择/判断/简答）、C 语言（单选/填空/读程序/改错/补全/编程）
+- 试卷页新增「按考纲组卷」卡片：生成后可在线预览或直接打开 Word
+
+## 1.17.0 — 2026-12-01
+
+- 修复题库组卷重复创建：同一批题再点「组卷」只提示已组过，不再无限复制卷子；
+  默认标题带时:分（题库组卷 12-01 14:35），避免同名
+- 设置页新增「首次向导」：考试日 + 每科 key|名称|满分|目标分 + 学习文件夹，
+  一键写档案，可选同时生成周计划（每天分钟可调）
+- /profile/update 支持补入档案里没有的科目
+
 ## 1.16.1 — 2026-12-01
 
 - 修复设置页读不到当前词包配置：新增 GET /words/config，页面改为读这个接口
