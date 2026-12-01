@@ -1874,6 +1874,7 @@ const CLIENT_VERSION = '1.26.0'
       const [verifyForm, setVerifyForm] = useState({ institution: '', examYear: '', title: '', url: '', file: '' })
       const [verifyBusy, setVerifyBusy] = useState(false)
       const [onlyReviewed, setOnlyReviewed] = useState(false)
+      const sortRef = useRef('')
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -1905,6 +1906,7 @@ const CLIENT_VERSION = '1.26.0'
           if (nextKeyword) params.push('q=' + encodeURIComponent(nextKeyword))
           if (nextAudit) params.push('audit=' + encodeURIComponent(nextAudit))
           if (nextVerify) params.push('verify=' + encodeURIComponent(nextVerify))
+          if (sortRef.current) params.push('sort=' + encodeURIComponent(sortRef.current))
           const result = await getJson(API + '/questions' + (params.length > 0 ? '?' + params.join('&') : ''))
           setData(result)
           setError(null)
@@ -2043,7 +2045,14 @@ const CLIENT_VERSION = '1.26.0'
               h('option', { value: 'unverified' }, '未核验'),
               h('option', { value: 'pending' }, '待核验'),
               h('option', { value: 'verified' }, '已核验'),
-              h('option', { value: 'rejected' }, '已拒绝'))),
+              h('option', { value: 'rejected' }, '已拒绝')),
+            h('button', {
+              style: styles.button,
+              onClick: () => {
+                sortRef.current = sortRef.current === 'risk' ? '' : 'risk'
+                load(applied, subject, auditFilter, verifyFilter)
+              },
+            }, sortRef.current === 'risk' ? '风险优先 ✓' : '按风险排序')),
           h('div', { style: { ...styles.toolbar, margin: '10px 0 0' } },
             h('input', { style: styles.input, placeholder: '组卷标题（可空）', value: title, onChange: event => setTitle(event.target.value) }),
             h('input', { style: { ...styles.input, minWidth: 90, width: 90 }, type: 'number', min: 1, value: count, onChange: event => setCount(event.target.value) }),

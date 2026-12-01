@@ -107,6 +107,15 @@ const sameStem = await service.addQuestions({
 })
 if (sameStem.added !== 2) throw new Error('同题干不同材料应入库 2 题：' + JSON.stringify(sameStem))
 
+// 4.6 人工复核队列：sort=risk 时来源未知/用户上传/待核验排在 AI 原创前
+const riskSorted = await service.listQuestions({ sort: 'risk' })
+if (riskSorted.sort !== 'risk') throw new Error('风险排序标记缺失')
+const aiIndex = riskSorted.items.findIndex(row => row.sourceType === 'ai_generated')
+if (aiIndex === -1) throw new Error('风险排序结果缺少 AI 原创题')
+if (aiIndex === 0) throw new Error('AI 原创不应排在风险队列最前')
+const riskHead = riskSorted.items.slice(0, aiIndex).map(row => row.sourceType)
+if (riskHead.includes('ai_generated')) throw new Error('AI 原创不应排在风险队列前面：' + JSON.stringify(riskHead))
+
 // 4. 非法输入分支 + 无来源备注的新题应为 unknown
 await expectError('empty', () => service.addQuestions({ subject: 'cs', items: [] }))
 const noSource = await service.addQuestions({
