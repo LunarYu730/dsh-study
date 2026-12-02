@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.47.0-006FEE) ![tools](https://img.shields.io/badge/tools-44-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.48.0-006FEE) ![tools](https://img.shields.io/badge/tools-47-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -18,7 +18,7 @@
 
 页面右上角可切「中文 / English」；字典在 `locale/zh.json`、`locale/en.json`，接口 `GET /dsh-study/api/locale?lang=en`，未知语言回落中文。
 
-## 12 个页签
+## 13 个页签
 
 | 页签 | 做什么 |
 |---|---|
@@ -32,10 +32,11 @@
 | **单词** | 今日词本（只放自己录入的词）、词库（txt/csv/json/zip/百词斩 zpk 导入，可单独练习不写入今日词本）、进度条、朗读、听写纸导出；多模式练习（拼写/听写/例句/选择，词库/今日词本双来源，成绩进分模式统计与复习阶段） |
 | **资料** | 学习文件夹扫描导入、PDF 讲义索引 + 知识卡；资料关联知识点/章节/页码/段落/原句，可按知识点反查（命中字段 + 页码段落 + 摘要片段） |
 | **题库** | 整卷识别沉淀的题目，来源/审核/生命周期（可练习·待审核·可正式组卷·停用）可标记，英语阅读/完形有质量闸门（文章/证据段落/答案/解析/空位完整），写作/翻译可登记评分 rubric，数学计算/证明可做独立数值校验（answerExpr + 抽样点 + 定义域/边界 + 推导等式复核），计算机版本敏感题绑定适用版本/知识点依据（明确版本未绑定会阻断），C 语言代码题绑定编译环境与测试用例（gets/未定义行为/除零会阻断；只静态检查不执行代码），题目可编辑（生成新版本，历史卷不变），按知识点或蓝图抽题组卷 |
+| **练习** | 互动练习：填空题 / 阅读理解 / 题组（试卷），本地判分不调模型；作答前不显示答案，完成后写 practice.answer / practice.complete 学习事件，未完成练习可续学 |
 | **打字** | 两栏练习 + 统计（CPM / 准确率 / 薄弱词） |
 | **设置** | 学习节奏、档案、学习文件夹、导出备份 |
 
-## 44 个会话工具
+## 47 个会话工具
 
 会话里直接说人话即可，模型会调对应工具：
 
@@ -43,6 +44,7 @@
 - **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review` `study_explain_mistake`
 - **测评/试卷**：`study_assessment_add` `study_report` `study_paper_save` `study_paper_from_bank`
 - **题库**：`study_question_add` `study_question_edit` `study_questions_list` `study_question_quality` `study_passage_add`
+- **练习**：`study_practice_start` `study_practice_answer` `study_practice_status`
 - **计划/单词/资料/状态**：`study_plan_adjust` `study_word_add` `study_word_deck` `study_word_import_file` `study_resource_save` `study_resource_import_folder` `study_card_save` `study_state_update` `study_set_folder`
 - **诊断与协作**：`study_mastery` `study_open_in_session` `study_remove_record` `study_typing_stats`
 - **导出**：`study_export_report` `study_export_dictation` `study_export_backup`
@@ -100,7 +102,7 @@ lib/tools.js       会话工具定义
 lib/blueprints.js  考纲蓝图配置（院校/专业/年份/考纲版本/来源依据）
 lib/session.js     把记录导入成新的 DSH 会话
 lib/docx.js        零依赖 DOCX + ZIP 写入/读取器
-client.js          页面（12 个页签，HeroUI 风格）
+client.js          页面（13 个页签，HeroUI 风格）
 SPEC.md            需求与验收口径（先读这个）
 audit/             整改评估任务书与浏览器 E2E 验收清单
 ```

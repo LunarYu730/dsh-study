@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.47.0'
+const CLIENT_VERSION = '1.48.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2235,6 +2235,223 @@ const CLIENT_VERSION = '1.47.0'
     }
 
     /** 题库：整卷识别沉淀下来的题目，可按知识点抽题组卷。 */
+    const PRACTICE_KIND_TEXT = { fill: '填空', reading: '阅读理解', set: '题组' }
+
+    /** P2-5 互动练习：填空 / 阅读理解 / 题组；本地判分 + 续学。 */
+    function PracticeTab (props) {
+      const subjects = props.subjects || []
+      const [status, setStatus] = useState(null)
+      const [papers, setPapers] = useState([])
+      const [session, setSession] = useState(null)
+      const [question, setQuestion] = useState(null)
+      const [pendingNext, setPendingNext] = useState(null)
+      const [feedback, setFeedback] = useState(null)
+      const [value, setValue] = useState('')
+      const [kind, setKind] = useState('fill')
+      const [subject, setSubject] = useState('')
+      const [count, setCount] = useState('10')
+      const [paperId, setPaperId] = useState('')
+      const [error, setError] = useState(null)
+      const [notice, setNotice] = useState('')
+      const [busy, setBusy] = useState(false)
+
+      const load = useCallback(async () => {
+        try {
+          const [practiceData, paperData] = await Promise.all([getJson(API + '/practice?limit=10'), getJson(API + '/papers')])
+          setStatus(practiceData)
+          setPapers(paperData.items || [])
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }, [])
+
+      useEffect(() => { load() }, [load, props.refreshKey])
+
+      const begin = async (payloadOverride) => {
+        setBusy(true)
+        setError(null)
+        try {
+          const payload = payloadOverride || (kind === 'set'
+            ? { kind: 'set', paperId: paperId || undefined }
+            : { kind, subject: subject || undefined, count: Number(count) || 10 })
+          const result = await postJson(API + '/practice/start', payload)
+          setSession(result.session)
+          setQuestion(result.question)
+          setPendingNext(null)
+          setFeedback(null)
+          setValue('')
+          setNotice(result.line)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const resume = () => {
+        if (!status || !status.active) return
+        setSession(status.active)
+        setQuestion(status.activeQuestion)
+        setPendingNext(null)
+        setFeedback(null)
+        setValue('')
+        setNotice('继续上次练习：第 ' + (status.active.index + 1) + ' / ' + status.active.total + ' 题')
+      }
+
+      const submit = async () => {
+        if (!session) return
+        if (String(value || '').trim() === '') { setError('先写答案再提交'); return }
+        setBusy(true)
+        setError(null)
+        try {
+          const result = await postJson(API + '/practice/answer', { id: session.id, answer: value })
+          setSession(result.session)
+          setPendingNext(result.nextQuestion)
+          setFeedback({ correct: result.correct, expected: result.expected, analysis: result.analysis })
+          setValue('')
+          setNotice(result.line)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const next = () => {
+        setFeedback(null)
+        setValue('')
+        if (pendingNext) {
+          setQuestion(pendingNext)
+          setPendingNext(null)
+        } else {
+          setQuestion(null)
+        }
+      }
+
+      const reset = () => {
+        setSession(null)
+        setQuestion(null)
+        setPendingNext(null)
+        setFeedback(null)
+        setValue('')
+        setError(null)
+      }
+
+      const active = status && status.active ? status.active : null
+      const historyRows = status && Array.isArray(status.sessions) ? status.sessions : []
+
+      const startPanel = h('div', { style: styles.section },
+        h(SectionTitle, null, '互动练习'),
+        h('div', { style: styles.legend }, '本地判分，不调模型：填空题 / 阅读理解 / 题组（试卷）。作答前不显示答案，完成后写 practice.answer / practice.complete 学习事件；未完成的练习可随时续学。'),
+        h('div', { style: { ...styles.toolbar, marginTop: 8 } },
+          h('select', { style: styles.select, value: kind, onChange: event => setKind(event.target.value) },
+            h('option', { value: 'fill' }, '填空题'),
+            h('option', { value: 'reading' }, '阅读理解'),
+            h('option', { value: 'set' }, '题组（试卷）')),
+          kind === 'set'
+            ? h('select', { style: styles.select, value: paperId, onChange: event => setPaperId(event.target.value) },
+              h('option', { value: '' }, '最近一张试卷'),
+              papers.slice(0, 10).map(paper => h('option', { key: paper.id, value: paper.id }, String(paper.title || paper.id).slice(0, 40))))
+            : h('select', { style: styles.select, value: subject, onChange: event => setSubject(event.target.value) },
+              h('option', { value: '' }, '全部科目'),
+              subjects.map(item => h('option', { key: item.key, value: item.key }, item.name))),
+          kind === 'set'
+            ? null
+            : h('input', { style: { ...styles.input, width: 80 }, type: 'number', min: 1, max: 50, value: count, onChange: event => setCount(event.target.value) }),
+          h('button', { style: styles.buttonPrimary, onClick: () => begin(), disabled: busy }, busy ? '准备中…' : '开始练习'),
+          active ? h('button', { style: styles.button, onClick: resume }, '继续：' + active.title + '（' + (active.index + 1) + '/' + active.total + '）') : null))
+
+      const feedbackPanel = feedback
+        ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? '#ecfdf5' : '#fef2f2' } },
+          h('strong', { style: { color: feedback.correct ? '#15803d' : '#b91c1c' } }, feedback.correct ? '✓ 答对了' : '✗ 答错了'),
+          h('div', { style: { marginTop: 4, fontSize: 13 } }, '参考答案：' + (feedback.expected || '—')),
+          feedback.analysis ? h('div', { style: { ...styles.muted, marginTop: 2 } }, '解析：' + feedback.analysis) : null)
+        : null
+
+      const questionPanel = session && question
+        ? h('div', { style: { ...styles.card, marginTop: 12, border: '1px solid rgba(0,111,238,.3)' } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
+            h('strong', null, session.title),
+            h('span', { style: styles.muted }, '第 ' + (session.index + 1) + ' / ' + session.total + ' 题 · 已答 ' + session.answered + ' · 正确 ' + session.correct)),
+          question.passage
+            ? h('div', { style: { ...styles.muted, marginTop: 8, background: '#f7f8fa', padding: '8px 10px', borderRadius: 8, lineHeight: 1.8, whiteSpace: 'pre-wrap' } }, question.passage)
+            : null,
+          h('div', { style: { marginTop: 10, fontSize: 15, fontWeight: 600 } }, (question.kind === 'fill' ? '填空：' : '') + question.stem),
+          (question.options || []).length > 0
+            ? h('div', { style: { display: 'grid', gap: 6, marginTop: 8 } },
+              question.options.map((option, index) => {
+                const letter = String.fromCharCode(65 + index)
+                return h('button', {
+                  key: letter,
+                  style: { ...styles.button, textAlign: 'left', background: value === letter ? '#e8f1ff' : undefined, borderColor: value === letter ? '#006FEE' : undefined },
+                  onClick: () => { if (!feedback) setValue(letter) },
+                }, letter + '. ' + option)
+              }))
+            : h('input', {
+              style: { ...styles.input, width: '100%', marginTop: 8 },
+              placeholder: '写下答案后按 Enter 或点提交',
+              value,
+              onChange: event => setValue(event.target.value),
+              onKeyDown: event => { if (event.key === 'Enter' && !feedback) submit() },
+              disabled: Boolean(feedback),
+            }),
+          feedbackPanel,
+          h('div', { style: { marginTop: 10, display: 'flex', gap: 8 } },
+            feedback
+              ? h('button', { style: styles.buttonPrimary, onClick: next }, pendingNext ? '下一题' : '完成')
+              : h('button', { style: styles.buttonPrimary, onClick: submit, disabled: busy || String(value || '').trim() === '' }, busy ? '判分中…' : '提交答案'),
+            h('button', { style: styles.button, onClick: reset }, '结束这组')))
+        : null
+
+      const donePanel = session && session.status === 'done' && !question
+        ? h('div', { style: { ...styles.card, marginTop: 12 } },
+          h('strong', null, '这组练习已完成'),
+          h('div', { style: { ...styles.muted, marginTop: 6 } }, '正确 ' + session.correct + ' / ' + session.total + ' · 正确率 ' + (session.accuracy ?? 0) + '%'),
+          h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
+            h('button', { style: styles.buttonPrimary, onClick: () => { reset(); begin() } }, '再练一组'),
+            h('button', { style: styles.button, onClick: reset }, '关闭')))
+        : null
+
+      const activePanel = !session && active
+        ? h('div', { style: { ...styles.card, marginTop: 12 } },
+          h('strong', null, '上次练习未完成'),
+          h('div', { style: { ...styles.muted, marginTop: 4 } }, active.title + ' · 第 ' + (active.index + 1) + ' / ' + active.total + ' 题'),
+          h('button', { style: { ...styles.buttonPrimary, marginTop: 8 }, onClick: resume }, '继续练习'))
+        : null
+
+      const historyPanel = h('div', { style: styles.section },
+        h(SectionTitle, null, '练习记录'),
+        historyRows.length === 0
+          ? h('div', { style: styles.empty }, '还没有练习记录：先开始一组填空或阅读理解。')
+          : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
+            h('table', { style: { ...styles.table, minWidth: 620 } },
+              h('thead', null, h('tr', null,
+                h('th', { style: styles.th }, '类型'),
+                h('th', { style: styles.th }, '标题'),
+                h('th', { style: styles.th }, '正确 / 题数'),
+                h('th', { style: styles.th }, '正确率'),
+                h('th', { style: styles.th }, '状态'),
+                h('th', { style: styles.th }, '时间'))),
+              h('tbody', null, historyRows.map(item => h('tr', { key: item.id },
+                h('td', { style: styles.td }, PRACTICE_KIND_TEXT[item.kind] || item.kind),
+                h('td', { style: styles.td }, String(item.title || '').slice(0, 40)),
+                h('td', { style: styles.td }, item.correct + ' / ' + item.total),
+                h('td', { style: styles.td }, (item.accuracy ?? 0) + '%'),
+                h('td', { style: styles.td }, item.status === 'done' ? '已完成' : '进行中'),
+                h('td', { style: styles.td }, fmtTime(item.updatedAt))))))))
+
+      return h('div', null,
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '练习接口出错：' + error) : null,
+        notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
+        startPanel,
+        questionPanel,
+        donePanel,
+        activePanel,
+        historyPanel)
+    }
     function QuestionsTab (props) {
       const subjects = props.subjects || []
       const [data, setData] = useState(null)
@@ -3543,6 +3760,7 @@ const CLIENT_VERSION = '1.47.0'
           tabButton('words', t('tab.words', '单词')),
           tabButton('resources', t('tab.resources', '资料')),
           tabButton('bank', t('tab.bank', '题库')),
+          tabButton('practice', '练习'),
             tabButton('typing', t('tab.typing', '打字')),
             tabButton('settings', '设置'))),
           h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
@@ -3699,6 +3917,7 @@ const CLIENT_VERSION = '1.47.0'
         h('div', { style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
         h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
         h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
         h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
         h('div', { style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
         selected
