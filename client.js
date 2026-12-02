@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.26.0'
+const CLIENT_VERSION = '1.26.1'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -3006,11 +3006,11 @@ const CLIENT_VERSION = '1.26.0'
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
           : null),
         h('div', { style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [] })),
+        h('div', { style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
         h('div', { style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
         h('div', { style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
-        h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [] })),
+        h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
         h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
         h('div', { style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
         selected

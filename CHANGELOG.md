@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 1.26.1 — 2026-12-02（桌面 E2E 修复：刷新联动；E01–E16 验证通过）
+
+- 修复：顶部「刷新」按钮此前不联动题库/试卷/资料三个页签（`QuestionsTab`/`PapersTab`/`ResourcesTab`
+  未接收 `refreshKey`），改完审核/核验后需手动切页才能看到新数据；现在刷新即生效
+- 题库列表项补齐 `sourceVerify` 默认值（未核验），避免未核验行显示空白
+- 新增人工复核队列排序：`GET /questions?sort=risk`（待核验 > 用户上传 > 来源未知 > 公开练习 > AI 原创），
+  题库页新增「按风险排序」按钮；smoke-schema 增加排序断言
+- 新增 `scripts/verify-e2e-live.mjs`：只读核对运行中宿主的关键状态（版本/抓取停用/计数自洽/风险排序/试卷/测试档案）
+- 新增 `audit/依赖图.md`（R2-09：host/client 模块依赖与关键调用链，本轮不做拆分重构）
+- 桌面端 E2E（第二轮 E01–E16）用隔离档案 e2e-r2 全量执行通过，截图证据见
+  `audit/e2e-r2-screenshots/`，API 证据见 `audit/第二轮E2E-API证据.md`；执行后已切回作者档案并清理测试数据
+
 ## 1.26.0 — 2026-12-02（第二轮整改：来源防伪 / 审核分离 / 蓝图校验 / 正式卷准入）
 
 - 来源防伪（R2-01）：新题入库不得凭显式字段成为 official_exam——调用方声明的 official_exam 一律降级 unknown 并记录声明；

@@ -1,6 +1,6 @@
 {
   "name": "dsh-study",
-  "version": "1.26.0",
+  "version": "1.26.1",
   "description": "通用备考学习助手：错题归档与批改式识别、测评与达成率、出卷登记、计划、单词听写、资料与知识卡（DSH bundle：host + client）",
   "type": "module",
   "main": "index.js",
