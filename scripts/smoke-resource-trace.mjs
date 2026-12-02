@@ -20,7 +20,7 @@ const added = await service.addResource({
   summary: '第 1 章讲数制转换与编码。原码/反码/补码是计算机表示有符号数的基本方法，正数三码相同，负数需取反加一。',
   tags: ['数制', '编码'],
   points: [' 原码/反码/补码 ', '数制转换', '原码/反码/补码', ''],
-  chapter: '第 1 章',
+  chapter: '第 1 章', page: 12, paragraph: '第 3 段', quote: '正数三码相同，负数取反加一',
 })
 if (added.item.points.length !== 2) throw new Error('知识点去重/去空白不对：' + JSON.stringify(added.item.points))
 if (added.item.chapter !== '第 1 章') throw new Error('章节未保存')
@@ -30,6 +30,7 @@ await service.addResource({ title: '英语写作模板', subject: 'english', sum
 const exact = await service.traceResources({ point: '原码/反码/补码' })
 if (exact.total !== 1 || exact.items[0].matchedBy !== '关联知识点') throw new Error('精确匹配不对：' + JSON.stringify(exact.items))
 if (!exact.items[0].snippet.includes('原码/反码/补码')) throw new Error('摘要片段不对：' + exact.items[0].snippet)
+if (exact.items[0].page !== 12 || exact.items[0].paragraph !== '第 3 段' || exact.items[0].quote !== '正数三码相同，负数取反加一') throw new Error('页码/段落/摘录未返回：' + JSON.stringify(exact.items[0]))
 if (!exact.items[0].file && !exact.items[0].title) throw new Error('命中缺资料标识')
 
 // 3. 部分匹配 / 章节 / 标题 / 标签 / 摘要

@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.41.0'
+const CLIENT_VERSION = '1.42.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2643,6 +2643,9 @@ const CLIENT_VERSION = '1.41.0'
       const [folder, setFolder] = useState('')
       const [studyFolder, setStudyFolder] = useState(null)
       const [notice, setNotice] = useState('')
+      const [pageInput, setPageInput] = useState('')
+      const [paragraphInput, setParagraphInput] = useState('')
+      const [quoteInput, setQuoteInput] = useState('')
       const [pointsInput, setPointsInput] = useState('')
       const [chapterInput, setChapterInput] = useState('')
       const [tracePoint, setTracePoint] = useState('')
@@ -2691,11 +2694,12 @@ const CLIENT_VERSION = '1.41.0'
         try {
           if (title.trim() === '') throw new Error('先填标题')
           const points = pointsInput.split(/[,，;；、]+/).map(item => item.trim()).filter(Boolean)
+          const loc = { page: Number(pageInput) || 0, paragraph: paragraphInput.trim(), quote: quoteInput.trim() }
           const payload = file.trim() !== '' && /^[a-zA-Z]:[\\/]|^\//.test(file.trim())
-            ? { title, summary, points, chapter: chapterInput.trim(), sourcePath: file.trim() }
-            : { title, summary, points, chapter: chapterInput.trim(), file: file.trim() }
+            ? { title, summary, points, chapter: chapterInput.trim(), ...loc, sourcePath: file.trim() }
+            : { title, summary, points, chapter: chapterInput.trim(), ...loc, file: file.trim() }
           await postJson(API + '/resources', payload)
-          setTitle(''); setFile(''); setSummary(''); setPointsInput(''); setChapterInput('')
+          setTitle(''); setFile(''); setSummary(''); setPointsInput(''); setChapterInput(''); setPageInput(''); setParagraphInput(''); setQuoteInput('')
           await load()
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -2752,6 +2756,10 @@ const CLIENT_VERSION = '1.41.0'
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
               h('input', { style: { ...styles.input, flex: '1 1 260px' }, placeholder: '关联知识点（逗号分隔，如 原码/反码/补码, 数制转换）', value: pointsInput, onChange: e => setPointsInput(e.target.value) }),
               h('input', { style: { ...styles.input, width: 180 }, placeholder: '章节（如 第 1 章）', value: chapterInput, onChange: e => setChapterInput(e.target.value) })),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              h('input', { style: { ...styles.input, width: 100 }, type: 'number', placeholder: '页码', value: pageInput, onChange: e => setPageInput(e.target.value) }),
+              h('input', { style: { ...styles.input, width: 140 }, placeholder: '段落（如 第 3 段）', value: paragraphInput, onChange: e => setParagraphInput(e.target.value) }),
+              h('input', { style: { ...styles.input, flex: '1 1 240px' }, placeholder: '原句摘录（可空）', value: quoteInput, onChange: e => setQuoteInput(e.target.value) })),
             h('div', null, h('button', { style: styles.buttonPrimary, onClick: addResource }, '登记资料'))),
           h('div', { style: { ...styles.card, marginTop: 12, padding: '12px 14px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
@@ -2810,7 +2818,7 @@ const CLIENT_VERSION = '1.41.0'
               ? h('div', { style: { display: 'grid', gap: 8, marginTop: 10 } },
                 traceResult.items.map(hit => h('div', { key: hit.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
                   h('div', { style: { fontWeight: 650 } }, hit.title + (hit.chapter ? ' · ' + hit.chapter : '')),
-                  h('div', { style: styles.muted }, '命中：' + hit.matchedBy + (hit.subject ? ' · ' + hit.subject : '') + (hit.file ? ' · ' + hit.file : '')),
+                  h('div', { style: styles.muted }, '命中：' + hit.matchedBy + (hit.subject ? ' · ' + hit.subject : '') + (hit.page ? ' · 第 ' + hit.page + ' 页' : '') + (hit.paragraph ? ' · ' + hit.paragraph : '') + (hit.quote ? ' · 「' + hit.quote + '」' : '') + (hit.file ? ' · ' + hit.file : '')),
                   hit.snippet ? h('div', { style: { marginTop: 4, fontSize: 13, lineHeight: 1.7 } }, hit.snippet) : null)))
               : h('div', { style: { ...styles.empty, marginTop: 10 } }, traceResult.line || '没有匹配资料'))
             : null),
