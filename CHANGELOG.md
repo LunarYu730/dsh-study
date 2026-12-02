@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.44.0 — 2026-12-03（P2-1b 写作/翻译评分 rubric）
+
+- 题库新增 **rubric** 字段（`[{ point, points, detail? }]`，最多 12 个评分点，分值支持 .5）：
+  - `study_question_add` / `study_question_edit` / `POST /questions/edit` 都可登记；编辑 rubric 生成新版本并重置内容审核
+  - 题库页每行显示「rubric 15 分 · 3 点」（悬停看评分点与说明）；编辑表单新增「评分点|分值|说明」逐行编辑
+  - 试卷预览与 Word 在参考答案/解析后按题打印「评分 rubric（合计 N 分）：内容切题 6 分…」，批改时可按点给分
+- 写作/翻译质量提示（提示级，不阻断 eligible）：缺 rubric、rubric 合计与题目分值不一致、评分点少于 2 个都会在「质量」列标「通过 · 待补」并给出原因
+- `study_question_quality` 与 `/questions/quality` 返回 `rubric` / `rubricTotal` / `warnings`
+- 测试：新增 `scripts/smoke-rubric.mjs`（登记/别名容错/编辑版本/清空、缺 rubric 提示、分值不一致、试卷预览 rubric）；`npm test` 29 项（25 执行 + 4 图片用例按设计跳过）全绿
+- 存量数据：8 道英语写作/翻译题暂无 rubric，质量列显示「通过 · 待补」，补录后按点展示（不阻断组卷）
+
 ## 1.43.0 — 2026-12-03（P2-1a 英语阅读/完形质量闸门）
 
 - 题库新增**英语题型质量闸门**：

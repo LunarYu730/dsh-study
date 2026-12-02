@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.43.0'
+const CLIENT_VERSION = '1.44.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2410,6 +2410,10 @@ const CLIENT_VERSION = '1.43.0'
           point: item.point || '',
           difficulty: String(item.difficulty || 3),
           kind: item.kind || 'choice',
+          // P2-1b：写作/翻译评分 rubric，一行「评分点|分值|说明」
+          rubric: (Array.isArray(item.rubric) ? item.rubric : [])
+            .map(entry => entry.point + '|' + entry.points + (entry.detail ? '|' + entry.detail : ''))
+            .join('\n'),
         })
         setError(null)
       }
@@ -2419,6 +2423,19 @@ const CLIENT_VERSION = '1.43.0'
         setEditBusy(true)
         try {
           const current = items.find(row => row.id === editTarget) || {}
+          const rubric = String(editForm.rubric || '').split(/\n+/)
+            .map(line => line.trim())
+            .filter(Boolean)
+            .map(line => {
+              const parts = line.split('|').map(part => part.trim())
+              const points = Number(parts[1])
+              return {
+                point: parts[0] || '',
+                points: Number.isFinite(points) ? points : 0,
+                ...(parts[2] ? { detail: parts[2] } : {}),
+              }
+            })
+            .filter(entry => entry.point !== '' && entry.points > 0)
           const candidate = {
             stem: editForm.stem.trim(),
             options: String(editForm.options || '').split(/\n+/).map(line => line.trim()).filter(Boolean),
@@ -2427,6 +2444,7 @@ const CLIENT_VERSION = '1.43.0'
             point: editForm.point.trim(),
             difficulty: Number(editForm.difficulty) || 3,
             kind: editForm.kind.trim() || 'choice',
+            rubric,
           }
           const payload = { id: editTarget }
           for (const key of Object.keys(candidate)) {
@@ -2551,6 +2569,11 @@ const CLIENT_VERSION = '1.43.0'
                 placeholder: '解析', value: editForm.analysis,
                 onChange: event => setEditForm({ ...editForm, analysis: event.target.value }),
               }),
+              h('textarea', {
+                style: { ...styles.input, width: '100%', minWidth: 0, height: 56, fontFamily: 'inherit', marginTop: 8 },
+                placeholder: '评分 rubric（写作/翻译用；每行一个：评分点|分值|说明，如 内容切题|10|覆盖题目要求）', value: editForm.rubric,
+                onChange: event => setEditForm({ ...editForm, rubric: event.target.value }),
+              }),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                 h('button', { style: styles.buttonPrimary, onClick: submitEdit, disabled: editBusy }, editBusy ? '保存中…' : '保存为新版本'),
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
@@ -2618,15 +2641,32 @@ const CLIENT_VERSION = '1.43.0'
                         : null)),
                   h('td', { style: styles.td },
                     item.quality && item.quality.checked
-                      ? h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
-                        h('span', {
-                          style: { ...styles.pill, color: item.quality.ok ? '#15803d' : '#b45309', borderColor: item.quality.ok ? 'rgba(21,128,61,.4)' : 'rgba(180,83,9,.45)' },
-                          title: '英语阅读/完形质量闸门：' + (item.quality.ok
-                            ? '通过（文章/证据段落/答案/解析齐全）'
-                            : item.quality.issues.map(issue => issue.message).join('；'))
-                            + '。未通过不能标记已审核，也不能进入可正式组卷。',
-                        }, item.quality.ok ? '通过' : '待修 ' + item.quality.issues.length),
-                        h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验'))
+                      ? (() => {
+                          const warnings = item.quality.warnings || []
+                          const issues = item.quality.issues || []
+                          const rubric = Array.isArray(item.rubric) ? item.rubric : []
+                          const rubricSum = Math.round(rubric.reduce((sum, entry) => sum + Number(entry.points || 0), 0) * 10) / 10
+                          const pass = item.quality.ok
+                          const label = !pass ? '待修 ' + issues.length : (warnings.length > 0 ? '通过 · 待补' : '通过')
+                          const detail = !pass
+                            ? '未过：' + issues.map(issue => issue.message).join('；') + '。未通过不能标记已审核，也不能进入可正式组卷。'
+                            : (warnings.length > 0
+                              ? '提示：' + warnings.map(warning => warning.message).join('；')
+                              : '通过（文章/证据段落/答案/解析齐全）')
+                          return h('div', null,
+                            h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
+                              h('span', {
+                                style: { ...styles.pill, color: pass ? (warnings.length > 0 ? '#b45309' : '#15803d') : '#b45309', borderColor: pass ? (warnings.length > 0 ? 'rgba(180,83,9,.45)' : 'rgba(21,128,61,.4)') : 'rgba(180,83,9,.45)' },
+                                title: '英语题型质量校验：' + detail,
+                              }, label),
+                              h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验')),
+                            rubric.length > 0
+                              ? h('div', {
+                                  style: { fontSize: 11, color: '#92400e', marginTop: 3 },
+                                  title: '评分 rubric：' + rubric.map(entry => entry.point + ' ' + entry.points + ' 分' + (entry.detail ? '（' + entry.detail + '）' : '')).join('；'),
+                                }, 'rubric ' + rubricSum + ' 分 · ' + rubric.length + ' 点')
+                              : null)
+                        })()
                       : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),
                   h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
