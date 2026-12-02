@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.39.0'
+const CLIENT_VERSION = '1.40.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1567,13 +1567,20 @@ const CLIENT_VERSION = '1.39.0'
       const practiceBlanked = practice && practice.example
         ? String(practice.example).replace(new RegExp(String(practice.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '____')
         : ''
+      const trimMeaning = (text) => {
+        const parts = String(text || '').split(/[；;]/).map(item => item.trim()).filter(Boolean)
+        const joined = parts.length > 2 ? parts.slice(0, 2).join('；') : (parts.join('；') || String(text || ''))
+        return joined.slice(0, 60)
+      }
       const practiceChoices = (() => {
         if (!practice || !practice.meaning) return []
         const others = practiceList
           .filter(item => item.id !== practice.id && item.meaning && item.meaning !== practice.meaning)
           .slice(0, 3)
-          .map(item => item.meaning)
-        return [practice.meaning, ...others].slice(0, 4)
+          .map(item => trimMeaning(item.meaning))
+        const list = [trimMeaning(practice.meaning), ...new Set(others)].slice(0, 4)
+        const offset = practiceCursor % list.length
+        return list.slice(offset).concat(list.slice(0, offset))
       })()
       const nextPractice = () => setPracticeCursor(value => (practiceList.length === 0 ? 0 : (value + 1) % practiceList.length))
       const loadBankPractice = async () => {
@@ -1591,7 +1598,7 @@ const CLIENT_VERSION = '1.39.0'
         if (!practice) return
         try {
           const payload = { id: practice.id, mode: practiceMode }
-          if (practiceMode === 'choice') payload.correct = choice === (practice.meaning || '')
+          if (practiceMode === 'choice') payload.correct = choice === trimMeaning(practice.meaning)
           else payload.answer = practiceInput
           const result = await postJson(API + '/words/check', payload)
           setPracticeNotice(result.line)
@@ -2282,6 +2289,16 @@ const CLIENT_VERSION = '1.39.0'
         }
       }
 
+      const setLifecycle = async (id, status) => {
+        try {
+          const result = await postJson(API + '/questions/lifecycle', { id, status })
+          setNotice(result.line)
+          await load(applied, subject, auditFilter, verifyFilter)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       const verifySource = async (id, payload) => {
         setVerifyBusy(true)
         try {
@@ -2507,6 +2524,7 @@ const CLIENT_VERSION = '1.39.0'
                   h('th', { style: styles.th }, '来源类型'),
                   h('th', { style: styles.th }, '来源核验'),
                   h('th', { style: styles.th }, '内容审核'),
+                  h('th', { style: styles.th }, '生命周期'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
                 h('tbody', null, items.map(item => h('tr', { key: item.id },
@@ -2554,8 +2572,23 @@ const CLIENT_VERSION = '1.39.0'
                       item.audit && item.audit.status !== 'reviewed' && (item.audit.answer === 'reviewed' || item.audit.analysis === 'reviewed')
                         ? h('span', { style: { ...styles.pill, borderColor: 'rgba(217,119,6,.45)', color: '#b45309' } }, '部分')
                         : null)),
-                  h('td', { style: styles.td }, (item.source && item.source.note) || (item.source && item.source.paperId) || '—'),
                   h('td', { style: styles.td },
+                    h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
+                      h('span', {
+                        style: { ...styles.pill, color: item.lifecycle === 'eligible' ? '#15803d' : (item.lifecycle === 'disabled' ? '#b91c1c' : (item.lifecycle === 'pending' ? '#b45309' : '#6b7280')), borderColor: 'rgba(0,0,0,.12)' },
+                        title: '生命周期：可练习 / 待审核 / 可正式组卷 / 停用（可正式组卷只能由内容审核 + 来源合规自动产生）',
+                      }, ({ practice: '可练习', pending: '待审核', eligible: '可正式组卷', disabled: '停用' })[item.lifecycle] || '可练习'),
+                      item.lifecycle === 'eligible'
+                        ? null
+                        : h('select', {
+                          style: { ...styles.select, padding: '2px 6px', fontSize: 12 },
+                          value: item.lifecycle === 'pending' ? 'pending' : (item.lifecycle === 'disabled' ? 'disabled' : 'practice'),
+                          onChange: event => setLifecycle(item.id, event.target.value),
+                        },
+                          h('option', { value: 'practice' }, '可练习'),
+                          h('option', { value: 'pending' }, '待审核'),
+                          h('option', { value: 'disabled' }, '停用')))),
+                  h('td', { style: styles.td }, (item.source && item.source.note) || (item.source && item.source.paperId) || '—'),                  h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
                       h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => openEditForm(item) }, '编辑'),
                       h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => remove(item.id)) }, '删除'))))))))))

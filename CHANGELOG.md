@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.40.0 — 2026-12-02（P0-6 题库生命周期状态 + 选择题选项优化）
+
+- 题库新增**生命周期**：可练习 practice / 待审核 pending / 可正式组卷 eligible / 停用 disabled
+  - `eligible` 只能由「内容已审核 + 来源合规（官方真题需来源已核验）」自动产生，**不能手工升高**
+  - 手工只可设 practice / pending / disabled（`POST /questions/lifecycle`，新工具 `study_question_status`，共 43 工具）
+  - 组卷资格：正式卷（verified-only）只抽 eligible；练习卷（warn）排除 disabled 并统计 disabledCount
+- 题库页新增「生命周期」列（彩色徽标 + 状态下拉）；`/questions` 返回 `lifecycle` 与 `lifecycleCounts`
+- 选择题选项优化：释义精简为前 2 个义项（≤60 字）并按题目序号轮换顺序，避免答案永远排第一
+- 新增 scripts/smoke-lifecycle.mjs（默认练习/停用/待审核/审核后 eligible/组卷过滤/手工不可升/事件），npm test 共 26 用例
+- 桌面实测：题库页 v1.40.0「生命周期」列显示「可练习」+ 可选 可练习/待审核/停用；真实 163 题全部 practice（未审核）
+
 ## 1.39.0 — 2026-12-02（单词：今日词本与词库分离 + 选择题修正）
 
 - **今日词本只放你自己录入的词**：取消「从词库取 20 个进今日词本」，今日词本不再被导入的大词表污染
