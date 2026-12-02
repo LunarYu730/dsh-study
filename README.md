@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.56.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.57.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -103,6 +103,7 @@ lib/schedule.js    复习排程（单词阶段/FSRS 简化版/词包配置）
 lib/service-files.js 档案数据文件路径
 lib/question-quality.js 题目形状/质量校验（数学/计算机/C语言/英语闸门）
 lib/practice.js     互动练习纯逻辑（脱敏/洗牌/判分/摘要）
+lib/words.js        单词/查词纯工具（模式/答案归一化/上下文去重）
 lib/http.js        /dsh-study/api 路由
 lib/tools.js       会话工具定义
 lib/blueprints.js  考纲蓝图配置（院校/专业/年份/考纲版本/来源依据）
