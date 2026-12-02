@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.45.0'
+const CLIENT_VERSION = '1.46.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2416,6 +2416,8 @@ const CLIENT_VERSION = '1.45.0'
             .join('\n'),
           // P2-2：数学独立校验元数据（JSON）
           math: item.math ? JSON.stringify(item.math, null, 2) : '',
+          // P2-3：计算机适用版本/知识点依据（JSON）
+          tech: item.tech ? JSON.stringify(item.tech, null, 2) : '',
         })
         setError(null)
       }
@@ -2448,6 +2450,16 @@ const CLIENT_VERSION = '1.45.0'
               throw new Error('数学独立校验 JSON 格式不对（需要 { answerExpr, samples:[{x, expected}], steps? }）')
             }
           }
+          // P2-3：计算机题适用版本/知识点依据（JSON 文本）
+          let tech = null
+          const techText = String(editForm.tech || '').trim()
+          if (techText !== '') {
+            try {
+              tech = JSON.parse(techText)
+            } catch {
+              throw new Error('计算机适用版本 JSON 格式不对（需要 { product, version, basis, asOf? }）')
+            }
+          }
           const candidate = {
             stem: editForm.stem.trim(),
             options: String(editForm.options || '').split(/\n+/).map(line => line.trim()).filter(Boolean),
@@ -2458,6 +2470,7 @@ const CLIENT_VERSION = '1.45.0'
             kind: editForm.kind.trim() || 'choice',
             rubric,
             math,
+            tech,
           }
           const payload = { id: editTarget }
           for (const key of Object.keys(candidate)) {
@@ -2592,6 +2605,11 @@ const CLIENT_VERSION = '1.45.0'
                 placeholder: '数学独立校验（JSON，可空）：{"answerExpr":"2x-1","samples":[{"x":0,"expected":-1},{"x":2,"expected":3}],"steps":["y\'=2x"],"domain":{"min":0,"max":3}}', value: editForm.math,
                 onChange: event => setEditForm({ ...editForm, math: event.target.value }),
               }),
+              h('textarea', {
+                style: { ...styles.input, width: '100%', minWidth: 0, height: 64, fontFamily: 'monospace', fontSize: 12, marginTop: 8 },
+                placeholder: '计算机适用版本/依据（JSON，可空）：{"product":"Windows","version":"10","basis":"《大学计算机基础》第 3 章","asOf":"2026-09-01"}', value: editForm.tech,
+                onChange: event => setEditForm({ ...editForm, tech: event.target.value }),
+              }),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                 h('button', { style: styles.buttonPrimary, onClick: submitEdit, disabled: editBusy }, editBusy ? '保存中…' : '保存为新版本'),
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
@@ -2690,6 +2708,15 @@ const CLIENT_VERSION = '1.45.0'
                                   title: '数学独立校验：抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples + ' 一致'
                                     + (item.quality.math.checkedSteps > 0 ? '，推导等式复核 ' + item.quality.math.checkedSteps + ' 步' : ''),
                                 }, '抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples)
+                              : null,
+                            item.quality.tech && (item.quality.tech.product || item.quality.tech.version || item.quality.tech.basis)
+                              ? h('div', {
+                                  style: { fontSize: 11, color: '#065f46', marginTop: 3 },
+                                  title: '适用版本/依据：' + [item.quality.tech.product, item.quality.tech.version].filter(Boolean).join(' ')
+                                    + (item.quality.tech.basis ? ' · ' + item.quality.tech.basis : '')
+                                    + (item.quality.tech.asOf ? ' · 截至 ' + item.quality.tech.asOf : ''),
+                                }, '适用 ' + ([item.quality.tech.product, item.quality.tech.version].filter(Boolean).join(' ') || '—')
+                                  + (item.quality.tech.basis ? ' · 依据' : ''))
                               : null)
                         })()
                       : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),
