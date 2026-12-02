@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.40.0'
+const CLIENT_VERSION = '1.41.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -741,6 +741,30 @@ const CLIENT_VERSION = '1.40.0'
                 : '（还没有事件：复习/背词/打字/测评后自动记录）'))
             : null),
 
+        h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, '掌握度与证据'),
+          h('div', { style: styles.legend }, '趋势取最近 6 次测评（条形=达成率）；薄弱点取掌握度最低 5 个，证据 id 可回错题本核对。'),
+          (view && view.masteryTrend && view.masteryTrend.length > 0)
+            ? h('div', { style: { display: 'flex', gap: 10, alignItems: 'flex-end', height: 110, marginTop: 8 } },
+              view.masteryTrend.map((item, index) => h('div', { key: index, style: { flex: '0 0 62px', textAlign: 'center' } },
+                h('div', { style: { height: 78, display: 'flex', alignItems: 'flex-end' } },
+                  h('div', {
+                    style: {
+                      width: '100%', height: Math.max(4, Math.round((item.rate || 0) * 100)) + '%',
+                      background: item.rate >= 0.85 ? '#17c964' : (item.rate >= 0.6 ? '#f5a524' : '#f31260'), borderRadius: 6,
+                    },
+                    title: item.subject + ' ' + item.kind + ' ' + item.score + '/' + item.target,
+                  })),
+                h('div', { style: { ...styles.muted, marginTop: 4, fontSize: 11 } }, String(item.date || '').slice(5)),
+                h('div', { style: { fontSize: 11 } }, Math.round((item.rate || 0) * 100) + '%'))))
+            : h('div', { style: styles.empty }, '还没有测评：录一次阶段/模考后看趋势。'),
+          (view && view.weakestPoints && view.weakestPoints.length > 0)
+            ? h('div', { style: { display: 'grid', gap: 4, marginTop: 10 } },
+              view.weakestPoints.map(item => h('div', { key: item.subject + '|' + item.point, style: { fontSize: 12.5, lineHeight: 1.7 } },
+                '· ' + item.point + '（掌握度 ' + Math.round(item.mastery * 100) + '% · ' + item.level + '）'
+                + (item.evidence && item.evidence.length > 0 ? ' · 证据 ' + item.evidence.slice(0, 3).join(' / ') : '')
+                + (item.lastAt ? ' · ' + String(item.lastAt).slice(0, 10) : ''))))
+            : null),
         h('div', { style: { ...styles.row, alignItems: 'stretch' } },
           h('div', { style: { ...styles.card, flex: '1 1 200px' } },
             h('div', { style: styles.cardLabel }, '距考试'),
@@ -1181,6 +1205,7 @@ const CLIENT_VERSION = '1.40.0'
       const [wizardNotice, setWizardNotice] = useState('')
       const [adaptive, setAdaptive] = useState(null)
       const [adaptiveNotice, setAdaptiveNotice] = useState('')
+      const [preview, setPreview] = useState(null)
 
       useEffect(() => {
         if (!plan || draftReady) return
@@ -1356,6 +1381,14 @@ const CLIENT_VERSION = '1.40.0'
           h(SectionTitle, null, '自适应建议'),
           h('div', { style: styles.legend }, '按门槛 / 到期错题 / 掌握度 / 近 7 天事件 / 计划负载本地算出的调整建议；接受会写进计划，忽略也会留记录。'),
           adaptiveNotice ? h('div', { style: { ...styles.muted, marginTop: 6 } }, adaptiveNotice) : null,
+          preview
+            ? h('div', { style: { ...styles.card, padding: '10px 12px', marginTop: 8, borderColor: 'rgba(0,111,238,.4)' } },
+              h('div', { style: { fontWeight: 650 } }, '确认加入计划？'),
+              h('div', { style: styles.muted }, '新增任务：' + ((preview.addTasks && preview.addTasks[0] && preview.addTasks[0].label) || '（无）') + ' · 理由：' + preview.reason),
+              h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
+                h('button', { style: styles.buttonPrimary, onClick: () => { const id = preview.id; setPreview(null); applySuggestion(id, true) } }, '确认加入'),
+                h('button', { style: styles.button, onClick: () => setPreview(null) }, '取消')))
+            : null,
           !adaptive || adaptive.suggestions.length === 0
             ? h('div', { style: styles.empty }, adaptive ? adaptive.line : '正在计算…')
             : h('div', { style: { display: 'grid', gap: 8 } },
@@ -1364,7 +1397,7 @@ const CLIENT_VERSION = '1.40.0'
                 h('div', { style: { ...styles.muted, marginTop: 4, lineHeight: 1.7 } }, item.reason),
                 h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                   item.addTasks && item.addTasks.length > 0
-                    ? h('button', { style: { ...styles.buttonPrimary, padding: '3px 10px', fontSize: 12 }, onClick: () => applySuggestion(item.id, true) }, '加入计划')
+                    ? h('button', { style: { ...styles.buttonPrimary, padding: '3px 10px', fontSize: 12 }, onClick: () => setPreview(item) }, '加入计划')
                     : null,
                   h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => applySuggestion(item.id, false) }, '忽略')))),
           adaptive && adaptive.snapshot
