@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.54.0 — 2026-12-03（P3-1：service.js 抽出排程与文件路径两个领域模块）
+
+- 新增 `lib/schedule.js`：单词阶段（1/3/7/15/30 天）、FSRS 简化排程 `scheduleReview`、日期分组 `mmddOf`、每日词包配置 `wordConfig`
+- 新增 `lib/service-files.js`：17 个档案数据文件路径（错题/状态/测评/试卷/练习/单词/生词本/词库/资料/卡片/推荐反馈/冲刺/题库/题史/文章/事件/计划）
+- `lib/service.js` 导入这两个模块，删除本地重复定义（6602 → 6532 行）；行为不变
+- 测试：`npm test` 36 项全绿；宿主 v1.54.0 重载
+
 ## 1.53.0 — 2026-12-03（P3-1：错题组件与 StudyPage 拆出，boot 降至 17KB）
 
 - 再把 8 个组件/页面拆入 `client-src/parts/`：`CropImg`、`reviewText`、`MistakeRow`、`CropPicker`、`DetailPanel`、`ProfileBar`、`StudyPage`、`PanelIcon`
