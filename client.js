@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.46.0'
+const CLIENT_VERSION = '1.47.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2418,6 +2418,8 @@ const CLIENT_VERSION = '1.46.0'
           math: item.math ? JSON.stringify(item.math, null, 2) : '',
           // P2-3：计算机适用版本/知识点依据（JSON）
           tech: item.tech ? JSON.stringify(item.tech, null, 2) : '',
+          // P2-4：C 语言代码题编译环境与测试用例（JSON）
+          code: item.code ? JSON.stringify(item.code, null, 2) : '',
         })
         setError(null)
       }
@@ -2460,6 +2462,16 @@ const CLIENT_VERSION = '1.46.0'
               throw new Error('计算机适用版本 JSON 格式不对（需要 { product, version, basis, asOf? }）')
             }
           }
+          // P2-4：C 语言代码题编译环境与测试用例（JSON 文本）
+          let code = null
+          const codeText = String(editForm.code || '').trim()
+          if (codeText !== '') {
+            try {
+              code = JSON.parse(codeText)
+            } catch {
+              throw new Error('C 语言环境 JSON 格式不对（需要 { standard, compiler, platform, inputs:[{stdin, expected}] }）')
+            }
+          }
           const candidate = {
             stem: editForm.stem.trim(),
             options: String(editForm.options || '').split(/\n+/).map(line => line.trim()).filter(Boolean),
@@ -2471,6 +2483,7 @@ const CLIENT_VERSION = '1.46.0'
             rubric,
             math,
             tech,
+            code,
           }
           const payload = { id: editTarget }
           for (const key of Object.keys(candidate)) {
@@ -2610,6 +2623,11 @@ const CLIENT_VERSION = '1.46.0'
                 placeholder: '计算机适用版本/依据（JSON，可空）：{"product":"Windows","version":"10","basis":"《大学计算机基础》第 3 章","asOf":"2026-09-01"}', value: editForm.tech,
                 onChange: event => setEditForm({ ...editForm, tech: event.target.value }),
               }),
+              h('textarea', {
+                style: { ...styles.input, width: '100%', minWidth: 0, height: 64, fontFamily: 'monospace', fontSize: 12, marginTop: 8 },
+                placeholder: 'C 语言编译环境/测试用例（JSON，可空）：{"standard":"C99","compiler":"GCC 13.2","platform":"Linux x86-64","inputs":[{"stdin":"3","expected":"6"}]}', value: editForm.code,
+                onChange: event => setEditForm({ ...editForm, code: event.target.value }),
+              }),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                 h('button', { style: styles.buttonPrimary, onClick: submitEdit, disabled: editBusy }, editBusy ? '保存中…' : '保存为新版本'),
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
@@ -2717,6 +2735,16 @@ const CLIENT_VERSION = '1.46.0'
                                     + (item.quality.tech.asOf ? ' · 截至 ' + item.quality.tech.asOf : ''),
                                 }, '适用 ' + ([item.quality.tech.product, item.quality.tech.version].filter(Boolean).join(' ') || '—')
                                   + (item.quality.tech.basis ? ' · 依据' : ''))
+                              : null,
+                            item.quality.code && (item.quality.code.standard || item.quality.code.compiler || item.quality.code.platform || (item.quality.code.inputs || []).length > 0)
+                              ? h('div', {
+                                  style: { fontSize: 11, color: '#3730a3', marginTop: 3 },
+                                  title: 'C 语言编译环境：' + [item.quality.code.standard, item.quality.code.compiler, item.quality.code.platform].filter(Boolean).join(' · ')
+                                    + ((item.quality.code.inputs || []).length > 0
+                                      ? ' · 测试用例：' + item.quality.code.inputs.map((entry, entryIndex) => (entryIndex + 1) + ') ' + (entry.stdin ? '输入 ' + entry.stdin + ' → ' : '') + '期望输出 ' + entry.expected).join('；')
+                                      : ''),
+                                }, [item.quality.code.standard, item.quality.code.compiler].filter(Boolean).join(' · ') || '编译环境'
+                                  + ((item.quality.code.inputs || []).length > 0 ? ' · 用例 ' + item.quality.code.inputs.length : ''))
                               : null)
                         })()
                       : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),

@@ -41,6 +41,7 @@ const cases = [
   ['smoke 写作/翻译评分 rubric（P2-1b）', ['scripts/smoke-rubric.mjs', path.join(work, 'lib25')]],
   ['smoke 数学独立校验（P2-2）', ['scripts/smoke-math-check.mjs', path.join(work, 'lib26')]],
   ['smoke 计算机版本敏感知识（P2-3）', ['scripts/smoke-tech-binding.mjs', path.join(work, 'lib27')]],
+  ['smoke C 语言代码题环境/用例（P2-4）', ['scripts/smoke-c-code.mjs', path.join(work, 'lib28')]],
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],

@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 1.47.0 — 2026-12-03（P2-4 C 语言代码题环境与测试用例）
+
+- C 语言代码题（读程序/编程/补全/改错，或题干含代码）新增 **code** 元数据：
+  - `standard`（C89/C99/C11…）、`compiler`（GCC 13.2 / MSVC 19.40…）、`platform`（Linux x86-64 / Windows 10 x64）
+  - `inputs: [{ stdin?, expected, note? }]` 测试用例（输入 → 期望输出）
+- 静态风险扫描（**只读文本，绝不编译/执行题目代码**）：
+  - 阻断：`gets()`（C11 移除）、`fflush(stdin)`、`i=i++` 类未定义行为、常量除零
+  - 提示：`strcpy/strcat/sprintf` 不检查边界、`scanf("%s")` 未限宽、`void main`
+- 缺 code 环境（老题）→ 提示「通过 · 待补」，不阻断；环境字段不全/无测试用例 → 提示
+- 未过静态校验 → 拒绝标「已审核」（`code-quality`），不产生「可正式组卷」
+- 题库「质量」列显示「C99 · GCC 13.2 · 用例 2」（悬停完整环境与用例）；编辑表单新增 code JSON
+- 试卷预览/Word 打印「编译环境：标准 C99 · GCC 13.2 · Linux x86-64」与「测试用例：1) 输入 3 → 期望输出 6」
+- `study_question_add/edit` 支持 `code`；`study_question_quality` 与 `/questions/quality` 返回 `code`/`codeText`
+- 测试：新增 `scripts/smoke-c-code.mjs`（合规/缺环境/gets/除零/未定义行为/不安全库/环境不全/接口/预览/编辑清空）；`npm test` 32 项（28 执行 + 4 图片用例按设计跳过）全绿
+- 存量数据：17 道 C 代码/含代码片段题暂无 code 元数据，质量列标「通过 · 待补」，不阻断组卷
+
 ## 1.46.0 — 2026-12-03（P2-3 计算机版本敏感知识）
 
 - 计算机题新增 **tech** 绑定：`{ product, version, basis, asOf? }`（适用产品/系统、版本/标准号、知识点依据、依据日期）
