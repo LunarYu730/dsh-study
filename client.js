@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.57.0'
+const CLIENT_VERSION = '1.58.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -118,6 +118,9 @@ const CLIENT_VERSION = '1.57.0'
       '.dsh-study-root table tbody tr:hover{background:#f4f4f5}',
       '.dsh-study-root button:disabled{opacity:.5;cursor:default}',
       '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid rgba(0,111,238,.28);outline-offset:1px;border-color:#006FEE}',
+      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #006FEE;outline-offset:2px;border-radius:6px}',
+      '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
+      '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
       '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
@@ -688,7 +691,9 @@ const CLIENT_VERSION = '1.57.0'
         }
       }
 
-      if (error && !view) return h('div', { style: { ...styles.error, marginTop: 12 } }, '总览读取失败：' + error)
+      if (!view) return error
+        ? h(ErrorBlock, { text: '总览读取失败：' + error, onRetry: load })
+        : h(LoadingBlock, { label: '正在加载总览…' })
 
       return h('div', null,
         h('div', { style: styles.section },
@@ -900,6 +905,39 @@ const CLIENT_VERSION = '1.57.0'
 
     function SectionTitle (props) {
       return h('div', { style: styles.sectionTitle }, props.children)
+    }
+
+    // P3-3：统一的加载 / 空态 / 错误组件（aria-live 提示，错误可重试）
+    function LoadingBlock (props) {
+      return h('div', {
+        style: { ...styles.empty, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
+        role: 'status',
+        'aria-live': 'polite',
+      },
+      h('span', {
+        'aria-hidden': 'true',
+        style: {
+          width: 14, height: 14, borderRadius: '50%',
+          border: '2px solid rgba(0,111,238,.22)', borderTopColor: '#006FEE',
+          display: 'inline-block', animation: 'dsh-study-spin .8s linear infinite',
+        },
+      }),
+      h('span', null, props && props.label ? props.label : '加载中…'))
+    }
+
+    function EmptyBlock (props) {
+      return h('div', { style: styles.empty, role: 'status' },
+        h('div', null, props && props.text ? props.text : '暂无数据'),
+        props && props.hint ? h('div', { style: { ...styles.muted, marginTop: 6 } }, props.hint) : null,
+        props && props.action ? h('div', { style: { marginTop: 8 } }, props.action) : null)
+    }
+
+    function ErrorBlock (props) {
+      return h('div', { style: { ...styles.error, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }, role: 'alert' },
+        h('span', null, props && props.text ? props.text : '加载失败'),
+        props && props.onRetry
+          ? h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: props.onRetry }, props.retryText || '重试')
+          : null)
     }
 
     /** 测评：录分 → 达成率/门槛/趋势。 */
@@ -1667,7 +1705,7 @@ const CLIENT_VERSION = '1.57.0'
         }
       }
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '单词接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '单词接口出错：' + error, onRetry: load }) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '词库（大词表只进这里，不进今日词本）'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
@@ -2550,7 +2588,7 @@ const CLIENT_VERSION = '1.57.0'
       const historyPanel = h('div', { style: styles.section },
         h(SectionTitle, null, '练习记录'),
         historyRows.length === 0
-          ? h('div', { style: styles.empty }, '还没有练习记录：先开始一组填空或阅读理解。')
+          ? h(EmptyBlock, { text: '还没有练习记录', hint: '先开始一组填空或阅读理解。' })
           : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
             h('table', { style: { ...styles.table, minWidth: 620 } },
               h('thead', null, h('tr', null,
@@ -2577,7 +2615,7 @@ const CLIENT_VERSION = '1.57.0'
           h('span', null, '生词 ' + lexiconCounts.new + ' · 在学 ' + lexiconCounts.learning + ' · 已会 ' + lexiconCounts.known),
           h('button', { style: { ...styles.buttonPrimary, padding: '2px 10px', fontSize: 12 }, onClick: recycleBatch }, '回收 10 个进今日词本')),
         lexiconRows.length === 0
-          ? h('div', { style: styles.empty }, '还没有上下文生词：在阅读理解题的文章里点一个单词试试。')
+          ? h(EmptyBlock, { text: '还没有上下文生词', hint: '在阅读理解题的文章里点一个单词试试。' })
           : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
             h('table', { style: { ...styles.table, minWidth: 620 } },
               h('thead', null, h('tr', null,
@@ -2595,7 +2633,7 @@ const CLIENT_VERSION = '1.57.0'
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => recycleWord(item.word) }, '回收'))))))))
 
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '练习接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '练习接口出错：' + error, onRetry: load }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         startPanel,
         questionPanel,
@@ -2925,7 +2963,7 @@ const CLIENT_VERSION = '1.57.0'
       }
 
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '题库接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '题库接口出错：' + error, onRetry: () => load(applied, subject, auditFilter, verifyFilter) }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '公开资料导入（已停用）'),
@@ -3067,7 +3105,7 @@ const CLIENT_VERSION = '1.57.0'
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
             : null,
           items.length === 0
-            ? h('div', { style: styles.empty }, '题库还是空的。把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。')
+            ? h(EmptyBlock, { text: '题库还是空的', hint: '把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。' })
             : h('div', { style: { overflowX: 'auto', marginTop: 10 } },
               h('table', { style: { ...styles.table, minWidth: 720 } },
                 h('thead', null, h('tr', null,
@@ -3873,8 +3911,41 @@ const CLIENT_VERSION = '1.57.0'
       }, [lang])
       const t = (key, fallback) => (dict && dict[key]) || fallback
 
+      const TAB_KEYS = ['overview', 'feed', 'sprint', 'mistakes', 'assessments', 'papers', 'plan', 'words', 'resources', 'bank', 'practice', 'typing', 'settings']
+      const focusTab = (key) => {
+        setTab(key)
+        if (typeof document === 'undefined') return
+        const node = document.getElementById('dsh-study-tab-' + key)
+        if (node && typeof node.focus === 'function') node.focus()
+      }
+      const moveTab = (key, step) => {
+        const index = TAB_KEYS.indexOf(key)
+        if (index < 0) return
+        const next = TAB_KEYS[(index + step + TAB_KEYS.length) % TAB_KEYS.length]
+        focusTab(next)
+      }
+
       const tabButton = (key, label) => h('button', {
         key,
+        id: 'dsh-study-tab-' + key,
+        role: 'tab',
+        'aria-selected': tab === key,
+        'aria-controls': 'dsh-study-panel-' + key,
+        tabIndex: tab === key ? 0 : -1,
+        onKeyDown: (event) => {
+          const handler = {
+            ArrowDown: () => moveTab(key, 1),
+            ArrowRight: () => moveTab(key, 1),
+            ArrowUp: () => moveTab(key, -1),
+            ArrowLeft: () => moveTab(key, -1),
+            Home: () => focusTab(TAB_KEYS[0]),
+            End: () => focusTab(TAB_KEYS[TAB_KEYS.length - 1]),
+          }[event.key]
+          if (handler) {
+            event.preventDefault()
+            handler()
+          }
+        },
         style: {
           border: '1px solid transparent',
           background: tab === key ? '#fff' : 'transparent',
@@ -3966,7 +4037,7 @@ const CLIENT_VERSION = '1.57.0'
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } },
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' },
           tabButton('overview', t('tab.overview', '总览')),
           tabButton('feed', t('tab.feed', '推荐')),
           tabButton('sprint', t('tab.sprint', '冲刺')),
@@ -3997,12 +4068,13 @@ const CLIENT_VERSION = '1.57.0'
                   onClick: () => setLang(pair[0]),
                 }, pair[1])))),
             h('div', { style: { height: 10 } }),
-        h('div', { style: { display: tab === 'overview' ? 'block' : 'none' } },
+            !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
+            error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
+        h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview', style: { display: tab === 'overview' ? 'block' : 'none' } },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
-        h('div', { style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
-        h('div', { style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
-        h('div', { style: { display: tab === 'mistakes' ? 'block' : 'none' } },
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, 'API 不可用：' + error) : null,
+        h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed', style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
+        h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint', style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
+        h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes', style: { display: tab === 'mistakes' ? 'block' : 'none' } },
         h('div', { style: styles.row },
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
           h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
@@ -4128,15 +4200,15 @@ const CLIENT_VERSION = '1.57.0'
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
           : null),
-        h('div', { style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
-        h('div', { style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
-        h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
-        h('div', { style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
+        h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments', style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
+        h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers', style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan', style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
+        h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words', style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
+        h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources', style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank', style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice', style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing', style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
+        h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings', style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
         selected
           ? h('div', {
             style: {

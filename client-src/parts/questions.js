@@ -319,7 +319,7 @@
       }
 
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '题库接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '题库接口出错：' + error, onRetry: () => load(applied, subject, auditFilter, verifyFilter) }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '公开资料导入（已停用）'),
@@ -461,7 +461,7 @@
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
             : null,
           items.length === 0
-            ? h('div', { style: styles.empty }, '题库还是空的。把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。')
+            ? h(EmptyBlock, { text: '题库还是空的', hint: '把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。' })
             : h('div', { style: { overflowX: 'auto', marginTop: 10 } },
               h('table', { style: { ...styles.table, minWidth: 720 } },
                 h('thead', null, h('tr', null,

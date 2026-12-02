@@ -60,7 +60,9 @@
         }
       }
 
-      if (error && !view) return h('div', { style: { ...styles.error, marginTop: 12 } }, '总览读取失败：' + error)
+      if (!view) return error
+        ? h(ErrorBlock, { text: '总览读取失败：' + error, onRetry: load })
+        : h(LoadingBlock, { label: '正在加载总览…' })
 
       return h('div', null,
         h('div', { style: styles.section },

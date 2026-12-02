@@ -209,7 +209,7 @@
         }
       }
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '单词接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '单词接口出错：' + error, onRetry: load }) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '词库（大词表只进这里，不进今日词本）'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },

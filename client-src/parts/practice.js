@@ -292,7 +292,7 @@
       const historyPanel = h('div', { style: styles.section },
         h(SectionTitle, null, '练习记录'),
         historyRows.length === 0
-          ? h('div', { style: styles.empty }, '还没有练习记录：先开始一组填空或阅读理解。')
+          ? h(EmptyBlock, { text: '还没有练习记录', hint: '先开始一组填空或阅读理解。' })
           : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
             h('table', { style: { ...styles.table, minWidth: 620 } },
               h('thead', null, h('tr', null,
@@ -319,7 +319,7 @@
           h('span', null, '生词 ' + lexiconCounts.new + ' · 在学 ' + lexiconCounts.learning + ' · 已会 ' + lexiconCounts.known),
           h('button', { style: { ...styles.buttonPrimary, padding: '2px 10px', fontSize: 12 }, onClick: recycleBatch }, '回收 10 个进今日词本')),
         lexiconRows.length === 0
-          ? h('div', { style: styles.empty }, '还没有上下文生词：在阅读理解题的文章里点一个单词试试。')
+          ? h(EmptyBlock, { text: '还没有上下文生词', hint: '在阅读理解题的文章里点一个单词试试。' })
           : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
             h('table', { style: { ...styles.table, minWidth: 620 } },
               h('thead', null, h('tr', null,
@@ -337,7 +337,7 @@
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => recycleWord(item.word) }, '回收'))))))))
 
       return h('div', null,
-        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '练习接口出错：' + error) : null,
+        error ? h(ErrorBlock, { text: '练习接口出错：' + error, onRetry: load }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         startPanel,
         questionPanel,

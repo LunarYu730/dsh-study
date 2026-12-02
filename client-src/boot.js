@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.57.0'
+const CLIENT_VERSION = '1.58.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -118,6 +118,9 @@ const CLIENT_VERSION = '1.57.0'
       '.dsh-study-root table tbody tr:hover{background:#f4f4f5}',
       '.dsh-study-root button:disabled{opacity:.5;cursor:default}',
       '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid rgba(0,111,238,.28);outline-offset:1px;border-color:#006FEE}',
+      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #006FEE;outline-offset:2px;border-radius:6px}',
+      '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
+      '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
       '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
@@ -226,6 +229,39 @@ const CLIENT_VERSION = '1.57.0'
     // [[PART:overview]]
     function SectionTitle (props) {
       return h('div', { style: styles.sectionTitle }, props.children)
+    }
+
+    // P3-3：统一的加载 / 空态 / 错误组件（aria-live 提示，错误可重试）
+    function LoadingBlock (props) {
+      return h('div', {
+        style: { ...styles.empty, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 },
+        role: 'status',
+        'aria-live': 'polite',
+      },
+      h('span', {
+        'aria-hidden': 'true',
+        style: {
+          width: 14, height: 14, borderRadius: '50%',
+          border: '2px solid rgba(0,111,238,.22)', borderTopColor: '#006FEE',
+          display: 'inline-block', animation: 'dsh-study-spin .8s linear infinite',
+        },
+      }),
+      h('span', null, props && props.label ? props.label : '加载中…'))
+    }
+
+    function EmptyBlock (props) {
+      return h('div', { style: styles.empty, role: 'status' },
+        h('div', null, props && props.text ? props.text : '暂无数据'),
+        props && props.hint ? h('div', { style: { ...styles.muted, marginTop: 6 } }, props.hint) : null,
+        props && props.action ? h('div', { style: { marginTop: 8 } }, props.action) : null)
+    }
+
+    function ErrorBlock (props) {
+      return h('div', { style: { ...styles.error, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }, role: 'alert' },
+        h('span', null, props && props.text ? props.text : '加载失败'),
+        props && props.onRetry
+          ? h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: props.onRetry }, props.retryText || '重试')
+          : null)
     }
 
     /** 测评：录分 → 达成率/门槛/趋势。 */

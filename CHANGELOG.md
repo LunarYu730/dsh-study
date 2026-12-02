@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.58.0 — 2026-12-03（P3-3：统一加载/空态/错误组件 + 键盘可访问性）
+
+- 新增共享组件：`LoadingBlock`（role=status + aria-live + 旋转指示）、`EmptyBlock`（空态标题/提示/操作）、`ErrorBlock`（role=alert + 重试按钮）
+- 应用到总览、练习、题库、单词与 StudyPage：加载中不再空白，错误统一显示并可一键重试，空态提示更明确
+- 页签无障碍：`role=tablist/tab/tabpanel`、`aria-selected`/`aria-controls`/`aria-labelledby`、roving `tabIndex`；支持 ArrowUp/Down/Left/Right、Home、End 键盘切换并移动焦点
+- 全局 `:focus-visible` 焦点样式（按钮/链接/输入/选择/文本域），键盘操作可见焦点；新增加载旋转 `@keyframes`
+- 测试：`npm test` 36 项全绿（client 构建一致性通过）；宿主 v1.58.0 已重载
+
 ## 1.57.0 — 2026-12-03（P3-1：单词/查词纯工具拆成领域模块）
 
 - 新增 `lib/words.js`（39 行）：复习模式常量（拼写/听写/例句/选择）、拼写答案归一化、生词本词形归一化、上下文去重与 300 字截断
