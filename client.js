@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.48.0'
+const CLIENT_VERSION = '1.49.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2254,12 +2254,15 @@ const CLIENT_VERSION = '1.48.0'
       const [error, setError] = useState(null)
       const [notice, setNotice] = useState('')
       const [busy, setBusy] = useState(false)
+      const [lookup, setLookup] = useState(null)
+      const [lexicon, setLexicon] = useState(null)
 
       const load = useCallback(async () => {
         try {
-          const [practiceData, paperData] = await Promise.all([getJson(API + '/practice?limit=10'), getJson(API + '/papers')])
+          const [practiceData, paperData, lexiconData] = await Promise.all([getJson(API + '/practice?limit=10'), getJson(API + '/papers'), getJson(API + '/lexicon?limit=20')])
           setStatus(practiceData)
           setPapers(paperData.items || [])
+          setLexicon(lexiconData)
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -2338,7 +2341,91 @@ const CLIENT_VERSION = '1.48.0'
         setFeedback(null)
         setValue('')
         setError(null)
+        setLookup(null)
       }
+
+      // LWT 风格：在文章里点词 → 查义 → 标记生词/在学/已会 → 回收进今日词本
+      const sentenceOf = (text, word) => {
+        const source = String(text || '')
+        const index = source.toLowerCase().indexOf(String(word || '').toLowerCase())
+        if (index < 0) return ''
+        let start = index
+        while (start > 0 && !/[.!?。！？\n]/.test(source[start - 1])) start -= 1
+        let end = index
+        while (end < source.length && !/[.!?。！？\n]/.test(source[end])) end += 1
+        return source.slice(start, Math.min(end + 1, source.length)).trim().slice(0, 300)
+      }
+
+      const refreshLexicon = async () => {
+        try { setLexicon(await getJson(API + '/lexicon?limit=20')) } catch { /* 保留旧列表 */ }
+      }
+
+      const openLookup = async (word) => {
+        const context = question && question.passage ? sentenceOf(question.passage, word) : ''
+        try {
+          const result = await postJson(API + '/lexicon/lookup', {
+            word,
+            context,
+            ...(question && question.passageId ? { passageId: question.passageId } : {}),
+            remember: true,
+          })
+          setLookup(result)
+          await refreshLexicon()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const markLookup = async (status) => {
+        if (!lookup) return
+        try {
+          const result = await postJson(API + '/lexicon/mark', {
+            word: lookup.word,
+            status,
+            ...(question && question.passageId ? { passageId: question.passageId } : {}),
+            ...(lookup.contexts && lookup.contexts[0] && lookup.contexts[0].text ? { context: lookup.contexts[0].text } : {}),
+          })
+          setLookup({ ...lookup, status: result.item.status, statusText: result.item.status === 'new' ? '生词' : (result.item.status === 'learning' ? '在学' : '已会') })
+          setNotice(result.line)
+          await refreshLexicon()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const recycleWord = async (word) => {
+        try {
+          const result = await postJson(API + '/lexicon/recycle', { word, limit: 1 })
+          setNotice(result.line)
+          await refreshLexicon()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const recycleBatch = async () => {
+        try {
+          const result = await postJson(API + '/lexicon/recycle', { limit: 10 })
+          setNotice(result.line)
+          await refreshLexicon()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const renderPassage = (text) => h('div', { style: { ...styles.muted, marginTop: 8, background: '#f7f8fa', padding: '8px 10px', borderRadius: 8, lineHeight: 1.9, whiteSpace: 'pre-wrap' } },
+        String(text || '').split(/(\s+)/).map((token, index) => {
+          const match = /^([^A-Za-z']*)([A-Za-z][A-Za-z'-]*)([^A-Za-z']*)$/.exec(token)
+          if (!match) return token
+          return h('span', { key: 'tok' + index },
+            match[1],
+            h('a', {
+              style: { color: '#0369a1', cursor: 'pointer', borderBottom: '1px dotted #0369a1' },
+              title: '点击查词',
+              onClick: () => openLookup(match[2]),
+            }, match[2]),
+            match[3])
+        }))
 
       const active = status && status.active ? status.active : null
       const historyRows = status && Array.isArray(status.sessions) ? status.sessions : []
@@ -2377,7 +2464,24 @@ const CLIENT_VERSION = '1.48.0'
             h('strong', null, session.title),
             h('span', { style: styles.muted }, '第 ' + (session.index + 1) + ' / ' + session.total + ' 题 · 已答 ' + session.answered + ' · 正确 ' + session.correct)),
           question.passage
-            ? h('div', { style: { ...styles.muted, marginTop: 8, background: '#f7f8fa', padding: '8px 10px', borderRadius: 8, lineHeight: 1.8, whiteSpace: 'pre-wrap' } }, question.passage)
+            ? renderPassage(question.passage)
+            : null,
+          lookup
+            ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#f0f9ff', border: '1px solid #bae6fd' } },
+              h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
+                h('strong', null, lookup.word),
+                lookup.phonetic ? h('span', { style: styles.muted }, lookup.phonetic) : null,
+                h('span', { style: styles.pill }, lookup.statusText || '未收录')),
+              h('div', { style: { marginTop: 4 } }, lookup.meaning || '（本地暂无释义，可标记后回收再补）'),
+              h('div', { style: { ...styles.muted, marginTop: 2 } },
+                (lookup.sources && lookup.sources.length > 0 ? '来源：' + lookup.sources.join(' / ') : '未在本地词库')
+                + (lookup.inToday ? ' · 已在今日词本' : '')),
+              h('div', { style: { display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' } },
+                h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => markLookup('new') }, '生词'),
+                h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => markLookup('learning') }, '在学'),
+                h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => markLookup('known') }, '已会'),
+                h('button', { style: { ...styles.buttonPrimary, padding: '2px 8px', fontSize: 12 }, onClick: () => recycleWord(lookup.word) }, '回收进今日词本'),
+                h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => setLookup(null) }, '关闭')))
             : null,
           h('div', { style: { marginTop: 10, fontSize: 15, fontWeight: 600 } }, (question.kind === 'fill' ? '填空：' : '') + question.stem),
           (question.options || []).length > 0
@@ -2443,6 +2547,32 @@ const CLIENT_VERSION = '1.48.0'
                 h('td', { style: styles.td }, item.status === 'done' ? '已完成' : '进行中'),
                 h('td', { style: styles.td }, fmtTime(item.updatedAt))))))))
 
+      const lexiconCounts = (lexicon && lexicon.counts) || { new: 0, learning: 0, known: 0, total: 0 }
+      const lexiconRows = lexicon && Array.isArray(lexicon.items) ? lexicon.items : []
+      const lexiconPanel = h('div', { style: styles.section },
+        h(SectionTitle, null, '上下文生词本'),
+        h('div', { style: styles.legend }, '阅读/练习里点词查询会记到这里；标记「生词 / 在学 / 已会」，回收后进入今日词本，用拼写/听写复习。'),
+        h('div', { style: { ...styles.muted, marginTop: 4, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' } },
+          h('span', null, '生词 ' + lexiconCounts.new + ' · 在学 ' + lexiconCounts.learning + ' · 已会 ' + lexiconCounts.known),
+          h('button', { style: { ...styles.buttonPrimary, padding: '2px 10px', fontSize: 12 }, onClick: recycleBatch }, '回收 10 个进今日词本')),
+        lexiconRows.length === 0
+          ? h('div', { style: styles.empty }, '还没有上下文生词：在阅读理解题的文章里点一个单词试试。')
+          : h('div', { style: { overflowX: 'auto', marginTop: 8 } },
+            h('table', { style: { ...styles.table, minWidth: 620 } },
+              h('thead', null, h('tr', null,
+                h('th', { style: styles.th }, '单词'),
+                h('th', { style: styles.th }, '状态'),
+                h('th', { style: styles.th }, '释义'),
+                h('th', { style: styles.th }, '上下文'),
+                h('th', { style: styles.th }, '操作'))),
+              h('tbody', null, lexiconRows.map(item => h('tr', { key: item.id },
+                h('td', { style: styles.td }, item.word),
+                h('td', { style: styles.td }, item.status === 'new' ? '生词' : (item.status === 'learning' ? '在学' : '已会')),
+                h('td', { style: styles.td }, item.meaning || '—'),
+                h('td', { style: { ...styles.td, maxWidth: 260 } }, String((item.contexts && item.contexts[0] && item.contexts[0].text) || '').slice(0, 60) || '—'),
+                h('td', { style: styles.td },
+                  h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => recycleWord(item.word) }, '回收'))))))))
+
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '练习接口出错：' + error) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
@@ -2450,6 +2580,7 @@ const CLIENT_VERSION = '1.48.0'
         questionPanel,
         donePanel,
         activePanel,
+        lexiconPanel,
         historyPanel)
     }
     function QuestionsTab (props) {

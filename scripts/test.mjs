@@ -43,6 +43,7 @@ const cases = [
   ['smoke 计算机版本敏感知识（P2-3）', ['scripts/smoke-tech-binding.mjs', path.join(work, 'lib27')]],
   ['smoke C 语言代码题环境/用例（P2-4）', ['scripts/smoke-c-code.mjs', path.join(work, 'lib28')]],
   ['smoke 互动练习/续学（P2-5）', ['scripts/smoke-practice.mjs', path.join(work, 'lib29')]],
+  ['smoke 上下文查词/词汇回收（P2-6）', ['scripts/smoke-lexicon.mjs', path.join(work, 'lib30')]],
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
