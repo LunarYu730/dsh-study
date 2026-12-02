@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.37.0'
+const CLIENT_VERSION = '1.38.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1591,7 +1591,7 @@ const CLIENT_VERSION = '1.37.0'
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
             h('input', {
               style: { ...styles.input, flex: '1 1 280px', minWidth: 200 },
-              placeholder: '词表文件路径（留空则读学习文件夹里的 words.txt / 词表.txt / words.json）',
+              placeholder: '词表路径：txt / csv / json / .zip / .zpk（百词斩词书备份）',
               value: wordFile,
               onChange: event => setWordFile(event.target.value),
             }),
