@@ -48,6 +48,7 @@ const cases = [
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
+  ['client.js 与 client-src 一致（P3-1）', ['scripts/check-client-build.mjs']],
   ['蓝图配置合法（年份/考纲/来源）', ['scripts/check-blueprints.mjs']],
 ]
 // selftest 会通过 HTTP 调用真实运行中的宿主并在真实 home 建临时档案；默认跳过，显式授权才跑

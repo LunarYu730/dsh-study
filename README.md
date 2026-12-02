@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.50.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.51.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -97,17 +97,32 @@ npm test   # 26 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / �
 ## 目录
 
 ```
-index.js           宿主入口（注册路由 + 37 个工具）
-lib/service.js     业务核心（错题/测评/试卷/计划/单词/资料/题库/掌握度/审核/备份恢复/导出）
+index.js           宿主入口（注册路由 + 53 个工具）
+lib/service.js     业务核心（错题/测评/试卷/计划/单词/资料/题库/练习/查词/审核/备份恢复/导出）
 lib/http.js        /dsh-study/api 路由
 lib/tools.js       会话工具定义
 lib/blueprints.js  考纲蓝图配置（院校/专业/年份/考纲版本/来源依据）
 lib/session.js     把记录导入成新的 DSH 会话
 lib/docx.js        零依赖 DOCX + ZIP 写入/读取器
-client.js          页面（13 个页签，HeroUI 风格）
+client-src/boot.js 页面源模板（构建入口）
+client-src/parts/  页面片段（当前已拆出「练习」页）
+client.js          页面（由 client-src 构建生成，13 个页签，HeroUI 风格）
 SPEC.md            需求与验收口径（先读这个）
 audit/             整改评估任务书与浏览器 E2E 验收清单
 ```
+
+## 开发：改页面
+
+DSH 浏览器 ModuleLoader 不支持相对路径 require，客户端插件只能提供单个 `client.js`。
+页面源在 `client-src/boot.js` + `client-src/parts/*.js`（共享同一 factory 作用域的普通函数片段），
+改完运行：
+
+```bash
+npm run build:client   # 生成 client.js
+npm test               # 会校验 client.js 与 client-src 一致
+```
+
+不要直接改 `client.js`；`scripts/check-client-build.mjs` 会在两者不一致时直接失败。
 
 ## 许可
 

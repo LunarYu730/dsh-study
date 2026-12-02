@@ -1,4 +1,12 @@
 /**
+ * dsh-study — client half（页面半）。SOURCE TEMPLATE。
+ *
+ * 源文件：client-src/boot.js + client-src/parts/*.js；运行 npm run build:client 生成 client.js。
+ * 原因：DSH 浏览器的 ModuleLoader 不支持相对路径 require，客户端插件只能提供一个 client.js，
+ * 因此 parts 是共享 factory 作用域的普通函数/常量片段，按 PART 标记注入（标记名与 client-src/parts 文件名一致）。
+ * 修改页面请改 client-src（不要直接改 client.js）；node scripts/check-client-build.mjs 校验是否最新。
+ */
+/**
  * dsh-study — client half（页面半）。
  *
  * 只做展示与录入：读 /dsh-study/api/*，不调模型。
@@ -15,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.50.0'
+const CLIENT_VERSION = '1.51.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。

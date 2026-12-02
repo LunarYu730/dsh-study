@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.51.0 — 2026-12-03（P3-1 第一步：client 构建管线 + 练习页拆分）
+
+- 新增页面源目录 `client-src/`：`boot.js`（模板）+ `parts/*.js`（同作用域片段），构建生成 `client.js`
+- 首个拆分：「练习」页（`PracticeTab` + 查词/生词本，约 348 行）移入 `client-src/parts/practice.js`
+- 新增 `npm run build:client` 与 `scripts/check-client-build.mjs`；`npm test` 会校验 `client.js` 与源一致（防止只改片段不重新构建）
+- 生成结果行为不变：对照拆分前 `client.js`，除文件头注释外正文逐行一致（0 diff）
+- 说明：DSH 浏览器 ModuleLoader 不支持相对路径 require，故采用「模板 + 片段拼接」而不是普通 ESM 拆分
+- 测试：新增 client-src 一致性用例；`npm test` 36 项（32 执行 + 4 图片用例按设计跳过）全绿
+
 ## 1.50.0 — 2026-12-03（P3-2 题目/试卷 JSON/CSV 导入导出）
 
 - 题库新增 **导出 JSON / 导出 CSV**：保留来源/审核/rubric/数学/计算机/C 语言/阅读证据等字段；文件落到 `<库根>/导出/`，页面直接打开下载
