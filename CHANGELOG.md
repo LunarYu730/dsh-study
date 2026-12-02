@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.55.0 — 2026-12-03（P3-1：题库质量校验拆成独立领域模块）
+
+- 新增 `lib/question-quality.js`（949 行）：来源/审核/证据/rubric 形状、数学独立数值校验、计算机版本绑定、C 语言编译环境与静态风险、英语阅读/完形证据闸门、`questionShape` / `evaluateQuestionQuality` / 质量汇总
+- `lib/service.js` 从 6532 → 5596 行：删除本地质量校验实现，改为导入该模块（含 `SOURCE_TYPES`/`SOURCE_VERIFY_STATUS`/`inferSourceType`）
+- 纯逻辑模块不碰文件读写，质量校验只处理题目对象（文章映射/题集由调用方传入）
+- 测试：`npm test` 36 项全绿（重跑全部 smoke 回归）；宿主 v1.55.0 已重载
+
 ## 1.54.0 — 2026-12-03（P3-1：service.js 抽出排程与文件路径两个领域模块）
 
 - 新增 `lib/schedule.js`：单词阶段（1/3/7/15/30 天）、FSRS 简化排程 `scheduleReview`、日期分组 `mmddOf`、每日词包配置 `wordConfig`
