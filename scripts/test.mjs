@@ -45,6 +45,7 @@ const cases = [
   ['smoke 互动练习/续学（P2-5）', ['scripts/smoke-practice.mjs', path.join(work, 'lib29')]],
   ['smoke 上下文查词/词汇回收（P2-6）', ['scripts/smoke-lexicon.mjs', path.join(work, 'lib30')]],
   ['smoke 题目/试卷导入导出（P3-2）', ['scripts/smoke-transfer.mjs', path.join(work, 'lib31')]],
+  ['smoke 事件命名与指标（P3-4）', ['scripts/smoke-metrics.mjs', path.join(work, 'lib32')]],
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],

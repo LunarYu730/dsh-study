@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.58.0'
+const CLIENT_VERSION = '1.59.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -3631,15 +3631,18 @@ const CLIENT_VERSION = '1.58.0'
       const [wizardDaily, setWizardDaily] = useState(120)
       const [wizardFolder, setWizardFolder] = useState('')
       const [wizardBusy, setWizardBusy] = useState(false)
+      const [metrics, setMetrics] = useState(null)
 
       const load = useCallback(async () => {
         try {
-          const [planData, wordData, folderData, healthData] = await Promise.all([
+          const [planData, wordData, folderData, healthData, metricsData] = await Promise.all([
             getJson(API + '/plan'),
             getJson(API + '/words/config'),
             getJson(API + '/study-folder'),
             getJson(API + '/health'),
+            getJson(API + '/metrics'),
           ])
+          setMetrics(metricsData)
           setPlan(planData)
           if (wordData && wordData.config) setConfig(wordData.config)
           const currentFolder = (folderData && (folderData.folder || folderData.dir)) || ''
@@ -3785,6 +3788,17 @@ const CLIENT_VERSION = '1.58.0'
           h(SectionTitle, null, '学习文件夹'),
           h('div', { style: { fontSize: 13, lineHeight: 1.7 } }, folder || '未设置（资料与词表默认从库根读取）'),
           h('div', { style: styles.legend }, '你自己把下载的资料/词表移进这个文件夹，插件只读不搬。')),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '运行指标'),
+          metrics
+            ? h('div', null,
+              h('div', { style: styles.muted }, '近 ' + metrics.days + ' 天 ' + metrics.events.total + ' 个学习事件（' + Object.keys(metrics.events.byCategory || {}).length + ' 类）'
+                + (metrics.events.lastAt ? ' · 最近 ' + fmtTime(metrics.events.lastAt) : '')),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, '题库 ' + metrics.data.questions.total + ' 题（可组卷 ' + (metrics.data.questions.lifecycle.eligible || 0) + '） · 错题 ' + metrics.data.mistakes + ' · 单词 ' + metrics.data.words.total + '（到期 ' + metrics.data.words.due + '） · 练习 ' + metrics.data.practice.total + ' 组（进行中 ' + metrics.data.practice.active + '）'),
+              metrics.events.unknownActions && metrics.events.unknownActions.length > 0
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } }, '未登记事件名：' + metrics.events.unknownActions.join('、'))
+                : null)
+            : h('div', { style: styles.muted }, '正在统计…')),
         h('div', { style: styles.section },
           h(SectionTitle, null, '数据'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },

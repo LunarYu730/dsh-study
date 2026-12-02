@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.58.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.59.0-006FEE) ![tools](https://img.shields.io/badge/tools-54-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -36,11 +36,11 @@
 | **打字** | 两栏练习 + 统计（CPM / 准确率 / 薄弱词） |
 | **设置** | 学习节奏、档案、学习文件夹、导出备份 |
 
-## 53 个会话工具
+## 54 个会话工具
 
 会话里直接说人话即可，模型会调对应工具：
 
-- **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed` `study_events`
+- **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed` `study_events` `study_metrics`
 - **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review` `study_explain_mistake`
 - **测评/试卷**：`study_assessment_add` `study_report` `study_paper_save` `study_paper_from_bank`
 - **题库**：`study_question_add` `study_question_edit` `study_questions_list` `study_question_quality` `study_passage_add`
@@ -97,7 +97,7 @@ npm test   # 26 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / �
 ## 目录
 
 ```
-index.js           宿主入口（注册路由 + 53 个工具）
+index.js           宿主入口（注册路由 + 54 个工具）
 lib/service.js     业务核心（错题/测评/试卷/计划/单词/资料/题库/练习/查词/审核/备份恢复/导出）
 lib/schedule.js    复习排程（单词阶段/FSRS 简化版/词包配置）
 lib/service-files.js 档案数据文件路径

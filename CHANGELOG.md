@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.59.0 — 2026-12-03（P3-4 事件命名与运行指标）
+
+- 新增 `lib/events.js`：事件目录 `EVENT_CATALOG`（17 个标准动作 + 分类/中文名）、`domain.verb` 命名校验、别名归一（review → review.complete、practice.finish → practice.complete 等）
+- `recordEvent` 拒绝空 action（missing-action）与非法命名（bad-action）；未登记但格式合法的动作仍可写入，指标里单列 `unknownActions`
+- `eventSummary` 增强：按分类 `byCategory`、Top 动作 `topActions`、按天、`lastAt`、`unknownActions`
+- 新增 `GET /metrics` 与 `study_metrics` 工具（共 **54** 工具）：近 N 天事件 + 题库/错题/单词/试卷/测评/练习规模与状态
+- 设置页新增「运行指标」：事件数/分类、题库可组卷数、错题/单词/练习规模、未登记事件名（黄色提示）
+- `listEvents` 支持按 `category` 过滤；`study_events` 工具返回分类/Top/未知动作
+- 测试：新增 `scripts/smoke-metrics.mjs`（命名校验/别名/未知动作/分类/按天/指标快照）；`npm test` 37 项（33 执行 + 4 图片跳过）全绿
+- 宿主 v1.59.0 已重载
+
 ## 1.58.0 — 2026-12-03（P3-3：统一加载/空态/错误组件 + 键盘可访问性）
 
 - 新增共享组件：`LoadingBlock`（role=status + aria-live + 旋转指示）、`EmptyBlock`（空态标题/提示/操作）、`ErrorBlock`（role=alert + 重试按钮）
