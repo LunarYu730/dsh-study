@@ -58,9 +58,18 @@ try {
   if (!error || error.code !== 'empty-pack') throw error
 }
 
+// 5. 词库直练：checkWord 支持词库行（b_ id），不写入今日词本
+const bankData = await service.listWordBank({ limit: 5 })
+const bankRow = bankData.items[0]
+const bankCheck = await service.checkWord({ id: bankRow.id, mode: 'spell', answer: bankRow.word })
+if (!bankCheck.correct || bankCheck.item.stage !== 1) throw new Error('词库直练失败：' + JSON.stringify(bankCheck.item))
+const todayWords = await service.listWords({ deck: 'all' })
+if (todayWords.items.some(item => String(item.id).startsWith('b_'))) throw new Error('词库练习不应写入今日词本')
+
 console.log(JSON.stringify({
   zip: { parsed: first.parsed, added: first.added, line: first.line },
   singleZpk: { added: second.added, line: second.line },
   bank: { total: bank2.total, sources: bank2.sources },
   picked: { picked: picked.picked, sample: { word: apple.word, meaning: apple.meaning, phonetic: apple.phonetic } },
+  bankPractice: { id: bankRow.id, stage: bankCheck.item.stage, line: bankCheck.line },
 }, null, 2))

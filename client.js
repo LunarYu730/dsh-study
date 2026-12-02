@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.38.0'
+const CLIENT_VERSION = '1.39.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1422,6 +1422,8 @@ const CLIENT_VERSION = '1.38.0'
       const [practiceInput, setPracticeInput] = useState('')
       const [practiceNotice, setPracticeNotice] = useState('')
       const [practiceCursor, setPracticeCursor] = useState(0)
+      const [practiceSource, setPracticeSource] = useState('today')
+      const [bankItems, setBankItems] = useState([])
 
       const load = useCallback(async () => {
         try {
@@ -1560,16 +1562,31 @@ const CLIENT_VERSION = '1.38.0'
       }
 
       const current = items[cursor] || null
-      const practice = items[practiceCursor] || items[0] || null
+      const practiceList = practiceSource === 'bank' ? bankItems : items
+      const practice = practiceList[practiceCursor] || practiceList[0] || null
       const practiceBlanked = practice && practice.example
         ? String(practice.example).replace(new RegExp(String(practice.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '____')
         : ''
       const practiceChoices = (() => {
-        if (!practice) return []
-        const others = items.filter(item => item.id !== practice.id && item.meaning).slice(0, 3).map(item => item.meaning)
-        return practice.meaning ? [practice.meaning, ...others.filter(item => item !== practice.meaning)].slice(0, 4) : []
+        if (!practice || !practice.meaning) return []
+        const others = practiceList
+          .filter(item => item.id !== practice.id && item.meaning && item.meaning !== practice.meaning)
+          .slice(0, 3)
+          .map(item => item.meaning)
+        return [practice.meaning, ...others].slice(0, 4)
       })()
-      const nextPractice = () => setPracticeCursor(value => (items.length === 0 ? 0 : (value + 1) % items.length))
+      const nextPractice = () => setPracticeCursor(value => (practiceList.length === 0 ? 0 : (value + 1) % practiceList.length))
+      const loadBankPractice = async () => {
+        try {
+          const data = await getJson(API + '/words/bank?limit=200')
+          setBankItems(data.items || [])
+          setPracticeSource('bank')
+          setPracticeCursor(0)
+          setPracticeNotice('')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
       const submitPractice = async (choice) => {
         if (!practice) return
         try {
@@ -1580,6 +1597,10 @@ const CLIENT_VERSION = '1.38.0'
           setPracticeNotice(result.line)
           setPracticeInput('')
           await load()
+          if (practiceSource === 'bank') {
+            const bankData = await getJson(API + '/words/bank?limit=200')
+            setBankItems(bankData.items || [])
+          }
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }
@@ -1602,7 +1623,7 @@ const CLIENT_VERSION = '1.38.0'
               onChange: event => setBankUrl(event.target.value),
             }),
             h('button', { style: styles.buttonPrimary, onClick: importBank }, '导入词库'),
-            h('button', { style: styles.button, onClick: pickBank }, '取 20 个进今日词本')),
+            h('button', { style: styles.button, onClick: loadBankPractice }, '练习词库（不写入今日词本）')),
           bank
             ? h('div', { style: { ...styles.muted, marginBottom: 10 } },
               '词库 ' + bank.total + ' 词 · 未取 ' + bank.unpicked + (bank.sources && bank.sources.length > 0 ? ' · 来源：' + bank.sources.map(item => item.source + ' ' + item.count).join(' / ') : ''))
@@ -1618,7 +1639,7 @@ const CLIENT_VERSION = '1.38.0'
             h('span', { style: styles.muted }, '共 ' + (data ? data.total : 0) + ' 词，今日到期 ' + (data ? data.due : 0))),
           notice ? h('div', { style: { ...styles.muted, marginTop: 6 } }, notice) : null),
         h('div', { style: styles.section },
-          h(SectionTitle, null, '听写播放'),
+          h(SectionTitle, null, '听写播放（今日词本 · 只放你自己录入的词）'),
           h('div', { style: { ...styles.card, padding: '18px 16px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8, gap: 8, flexWrap: 'wrap' } },
               h('span', { style: styles.muted }, '今日词包 ' + items.length + ' 个'
@@ -1653,7 +1674,17 @@ const CLIENT_VERSION = '1.38.0'
               '已听 ' + playedCount + ' 次 · ' + (speechSupported ? '朗读走系统语音' : '当前环境不支持语音朗读')))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '多模式练习'),
-          h('div', { style: styles.legend }, '拼写 / 听写 / 例句 / 选择四种模式；成绩写入该词的分模式统计，并推进复习阶段（答对进一轮，答错回第一轮）。'),
+          h('div', { style: styles.legend }, '拼写 / 听写 / 例句 / 选择四种模式；今日词本只放你自己录入的词，词库是导入的大词表——两边分开练。'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
+            h('span', { style: styles.muted }, '练习来源'),
+            h('button', {
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'today' ? '#006FEE' : undefined, color: practiceSource === 'today' ? '#fff' : undefined },
+              onClick: () => { setPracticeSource('today'); setPracticeCursor(0); setPracticeNotice('') },
+            }, '今日词本（自输入）'),
+            h('button', {
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'bank' ? '#006FEE' : undefined, color: practiceSource === 'bank' ? '#fff' : undefined },
+              onClick: loadBankPractice,
+            }, '词库（导入）')),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
             [['spell', '拼写'], ['dictation', '听写'], ['example', '例句'], ['choice', '选择']].map(([value, label]) => h('button', {
               key: value,
@@ -1682,13 +1713,19 @@ const CLIENT_VERSION = '1.38.0'
                 : null,
               practiceMode === 'choice'
                 ? (practiceChoices.length >= 2
-                  ? h('div', { style: { display: 'grid', gap: 6, marginTop: 6 } },
-                    practiceChoices.map(option => h('button', {
-                      key: option,
-                      style: { ...styles.button, textAlign: 'left', justifyContent: 'flex-start' },
-                      onClick: () => submitPractice(option),
-                    }, option)))
-                  : h('div', { style: styles.empty }, '至少要有 2 个带释义的单词才能做选择题'))
+                  ? h('div', null,
+                    h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 6, flexWrap: 'wrap' } },
+                      h('span', { style: { fontSize: 28, fontWeight: 750, letterSpacing: 0.5 } }, practice.word),
+                      practice.phonetic ? h('span', { style: styles.muted }, practice.phonetic) : null,
+                      h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => speakWord(practice.word) }, '播放')),
+                    h('div', { style: { ...styles.muted, marginTop: 4 } }, '从下面四个释义里选出正确的一个'),
+                    h('div', { style: { display: 'grid', gap: 6, marginTop: 8 } },
+                      practiceChoices.map(option => h('button', {
+                        key: option,
+                        style: { ...styles.button, textAlign: 'left', justifyContent: 'flex-start' },
+                        onClick: () => submitPractice(option),
+                      }, option))))
+                  : h('div', { style: styles.empty }, '词里至少要有 2 个带释义的词才能做选择题'))
                 : h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
                   h('input', {
                     style: { ...styles.input, flex: '1 1 220px', minWidth: 180 },
