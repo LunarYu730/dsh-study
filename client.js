@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.44.0'
+const CLIENT_VERSION = '1.45.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2414,6 +2414,8 @@ const CLIENT_VERSION = '1.44.0'
           rubric: (Array.isArray(item.rubric) ? item.rubric : [])
             .map(entry => entry.point + '|' + entry.points + (entry.detail ? '|' + entry.detail : ''))
             .join('\n'),
+          // P2-2：数学独立校验元数据（JSON）
+          math: item.math ? JSON.stringify(item.math, null, 2) : '',
         })
         setError(null)
       }
@@ -2436,6 +2438,16 @@ const CLIENT_VERSION = '1.44.0'
               }
             })
             .filter(entry => entry.point !== '' && entry.points > 0)
+          // P2-2：数学独立校验元数据（JSON 文本）
+          let math = null
+          const mathText = String(editForm.math || '').trim()
+          if (mathText !== '') {
+            try {
+              math = JSON.parse(mathText)
+            } catch {
+              throw new Error('数学独立校验 JSON 格式不对（需要 { answerExpr, samples:[{x, expected}], steps? }）')
+            }
+          }
           const candidate = {
             stem: editForm.stem.trim(),
             options: String(editForm.options || '').split(/\n+/).map(line => line.trim()).filter(Boolean),
@@ -2445,6 +2457,7 @@ const CLIENT_VERSION = '1.44.0'
             difficulty: Number(editForm.difficulty) || 3,
             kind: editForm.kind.trim() || 'choice',
             rubric,
+            math,
           }
           const payload = { id: editTarget }
           for (const key of Object.keys(candidate)) {
@@ -2574,6 +2587,11 @@ const CLIENT_VERSION = '1.44.0'
                 placeholder: '评分 rubric（写作/翻译用；每行一个：评分点|分值|说明，如 内容切题|10|覆盖题目要求）', value: editForm.rubric,
                 onChange: event => setEditForm({ ...editForm, rubric: event.target.value }),
               }),
+              h('textarea', {
+                style: { ...styles.input, width: '100%', minWidth: 0, height: 84, fontFamily: 'monospace', fontSize: 12, marginTop: 8 },
+                placeholder: '数学独立校验（JSON，可空）：{"answerExpr":"2x-1","samples":[{"x":0,"expected":-1},{"x":2,"expected":3}],"steps":["y\'=2x"],"domain":{"min":0,"max":3}}', value: editForm.math,
+                onChange: event => setEditForm({ ...editForm, math: event.target.value }),
+              }),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
                 h('button', { style: styles.buttonPrimary, onClick: submitEdit, disabled: editBusy }, editBusy ? '保存中…' : '保存为新版本'),
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
@@ -2657,7 +2675,7 @@ const CLIENT_VERSION = '1.44.0'
                             h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                               h('span', {
                                 style: { ...styles.pill, color: pass ? (warnings.length > 0 ? '#b45309' : '#15803d') : '#b45309', borderColor: pass ? (warnings.length > 0 ? 'rgba(180,83,9,.45)' : 'rgba(21,128,61,.4)') : 'rgba(180,83,9,.45)' },
-                                title: '英语题型质量校验：' + detail,
+                                title: '内容质量校验：' + detail,
                               }, label),
                               h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验')),
                             rubric.length > 0
@@ -2665,6 +2683,13 @@ const CLIENT_VERSION = '1.44.0'
                                   style: { fontSize: 11, color: '#92400e', marginTop: 3 },
                                   title: '评分 rubric：' + rubric.map(entry => entry.point + ' ' + entry.points + ' 分' + (entry.detail ? '（' + entry.detail + '）' : '')).join('；'),
                                 }, 'rubric ' + rubricSum + ' 分 · ' + rubric.length + ' 点')
+                              : null,
+                            item.quality.math && item.quality.math.samples > 0
+                              ? h('div', {
+                                  style: { fontSize: 11, color: '#1e40af', marginTop: 3 },
+                                  title: '数学独立校验：抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples + ' 一致'
+                                    + (item.quality.math.checkedSteps > 0 ? '，推导等式复核 ' + item.quality.math.checkedSteps + ' 步' : ''),
+                                }, '抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples)
                               : null)
                         })()
                       : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),

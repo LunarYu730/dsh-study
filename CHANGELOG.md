@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.45.0 — 2026-12-03（P2-2 数学推导/参数化题独立校验）
+
+- 数学计算/证明/填空题新增 **独立校验元数据** `math`：
+  - `answerExpr`（标准答案表达式，支持 + - * / ^、括号、隐式乘 2x、pi/e、sqrt/ln/log/exp/sin/cos/tan）
+  - `samples: [{ x, expected }]` 抽样点，可带参数（如 `{x:1, a:2, expected:3}`）支持参数化题
+  - `domain: { min, max, exclude? }` 定义域与排除点；`steps: [string]` 推导步骤
+- 本地校验（不联网、不调模型）：抽样点代入对比、答案数值与表达式一致性、未定义点（除零/负数开方/非正对数）、定义域外抽样、端点未抽样提示；推导步骤中「左边=右边」的等式在抽样点数值复核
+- 未通过 → `reviewQuestion` 拒绝标「已审核」（`math-quality`），不产生「可正式组卷」；缺 math 元数据是提示级「通过 · 待补」，不阻断
+- 题库「质量」列显示「抽样 3/3」（悬停含推导复核步数）；编辑表单新增数学独立校验 JSON 输入；试卷预览/Word 打印「推导步骤：1) …」
+- `study_question_add` / `study_question_edit` 支持 `math`；`study_question_quality` 与 `/questions/quality` 返回抽样统计
+- 测试：新增 `scripts/smoke-math-check.mjs`（合规/参数化/抽样不一致/未定义与排除点/边界提示/推导等式/答案一致性/缺元数据/预览步骤/编辑清空）；`npm test` 30 项（26 执行 + 4 图片用例按设计跳过）全绿
+- 存量数据：12 道数学计算/证明/填空题缺 math 元数据，质量列标「通过 · 待补」，补录后做独立校验（不阻断组卷）
+
 ## 1.44.0 — 2026-12-03（P2-1b 写作/翻译评分 rubric）
 
 - 题库新增 **rubric** 字段（`[{ point, points, detail? }]`，最多 12 个评分点，分值支持 .5）：
