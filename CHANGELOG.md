@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.56.0 — 2026-12-03（P3-1：练习纯逻辑拆成独立领域模块）
+
+- 新增 `lib/practice.js`（111 行）：练习题目快照/脱敏（作答前不返回答案/解析）、洗牌、答案归一化、选项字母映射、本地判分（选项/文本/数值等价）、会话摘要与开始提示语
+- `lib/service.js` 5596 → **5494 行**：练习会话文件读写与事件保留在 service，判分/摘要改从模块导入（含 `PRACTICE_KINDS`）
+- 模块复用 `question-quality.js` 的 `parseMathNumber`/`sameMathValue`，避免重复实现数值等价
+- 测试：`npm test` 36 项全绿（练习判分/续学/阅读/题组回归通过）；宿主 v1.56.0 已重载
+
 ## 1.55.0 — 2026-12-03（P3-1：题库质量校验拆成独立领域模块）
 
 - 新增 `lib/question-quality.js`（949 行）：来源/审核/证据/rubric 形状、数学独立数值校验、计算机版本绑定、C 语言编译环境与静态风险、英语阅读/完形证据闸门、`questionShape` / `evaluateQuestionQuality` / 质量汇总
