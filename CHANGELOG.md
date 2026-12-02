@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.50.0 — 2026-12-03（P3-2 题目/试卷 JSON/CSV 导入导出）
+
+- 题库新增 **导出 JSON / 导出 CSV**：保留来源/审核/rubric/数学/计算机/C 语言/阅读证据等字段；文件落到 `<库根>/导出/`，页面直接打开下载
+- 题库新增 **导入 JSON/CSV**：先预演（解析/去重/错误行/官方真题降级），确认后才写入；逐题走服务端校验，内容审核与来源核验一律重置，官方真题降级为来源待核实
+- 试卷页新增 **导出试卷 JSON / CSV**（JSON 含题面快照，CSV 为试卷清单）
+- CSV 带 UTF-8 BOM，支持引号/逗号/换行转义；结构化字段（options/evidence/rubric/math/tech/code）以 JSON 文本保存
+- 接口：`GET /export/questions`、`GET /export/papers`、`POST /import/questions`；工具 `study_questions_export` / `study_questions_import` / `study_papers_export`（共 **53** 工具）
+- 测试：新增 `scripts/smoke-transfer.mjs`（JSON/CSV 导出字段、预演不写入、去重/错误行/官方降级、审核重置、CSV 带引号导入、试卷导出）；`npm test` 35 项（31 执行 + 4 图片用例按设计跳过）全绿
+
 ## 1.49.0 — 2026-12-03（P2-6 LWT 风格上下文查词与词汇回收）
 
 - 阅读理解文章改为**可点词**：点单词即查义（LWT 风格），自动带上所在句子与文章 id

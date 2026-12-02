@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.49.0'
+const CLIENT_VERSION = '1.50.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1091,6 +1091,17 @@ const CLIENT_VERSION = '1.49.0'
         }
       }
 
+      // P3-2：试卷 JSON/CSV 导出
+      const exportPapers = async (format) => {
+        try {
+          const result = await getJson(API + '/export/papers?format=' + format)
+          setNotice(result.line)
+          window.open(API + '/media?path=' + encodeURIComponent(result.file), '_blank')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       const grade = async (paper) => {
         try {
           const score = Number(total)
@@ -1138,7 +1149,9 @@ const CLIENT_VERSION = '1.49.0'
             h('label', { style: { fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
               h('input', { type: 'checkbox', checked: genStrict, onChange: event => setGenStrict(event.target.checked) }),
               '缺题即取消（不改卷面结构）'),
-            h('button', { style: styles.buttonPrimary, onClick: generateByBlueprint, disabled: genBusy }, genBusy ? '组卷中…' : '生成这张卷（Word）')),
+            h('button', { style: styles.buttonPrimary, onClick: generateByBlueprint, disabled: genBusy }, genBusy ? '组卷中…' : '生成这张卷（Word）'),
+            h('button', { style: styles.button, onClick: () => exportPapers('json') }, '导出试卷 JSON'),
+            h('button', { style: styles.button, onClick: () => exportPapers('csv') }, '导出 CSV')),
           generated
             ? h('div', { style: { ...styles.muted, marginTop: 8 } },
               generated.paper.title + ' · ' + generated.paper.itemCount + ' 题 · 实得 ' + generated.paper.realScore + ' 分' + (generated.paper.gapCount > 0 ? '（缺 ' + generated.paper.gapCount + ' 题）' : ''),
@@ -2607,6 +2620,7 @@ const CLIENT_VERSION = '1.49.0'
       const [editTarget, setEditTarget] = useState(null)
       const [editForm, setEditForm] = useState(null)
       const [editBusy, setEditBusy] = useState(false)
+      const [transferPreview, setTransferPreview] = useState(null)
       const sortRef = useRef('')
 
       const runImport = async (apply) => {
@@ -2744,6 +2758,50 @@ const CLIENT_VERSION = '1.49.0'
           setTitle('')
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      // P3-2：题目 JSON/CSV 导入导出（导出文件落到库根/导出，导入先预演再确认）
+      const exportBank = async (format) => {
+        setImportBusy(true)
+        try {
+          const result = await getJson(API + '/export/questions?format=' + format)
+          setNotice(result.line)
+          window.open(API + '/media?path=' + encodeURIComponent(result.file), '_blank')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setImportBusy(false)
+        }
+      }
+
+      const pickImportFile = async (event) => {
+        const file = event.target.files && event.target.files[0]
+        event.target.value = ''
+        if (!file) return
+        try {
+          const content = await file.text()
+          const format = /\.csv$/i.test(file.name) ? 'csv' : 'json'
+          const result = await postJson(API + '/import/questions', { format, text: content, apply: false })
+          setTransferPreview({ ...result, content, format, name: file.name })
+          setNotice(result.line)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const applyTransfer = async () => {
+        if (!transferPreview) return
+        setImportBusy(true)
+        try {
+          const result = await postJson(API + '/import/questions', { format: transferPreview.format, text: transferPreview.content, apply: true })
+          setTransferPreview(null)
+          setNotice(result.line)
+          await load(applied, subject, auditFilter, verifyFilter)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setImportBusy(false)
         }
       }
 
@@ -2918,6 +2976,26 @@ const CLIENT_VERSION = '1.49.0'
               h('input', { type: 'checkbox', checked: onlyReviewed, onChange: event => setOnlyReviewed(event.target.checked) }),
               '仅用已审核题'),
             h('button', { style: styles.button, onClick: build }, '从题库组卷')),
+          h('div', { style: { ...styles.toolbar, margin: '10px 0 0' } },
+            h('button', { style: styles.button, onClick: () => exportBank('json'), disabled: importBusy }, '导出 JSON'),
+            h('button', { style: styles.button, onClick: () => exportBank('csv'), disabled: importBusy }, '导出 CSV'),
+            h('label', { style: { ...styles.button, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' } },
+              importBusy ? '处理中…' : '导入 JSON/CSV',
+              h('input', { type: 'file', accept: '.json,.csv,application/json,text/csv', style: { display: 'none' }, onChange: pickImportFile }))),
+          transferPreview
+            ? h('div', { style: { ...styles.card, marginTop: 8, border: '1px solid rgba(0,111,238,.35)' } },
+              h('div', { style: styles.cardLabel }, '导入预演「' + transferPreview.name + '」：可导入 ' + transferPreview.valid + ' · 重复 ' + transferPreview.duplicates + ' · 错误 ' + transferPreview.invalid
+                + (transferPreview.officialDemoted > 0 ? ' · 官方真题降级 ' + transferPreview.officialDemoted : '')),
+              transferPreview.errors && transferPreview.errors.length > 0
+                ? h('div', { style: { ...styles.muted, marginTop: 4 } }, transferPreview.errors.map(item => '第 ' + item.row + ' 行：' + item.message).join('；'))
+                : null,
+              transferPreview.preview && transferPreview.preview.length > 0
+                ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '示例：' + transferPreview.preview.map(item => item.subject + '/' + item.kind + ' · ' + item.stem).join('；'))
+                : null,
+              h('div', { style: { display: 'flex', gap: 8, marginTop: 6 } },
+                h('button', { style: styles.buttonPrimary, onClick: applyTransfer, disabled: importBusy || transferPreview.valid === 0 }, importBusy ? '导入中…' : '确认导入'),
+                h('button', { style: styles.button, onClick: () => setTransferPreview(null) }, '取消')))
+            : null,
           points.length > 0
             ? h('div', { style: { ...styles.muted, marginTop: 10 } }, '按知识点：' + points.slice(0, 8).map(item => item.point + '×' + item.count).join(' · '))
             : null,
