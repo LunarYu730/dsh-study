@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.42.0-006FEE) ![tools](https://img.shields.io/badge/tools-43-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.43.0-006FEE) ![tools](https://img.shields.io/badge/tools-44-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -31,18 +31,18 @@
 | **计划** | 考试日 / 5 个阶段起止 / 任务日期都能自己调，改动进调整历史；自适应建议（门槛/积压/薄弱点/过载）预览确认后加入、可忽略 |
 | **单词** | 今日词本（只放自己录入的词）、词库（txt/csv/json/zip/百词斩 zpk 导入，可单独练习不写入今日词本）、进度条、朗读、听写纸导出；多模式练习（拼写/听写/例句/选择，词库/今日词本双来源，成绩进分模式统计与复习阶段） |
 | **资料** | 学习文件夹扫描导入、PDF 讲义索引 + 知识卡；资料关联知识点/章节/页码/段落/原句，可按知识点反查（命中字段 + 页码段落 + 摘要片段） |
-| **题库** | 整卷识别沉淀的题目，来源/审核/生命周期（可练习·待审核·可正式组卷·停用）可标记，题目可编辑（生成新版本，历史卷不变），按知识点或蓝图抽题组卷 |
+| **题库** | 整卷识别沉淀的题目，来源/审核/生命周期（可练习·待审核·可正式组卷·停用）可标记，英语阅读/完形有质量闸门（文章/证据段落/答案/解析/空位完整），题目可编辑（生成新版本，历史卷不变），按知识点或蓝图抽题组卷 |
 | **打字** | 两栏练习 + 统计（CPM / 准确率 / 薄弱词） |
 | **设置** | 学习节奏、档案、学习文件夹、导出备份 |
 
-## 43 个会话工具
+## 44 个会话工具
 
 会话里直接说人话即可，模型会调对应工具：
 
 - **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed` `study_events`
 - **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review` `study_explain_mistake`
 - **测评/试卷**：`study_assessment_add` `study_report` `study_paper_save` `study_paper_from_bank`
-- **题库**：`study_question_add` `study_question_edit` `study_questions_list` `study_passage_add`
+- **题库**：`study_question_add` `study_question_edit` `study_questions_list` `study_question_quality` `study_passage_add`
 - **计划/单词/资料/状态**：`study_plan_adjust` `study_word_add` `study_word_deck` `study_word_import_file` `study_resource_save` `study_resource_import_folder` `study_card_save` `study_state_update` `study_set_folder`
 - **诊断与协作**：`study_mastery` `study_open_in_session` `study_remove_record` `study_typing_stats`
 - **导出**：`study_export_report` `study_export_dictation` `study_export_backup`

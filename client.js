@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.42.0'
+const CLIENT_VERSION = '1.43.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2332,6 +2332,16 @@ const CLIENT_VERSION = '1.42.0'
         }
       }
 
+      const checkQuality = async (id) => {
+        try {
+          const result = await postJson(API + '/questions/quality', { id })
+          setNotice(result.line)
+          await load(applied, subject, auditFilter, verifyFilter)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
       const verifySource = async (id, payload) => {
         setVerifyBusy(true)
         try {
@@ -2548,7 +2558,7 @@ const CLIENT_VERSION = '1.42.0'
           items.length === 0
             ? h('div', { style: styles.empty }, '题库还是空的。把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。')
             : h('div', { style: { overflowX: 'auto', marginTop: 10 } },
-              h('table', { style: { ...styles.table, minWidth: 620 } },
+              h('table', { style: { ...styles.table, minWidth: 720 } },
                 h('thead', null, h('tr', null,
                   h('th', { style: styles.th }, '题干'),
                   h('th', { style: styles.th }, '知识点'),
@@ -2557,6 +2567,7 @@ const CLIENT_VERSION = '1.42.0'
                   h('th', { style: styles.th }, '来源类型'),
                   h('th', { style: styles.th }, '来源核验'),
                   h('th', { style: styles.th }, '内容审核'),
+                  h('th', { style: styles.th }, '质量'),
                   h('th', { style: styles.th }, '生命周期'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
@@ -2606,10 +2617,23 @@ const CLIENT_VERSION = '1.42.0'
                         ? h('span', { style: { ...styles.pill, borderColor: 'rgba(217,119,6,.45)', color: '#b45309' } }, '部分')
                         : null)),
                   h('td', { style: styles.td },
+                    item.quality && item.quality.checked
+                      ? h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
+                        h('span', {
+                          style: { ...styles.pill, color: item.quality.ok ? '#15803d' : '#b45309', borderColor: item.quality.ok ? 'rgba(21,128,61,.4)' : 'rgba(180,83,9,.45)' },
+                          title: '英语阅读/完形质量闸门：' + (item.quality.ok
+                            ? '通过（文章/证据段落/答案/解析齐全）'
+                            : item.quality.issues.map(issue => issue.message).join('；'))
+                            + '。未通过不能标记已审核，也不能进入可正式组卷。',
+                        }, item.quality.ok ? '通过' : '待修 ' + item.quality.issues.length),
+                        h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验'))
+                      : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),
+                  h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                       h('span', {
                         style: { ...styles.pill, color: item.lifecycle === 'eligible' ? '#15803d' : (item.lifecycle === 'disabled' ? '#b91c1c' : (item.lifecycle === 'pending' ? '#b45309' : '#6b7280')), borderColor: 'rgba(0,0,0,.12)' },
-                        title: '生命周期：可练习 / 待审核 / 可正式组卷 / 停用（可正式组卷只能由内容审核 + 来源合规自动产生）',
+                        title: '生命周期：可练习 / 待审核 / 可正式组卷 / 停用（可正式组卷只能由内容审核 + 来源合规自动产生）'
+                          + (item.quality && item.quality.checked && !item.quality.ok ? '。本题未过英语质量闸门，不能进入可正式组卷' : ''),
                       }, ({ practice: '可练习', pending: '待审核', eligible: '可正式组卷', disabled: '停用' })[item.lifecycle] || '可练习'),
                       item.lifecycle === 'eligible'
                         ? null

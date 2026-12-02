@@ -37,6 +37,7 @@ const cases = [
   ['smoke AI 老师三模式（P1）', ['scripts/smoke-tutor.mjs', path.join(work, 'lib21')]],
   ['smoke 词表包 zip/zpk 导入（P1）', ['scripts/smoke-word-pack.mjs', path.join(work, 'lib22')]],
   ['smoke 题库生命周期（P0）', ['scripts/smoke-lifecycle.mjs', path.join(work, 'lib23')]],
+  ['smoke 英语阅读/完形质量闸门（P2-1a）', ['scripts/smoke-english-quality.mjs', path.join(work, 'lib24')]],
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
