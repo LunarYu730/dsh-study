@@ -3,7 +3,11 @@
  *
  * 为什么不是普通 ESM 拆分：DSH 浏览器的 ModuleLoader 不支持相对路径 require，
  * 客户端插件只能提供一个 client.js。因此沿用「同作用域函数片段 + 构建拼接」的
- * 方式：每个 part 是普通函数/常量声明，共享 factory 作用域，按 marker 顺序注入。
+ * 方式：每个 part 是普通函数/常量声明，共享 factory 作用域。
+ *
+ * 规则：boot.js 里一行 `    // [[PART:name]]` 会被 client-src/parts/name.js 的
+ * 全部内容替换（part 文件保存原始代码段，含段末空行），从而做到「拆分前后
+ * client.js 逐字节一致」。
  *
  * 用法：npm run build:client
  * 校验：node scripts/check-client-build.mjs（CI/测试里比对 client.js 是否最新）
@@ -25,10 +29,11 @@ export function generateClient () {
     .map(name => path.basename(name, '.js'))
     .sort()
   for (const name of names) {
-    const marker = '    // [[PART:' + name + ']]'
-    if (!text.includes(marker)) throw new Error('client-src/boot.js 缺少片段标记：' + marker)
-    const part = fs.readFileSync(path.join(partsDir, name + '.js'), 'utf8').replace(/\n+$/, '')
-    text = text.replace(marker, part)
+    const markerLine = '    // [[PART:' + name + ']]'
+    if (!text.includes(markerLine + '\n')) throw new Error('client-src/boot.js 缺少片段标记行：' + markerLine)
+    const part = fs.readFileSync(path.join(partsDir, name + '.js'), 'utf8').replace(/\n$/, '') + '\n'
+    // 用函数替换，避免片段里的 `$&`/`$'` 被 String.replace 当成替换模式
+    text = text.replace(markerLine + '\n', () => part)
   }
   const unresolved = text.match(/\[\[PART:[a-z0-9-]+\]\]/g)
   if (unresolved) throw new Error('有片段标记没有对应文件：' + unresolved.join(', '))

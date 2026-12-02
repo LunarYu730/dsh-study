@@ -1,0 +1,221 @@
+    function ResourcesTab (props) {
+      const subjects = props.subjects || []
+      const [cardSubject, setCardSubject] = useState(subjects[0] ? subjects[0].key : 'cs')
+      const [resources, setResources] = useState([])
+      const [cards, setCards] = useState([])
+      const [error, setError] = useState(null)
+      const [title, setTitle] = useState('')
+      const [file, setFile] = useState('')
+      const [summary, setSummary] = useState('')
+      const [cardTitle, setCardTitle] = useState('')
+      const [cardPoint, setCardPoint] = useState('')
+      const [cardBody, setCardBody] = useState('')
+      const [folder, setFolder] = useState('')
+      const [studyFolder, setStudyFolder] = useState(null)
+      const [notice, setNotice] = useState('')
+      const [pageInput, setPageInput] = useState('')
+      const [paragraphInput, setParagraphInput] = useState('')
+      const [quoteInput, setQuoteInput] = useState('')
+      const [pointsInput, setPointsInput] = useState('')
+      const [chapterInput, setChapterInput] = useState('')
+      const [tracePoint, setTracePoint] = useState('')
+      const [traceResult, setTraceResult] = useState(null)
+
+      const load = useCallback(async () => {
+        try {
+          const [r, c, s] = await Promise.all([getJson(API + '/resources'), getJson(API + '/cards'), getJson(API + '/study-folder')])
+          setResources(r.items || [])
+          setCards(c.items || [])
+          setStudyFolder(s)
+          if (s && s.dir) setFolder(current => current || s.dir)
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }, [])
+
+      useEffect(() => { load() }, [load])
+
+      // 设定「学习文件夹」：资料/词表只从这里读
+      const saveFolder = async () => {
+        try {
+          const result = await postJson(API + '/study-folder', { dir: folder.trim() })
+          setNotice(result.line)
+          setError(null)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      // 网盘客户端下好文件后，直接指向那个文件夹批量登记
+      const importFolder = async () => {
+        try {
+          const result = await postJson(API + '/resources/folder', folder.trim() === '' ? {} : { dir: folder.trim(), subject: cardSubject })
+          setNotice(result.line)
+          setFolder('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const addResource = async () => {
+        try {
+          if (title.trim() === '') throw new Error('先填标题')
+          const points = pointsInput.split(/[,，;；、]+/).map(item => item.trim()).filter(Boolean)
+          const loc = { page: Number(pageInput) || 0, paragraph: paragraphInput.trim(), quote: quoteInput.trim() }
+          const payload = file.trim() !== '' && /^[a-zA-Z]:[\\/]|^\//.test(file.trim())
+            ? { title, summary, points, chapter: chapterInput.trim(), ...loc, sourcePath: file.trim() }
+            : { title, summary, points, chapter: chapterInput.trim(), ...loc, file: file.trim() }
+          await postJson(API + '/resources', payload)
+          setTitle(''); setFile(''); setSummary(''); setPointsInput(''); setChapterInput(''); setPageInput(''); setParagraphInput(''); setQuoteInput('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const traceResource = async () => {
+        try {
+          if (tracePoint.trim() === '') throw new Error('先填知识点或关键词')
+          setTraceResult(await getJson(API + '/resources/trace?point=' + encodeURIComponent(tracePoint.trim())))
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const openSession = async (kind, id) => {
+        try {
+          const result = await postJson(API + '/session/import', { kind, id })
+          setNotice(result.line)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const removeRow = async (kind, id) => {
+        try {
+          await postJson(API + '/remove', { kind, id })
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const addCard = async () => {
+        try {
+          if (cardTitle.trim() === '' || cardBody.trim() === '') throw new Error('知识卡要有标题和正文')
+          await postJson(API + '/cards', { subject: cardSubject, point: cardPoint, title: cardTitle, body: cardBody, fromChat: true })
+          setCardTitle(''); setCardPoint(''); setCardBody('')
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      return h('div', null,
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '资料接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '资料'),
+          h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
+            h('input', { style: styles.input, placeholder: '标题，如 计算机应用基础教程', value: title, onChange: e => setTitle(e.target.value) }),
+            h('input', { style: styles.input, placeholder: '磁盘绝对路径（会话里上传的 PDF 可直接贴），会自动复制进 库根/资料/', value: file, onChange: e => setFile(e.target.value) }),
+            h('textarea', { style: { ...styles.input, width: '100%', minWidth: 0, height: 60, fontFamily: 'inherit' }, placeholder: '摘要（会话抽完 PDF 后贴进来）', value: summary, onChange: e => setSummary(e.target.value) }),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              h('input', { style: { ...styles.input, flex: '1 1 260px' }, placeholder: '关联知识点（逗号分隔，如 原码/反码/补码, 数制转换）', value: pointsInput, onChange: e => setPointsInput(e.target.value) }),
+              h('input', { style: { ...styles.input, width: 180 }, placeholder: '章节（如 第 1 章）', value: chapterInput, onChange: e => setChapterInput(e.target.value) })),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              h('input', { style: { ...styles.input, width: 100 }, type: 'number', placeholder: '页码', value: pageInput, onChange: e => setPageInput(e.target.value) }),
+              h('input', { style: { ...styles.input, width: 140 }, placeholder: '段落（如 第 3 段）', value: paragraphInput, onChange: e => setParagraphInput(e.target.value) }),
+              h('input', { style: { ...styles.input, flex: '1 1 240px' }, placeholder: '原句摘录（可空）', value: quoteInput, onChange: e => setQuoteInput(e.target.value) })),
+            h('div', null, h('button', { style: styles.buttonPrimary, onClick: addResource }, '登记资料'))),
+          h('div', { style: { ...styles.card, marginTop: 12, padding: '12px 14px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
+              h('div', { style: { fontWeight: 650 } }, '学习文件夹'),
+              h('span', { style: styles.muted }, studyFolder && studyFolder.dir ? (studyFolder.exists ? '已设置 · 存在' : '已设置 · 路径不存在') : '未设置')),
+            h('div', { style: styles.legend }, '只从这里读资料和词表；你下载完自己把文件移进来，插件不碰网盘目录。'),
+            h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
+              h('input', {
+                style: { ...styles.input, flex: '1 1 320px', minWidth: 200 },
+                placeholder: 'D:/BaiduNetdiskDownload/学习资料',
+                value: folder,
+                onChange: event => setFolder(event.target.value),
+              }),
+              h('button', { style: styles.button, onClick: saveFolder }, '保存文件夹'),
+              h('button', { style: styles.buttonPrimary, onClick: importFolder }, '扫描导入资料')),
+            studyFolder && studyFolder.dir
+              ? h('div', { style: { ...styles.muted, marginTop: 6, ...styles.mono } }, studyFolder.dir)
+              : null),
+          notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null,
+          resources.length === 0
+            ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
+            : h('table', { style: { ...styles.table, marginTop: 10 } },
+              h('thead', null, h('tr', null,
+                h('th', { style: styles.th }, '标题'),
+                h('th', { style: styles.th }, '知识点 / 章节'),
+                h('th', { style: styles.th }, '文件'),
+                h('th', { style: styles.th }, '摘要'),
+                h('th', { style: styles.th }, '操作'))),
+              h('tbody', null, resources.map(item => h('tr', { key: item.id },
+                h('td', { style: styles.td }, item.title),
+                h('td', { style: styles.td },
+                  (Array.isArray(item.points) && item.points.length > 0)
+                    ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
+                      item.points.map(point => h('span', { key: point, style: { ...styles.pill, fontSize: 11 } }, point)))
+                    : h('span', { style: styles.muted }, '—'),
+                  item.chapter ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.chapter) : null),
+                h('td', { style: { ...styles.td, ...styles.mono } }, item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—')),
+                h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
+                h('td', { style: { ...styles.td, width: 170 } },
+                  h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
+                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '资料溯源'),
+          h('div', { style: styles.legend }, '按知识点或关键词反查：哪些资料讲到它、命中在哪一节 / 哪段摘要，支撑「每个结论可追溯」。'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h('input', {
+              style: { ...styles.input, flex: '1 1 320px', minWidth: 200 },
+              placeholder: '知识点或关键词，如 原码/反码/补码',
+              value: tracePoint,
+              onChange: e => setTracePoint(e.target.value),
+              onKeyDown: event => { if (event.key === 'Enter') traceResource() },
+            }),
+            h('button', { style: styles.buttonPrimary, onClick: traceResource }, '查资料')),
+          traceResult
+            ? (traceResult.items && traceResult.items.length > 0
+              ? h('div', { style: { display: 'grid', gap: 8, marginTop: 10 } },
+                traceResult.items.map(hit => h('div', { key: hit.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
+                  h('div', { style: { fontWeight: 650 } }, hit.title + (hit.chapter ? ' · ' + hit.chapter : '')),
+                  h('div', { style: styles.muted }, '命中：' + hit.matchedBy + (hit.subject ? ' · ' + hit.subject : '') + (hit.page ? ' · 第 ' + hit.page + ' 页' : '') + (hit.paragraph ? ' · ' + hit.paragraph : '') + (hit.quote ? ' · 「' + hit.quote + '」' : '') + (hit.file ? ' · ' + hit.file : '')),
+                  hit.snippet ? h('div', { style: { marginTop: 4, fontSize: 13, lineHeight: 1.7 } }, hit.snippet) : null)))
+              : h('div', { style: { ...styles.empty, marginTop: 10 } }, traceResult.line || '没有匹配资料'))
+            : null),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '知识卡'),
+          h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+              h('select', { style: styles.select, value: cardSubject, onChange: e => setCardSubject(e.target.value) },
+                subjects.map(item => h('option', { key: item.key, value: item.key }, item.name))),
+              h('input', { style: styles.input, placeholder: '知识点，如 原码/反码/补码', value: cardPoint, onChange: e => setCardPoint(e.target.value) }),
+              h('input', { style: styles.input, placeholder: '卡片标题', value: cardTitle, onChange: e => setCardTitle(e.target.value) })),
+            h('textarea', { style: { ...styles.input, width: '100%', minWidth: 0, height: 70, fontFamily: 'inherit' }, placeholder: '思路、易错点、例题', value: cardBody, onChange: e => setCardBody(e.target.value) }),
+            h('div', null, h('button', { style: styles.buttonPrimary, onClick: addCard }, '存知识卡'))),
+          cards.length === 0
+            ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
+            : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
+              cards.map(card => h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
+                h('div', { style: { fontWeight: 700 } }, card.title),
+                h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
+                h('div', { style: { whiteSpace: 'pre-wrap', marginTop: 6, fontSize: 13 } }, card.body),
+                h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
+                  h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => openSession('cards', card.id) }, '在会话里打开'),
+                  h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这张知识卡？', () => removeRow('cards', card.id)) }, '删除')))))))
+    }
+
+    const speechSupported = typeof window !== 'undefined'
+      && typeof window.speechSynthesis !== 'undefined'
+      && typeof window.SpeechSynthesisUtterance !== 'undefined'
+
+    /** 朗读一个英文单词（Web Speech API，Electron 自带，不需要音频文件）。 */

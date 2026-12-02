@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.52.0 — 2026-12-03（P3-1：12 个页签全部拆出 boot）
+
+- 页面源继续拆分：`总览/测评/试卷/计划/单词/冲刺/推荐/打字/题库/资料/设置` 共 11 个页签移入 `client-src/parts/`，加上此前的「练习」共 **12 个片段**
+- `client-src/boot.js` 从 ~255KB 降到 **71KB**（只留共享外壳、错题详情/裁题组件、SectionTitle/PageHeader、ProfileBar、StudyPage、注册逻辑）；parts 合计 ~185KB
+- 构建规则改为「整行标记替换」：`// [[PART:name]]` 行被 part 文件全文替换，拆分前后 `client.js` **逐字节一致**（255,724 字节）；替换改用函数形式，修掉片段里 `$&` 被 String.replace 当作替换模式的问题
+- 测试：`npm test` 36 项全绿；client-src 一致性检查继续生效
+- 说明：DSH ModuleLoader 不支持相对 require，片段共享同一 factory 作用域，按标记顺序注入
+
 ## 1.51.0 — 2026-12-03（P3-1 第一步：client 构建管线 + 练习页拆分）
 
 - 新增页面源目录 `client-src/`：`boot.js`（模板）+ `parts/*.js`（同作用域片段），构建生成 `client.js`
