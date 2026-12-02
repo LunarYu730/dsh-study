@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.26.1-006FEE) ![tools](https://img.shields.io/badge/tools-37-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.37.0-006FEE) ![tools](https://img.shields.io/badge/tools-42-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -23,26 +23,26 @@
 | 页签 | 做什么 |
 |---|---|
 | **总览** | D-N 倒计时、今日任务、知识点掌握度热力条、四科进度、阶段门槛 |
-| **推荐** | 每日推荐流：薄弱知识点、今日单词、今日一题、写作句型、热门快讯 |
-| **冲刺** | D-N 倒计时、高频薄弱点 Top5、今日一套 + 快捷入口 |
-| **错题** | 看板（待确认 / 待复习 / 已完成）+ 列表现，详情可编辑、框选拆题、复习推进、导入会话 |
-| **测评** | 录入各题型得分、达成率、门槛判定、趋势 |
+| **推荐** | 每日推荐流：薄弱知识点、今日单词、今日一题、写作句型、热门快讯；每条学习推荐带理由，可标「不相关/已掌握/稍后」影响后续排序 |
+| **冲刺** | D-N 倒计时、高频薄弱点 Top5、计时学习块（15/25/45 分钟，完成/暂停/跳过留痕）、今日一套 + 快捷入口 |
+| **错题** | 看板（待确认 / 待复习 / 已完成）+ 列表现，详情可编辑、框选拆题、复习推进、8 类错因 + 三级提示阶梯 + 同知识点变式题、资料溯源；AI 老师三模式（讲透/引导/只出变式）结果可回写复习计划 |
+| **测评** | 录入各题型得分；区分形成性（小测/周测，只记过程）与总结性（诊断/阶段/模考，参与达成率与门槛）、趋势 |
 | **试卷** | 登记已出好的卷子、录分后自动生成测评、按考纲组卷（严格模式可选） |
-| **计划** | 考试日 / 5 个阶段起止 / 任务日期都能自己调，改动进调整历史 |
-| **单词** | 今日词包（默认 20，到期优先）、词库、进度条、朗读、听写纸导出 |
-| **资料** | 学习文件夹扫描导入、PDF 讲义索引 + 知识卡 |
-| **题库** | 整卷识别沉淀的题目，来源/审核可标记，按知识点或蓝图抽题组卷 |
+| **计划** | 考试日 / 5 个阶段起止 / 任务日期都能自己调，改动进调整历史；自适应建议（门槛/积压/薄弱点/过载）可一键加入或忽略 |
+| **单词** | 今日词包（默认 20，到期优先）、词库、进度条、朗读、听写纸导出；多模式练习（拼写/听写/例句/选择，成绩进分模式统计与复习阶段） |
+| **资料** | 学习文件夹扫描导入、PDF 讲义索引 + 知识卡；资料关联知识点/章节，可按知识点反查（命中字段 + 摘要片段） |
+| **题库** | 整卷识别沉淀的题目，来源/审核可标记，题目可编辑（生成新版本，历史卷不变），按知识点或蓝图抽题组卷 |
 | **打字** | 两栏练习 + 统计（CPM / 准确率 / 薄弱词） |
 | **设置** | 学习节奏、档案、学习文件夹、导出备份 |
 
-## 37 个会话工具
+## 42 个会话工具
 
 会话里直接说人话即可，模型会调对应工具：
 
-- **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed`
+- **入口**：`study_status` `study_overview` `study_tasks_today` `study_daily_feed` `study_events`
 - **错题**：`study_import_images` `study_split_page` `study_mistake_update` `study_mistakes_list` `study_mistake_search` `study_grading_summary` `study_review` `study_explain_mistake`
 - **测评/试卷**：`study_assessment_add` `study_report` `study_paper_save` `study_paper_from_bank`
-- **题库**：`study_question_add` `study_questions_list`
+- **题库**：`study_question_add` `study_question_edit` `study_questions_list` `study_passage_add`
 - **计划/单词/资料/状态**：`study_plan_adjust` `study_word_add` `study_word_deck` `study_word_import_file` `study_resource_save` `study_resource_import_folder` `study_card_save` `study_state_update` `study_set_folder`
 - **诊断与协作**：`study_mastery` `study_open_in_session` `study_remove_record` `study_typing_stats`
 - **导出**：`study_export_report` `study_export_dictation` `study_export_backup`
@@ -83,7 +83,7 @@ ln -s /path/to/dsh-study ~/.dsh/profiles/desktop/node_modules/dsh-study   # Wind
 ## 自测
 
 ```bash
-npm test   # 14 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / 数据层 / L2 缩略图 / 资料复制 /
+npm test   # 24 个用例：归档去重 / 裁题搜索复习 / 编辑旋转 / 数据层 / L2 缩略图 / 资料复制 /
            # 题目审核（含来源核验）/ 组卷规则回归 / schema v2 校验（含来源防伪负例）/ 备份恢复演练 /
            # 蓝图算术与来源校验 / 工具 schema / client 语法 / 蓝图门禁
 # 图像类 3 个用例需要 TEST_IMAGE 指向一张真实错题图才运行；

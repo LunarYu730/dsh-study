@@ -1,5 +1,125 @@
 # CHANGELOG
 
+## 1.37.0 — 2026-12-02（P1-9 AI 老师三模式闭环）
+
+- 会话提示词增强（`GET /session/prompt` 可预览）：错题上下文（题干/作答/正确答案/解析/知识点/错因中文）+ **本地提示阶梯** + 题库同知识点变式参考 + 模式说明 + **闭环要求**
+  - 讲透：是什么 → 为什么错 → 怎么做 → 易错点，最后给 2 道变式
+  - 引导：一次一个问题、最多三级提示、不直接给答案
+  - 只出变式：3 道变式、先不给答案、逐题批改
+- 新增 `GET /tutor/status?id=`、`POST /tutor/feedback`：已掌握 → 复习 +1，仍需帮助 → 回到第 1 轮；写 StudyEvent `tutor.open` / `tutor.result`
+- 错题详情新增「AI 老师闭环」行：显示上次模式/时间/结果 + 「已掌握 / 仍需帮助」回写按钮
+- 新增 scripts/smoke-tutor.mjs（三模式提示词完整性/回写推进与重置/事件/导师记录/校验），npm test 共 24 用例
+- 桌面实测：错题详情 v1.37.0 显示「AI 老师闭环 · 还没用过…」+ 两个回写按钮
+
+## 1.36.0 — 2026-12-02（P1-8 资料溯源）
+
+- 资料登记新增**关联知识点**（最多 20 个，去重去空白）与**章节**字段；列表展示知识点标签与章节
+- 新增 `GET /resources/trace?point=&subject=`：按知识点/关键词反查资料，返回**命中字段**（关联知识点 / 部分匹配 / 章节 / 标题 / 摘要 / 标签）、章节、**摘要片段**与文件路径
+- 新增工具 `study_resource_trace`（**42 个工具**）
+- 资料页新增「资料溯源」卡片（输入知识点 → 命中卡片：标题 + 章节 + 命中字段 + 摘要片段 + 文件）
+- 错题详情新增「查资料」按钮：按该题知识点直接反查相关资料（无知识点时提示先补）
+- 新增 scripts/smoke-resource-trace.mjs（注册/去重/五类命中/科目过滤/无命中/校验），npm test 共 23 用例
+- live 验证：`/resources/trace?point=原码/反码/补码` → 「找到 1 份相关资料 · 命中：关联知识点 · 第 1 章」
+
+## 1.35.0 — 2026-12-02（P1-7 单词多模式）
+
+- 单词页新增「多模式练习」：**拼写 / 听写 / 例句 / 选择** 四种模式
+  - 拼写：看释义输入单词（大小写/空格容错）；听写：播放发音后拼写；例句：例句挖空填词；选择：英→中四选一
+- 新增 `POST /words/check`（本地判分）：成绩写入 `stats.byMode`（分模式对错），答对推进一轮复习阶段、答错回第一轮，并写 StudyEvent `word.review`（result=模式/对错）
+- `/words` 返回分模式汇总 `modeStats`；页面显示「拼写 x/y · 听写 · 例句 · 选择」
+- 新增工具 `study_word_check`（41 个工具）
+- 新增 scripts/smoke-word-modes.mjs（4 模式判分/大小写容错/阶段推进/汇总/校验/事件），npm test 共 22 用例
+- 桌面实测：单词页 v1.35.0 拼写 apple → 「✓ apple · 拼写 · 第 2 轮 · 下次 2026-12-05」，分模式成绩变 拼写 1/1；验证数据已清理
+
+## 1.34.0 — 2026-12-02（P1-6 计划自适应建议）
+
+- 计划页新增「自适应建议」（本地规则，可解释）：按门槛未达 / 到期错题积压（≥10）/ 薄弱知识点（掌握度 <50%）/ 近 7 天事件偏少 / 计划过载（未完成 >12）生成调整建议
+- 每条建议带理由与要加的任务；**接受**写入计划并记调整历史，**忽略**也留痕（rejected 标记）
+- 新增 `GET /plan/adaptive`、`POST /plan/adaptive/apply`；接受/忽略分别写 StudyEvent `plan.adaptive.apply` / `plan.adaptive.dismiss`
+- 页面显示现状快照（门槛未达 / 到期错题 / 未完成任务 / 近 7 天事件）
+- 新增 scripts/smoke-plan-adaptive.mjs（5 类建议/接受加任务与留痕/忽略留痕/过期与缺 id 校验），npm test 共 21 用例
+- 桌面实测：计划页 v1.34.0 显示两条「补薄弱点」建议（35% / 43%）+ 加入计划/忽略 + 现状行
+
+## 1.33.0 — 2026-12-02（P1-5 测评形成性 / 总结性）
+
+- 测评分类：**形成性**（小测 / 周测：只记录过程、错因与趋势）与 **总结性**（诊断 / 阶段 / 模考：参与达成率与门槛）
+- 口径调整：达成率、题型正确率（计算题正确率等门槛）**只取总结性测评**；形成性不参与门槛，避免小测拉高/拉低达成率
+- 测评记录新增 `category` 字段；`/assessments/report` 新增 `categories`（各次数）与 `attainmentBasis: summative-only`；趋势保留两类并用 category 区分
+- 测评页：类型下拉显示类别（如「周测（形成性）」）、达成率说明「只取总结性」、历史测评新增 **类别** 列（形成性 / 总结性徽标）、已录次数统计
+- 新增 scripts/smoke-assessment.mjs（口径只认总结性/类别计数/门槛/趋势/未知类型回退/事件带类别），npm test 共 20 用例
+- 桌面实测：测评页录 1 条总结性（阶段 104/130 → 达成率 80%、门槛「四科达成率 ≥85% 未达」）+ 1 条形成性（周测 12/20，不改变达成率）；验证后已删除临时记录
+
+## 1.32.0 — 2026-12-02（P1-4 错题诊断闭环：7 类错因 + 提示阶梯 + 变式）
+
+- 错因分类扩到 8 类：概念 / 审题 / 计算 / 方法 / 粗心 / 记忆 / 表达 / 不确定（工具枚举、页面下拉、本地讲解同步）
+- 本地诊断（`GET /mistakes/explain`）新增：
+  - **提示阶梯**三级：定位（考哪个知识点）→ 方法（按错因给方法）→ 接近答案（对照你的作答与参考答案）
+  - **同知识点变式题**：从题库按科目+知识点关联最多 3 道（本地规则，不调用模型）
+- 查看提示写入 StudyEvent `hint.view`（result=hint-N），诊断→提示→变式→复习形成闭环留痕
+- 错题详情抽屉：AI 讲解（本地）面板显示「提示 1/2/3」按钮（逐级揭示）+ 变式题列表
+- 新增 scripts/smoke-explain.mjs（8 类错因解释、三级提示、变式匹配、hint 事件），npm test 共 19 用例
+- 桌面实测：详情抽屉点「AI 讲解」→「提示 2」→ 展示两级提示与 2 道同知识点变式题
+
+## 1.31.0 — 2026-12-02（P1-3 冲刺学习块执行记录）
+
+- 冲刺页新增「冲刺学习块（计时）」：15 / 25 / 45 分钟可选，开始 → 倒计时 → 暂停并记录 / 完成 / 跳过
+- 执行记录写入 `sprint_sessions.jsonl`（plannedSec/actualSec/result/targetType），并联动 StudyEvent（sprint.complete / sprint.skip，含 durationMs）
+- 新增 `GET /sprint`（今日汇总：块数/总用时/按结果）+ `POST /sprint/record`
+- 今日冲刺行：完成块数与分钟（不足 1 分钟显示小数）
+- 新增 scripts/smoke-sprint.mjs（三种结果、时长钳制、汇总、事件联动、落盘），npm test 共 18 用例
+- 桌面实测：冲刺页 v1.31.0 完成一块 17 秒冲刺 → 提示「完成一块冲刺（0.3 分钟）」+ 今日冲刺计数；验证数据已清理
+
+## 1.30.0 — 2026-12-02（P1-2 推荐可解释 + 反馈影响排序）
+
+- 每条学习推荐都带「推荐理由」（可解释依据）：
+  知识点卡 →「掌握度 X%（低于 70% 提醒线）；已错过 N 道」；今日一题 →「来自最薄弱知识点」（最弱优先抽题）；
+  单词 → 抽到的词 + 今天到期数；写作素材 → 素材库轮换说明；快讯 →「资讯频道（与备考资料分开）：来源」
+- 新增推荐反馈：`POST|GET /feed/feedback`（不相关 7 天 / 已掌握 30 天 / 稍后 1 天内不再推荐），
+  写入 `feed_feedback.jsonl`；dailyFeed 应用抑制并在提示行显示「已跳过 N 条」
+- 推荐页每张学习卡显示理由 + 「不相关 / 已掌握 / 稍后」按钮，点击即持久化并刷新
+- 新增 scripts/smoke-feed.mjs（理由字段、三种反馈抑制、校验与落盘），npm test 共 17 用例
+- 桌面实测：推荐页 v1.30.0 显示「推荐理由：掌握度 43%（低于 70% 提醒线）…」与反馈按钮
+
+## 1.29.0 — 2026-12-02（P1-1 StudyEvent 统一事件 + 指标口径）
+
+- 新增 `events.jsonl` 统一学习事件（StudyEvent 最小模型）：eventId / action / subjectId / knowledgePointId /
+  entityType / entityId / occurredAt / durationMs / result / confidence / source；`GET|POST /events`、工具 `study_events`（40 工具）
+- 各模块动作接入事件：错题复习（review.complete）、背词（word.review）、打字（typing.session）、
+  测评登记（assessment.add）、试卷批改（assessment.grade）、计划任务完成/重开（plan.task.complete/reopen）、资料登记（resource.add）
+- 总览接口新增「指标口径」：掌握度（公式/样本/窗口/分级）、达成率、到期定义、事件统计，全部可在页面查看
+- 总览页新增「指标口径（可解释）」卡片 + 近 7 天事件统计（按 action 计数）
+- 新增 scripts/smoke-events.mjs（5 类动作写事件、字段完整性、直接记录与 missing-action、过滤/汇总/30 天窗口、总览口径），npm test 共 16 用例
+
+## 1.28.1 — 2026-12-02（题库编辑 UI + 桌面 E2E 补验）
+
+- 题库页新增「编辑」按钮与版本徽标（v1 / v2 …）：编辑表单（题干/选项/答案/知识点/难度/解析）经 `POST /questions/edit` 保存为新版本；
+  内容变化后提示「内容审核已重置为未审核」；只提交有变化的字段，无变化不会生成版本
+- 桌面 E2E 补验（dsh-desktop-sidecar 驱动，隔离测试数据）：
+  - E19 编辑题目→v2→刷新持久化→清理：通过（截图记录）
+  - E12 试卷预览：最新英语卷显示 4 篇阅读材料块 + 20 条「答案依据：第 N 段「原句」（理由）」+ 双审核状态；旧卷保持原快照（无证据行，符合不可变快照设计）
+- 观察记录：桌面上第三方悬浮宠物插件会遮挡表格右下角按钮（不影响 API 与数据；验收时已挪开宠物完成操作）
+
+## 1.28.0 — 2026-12-02（P0-4 阅读文章独立模型 + 答案证据）
+
+- 新增 `passages.jsonl` 文章库：id / version / 正文 / wordCount / paraCount / paragraphMap（按空行分段）/ sourceMeta / status；
+  `GET|POST /passages`、工具 `study_passage_add`（39 个工具）
+- 题目新增 `passageId` + `evidence{paragraph, quote, reasoning}`；入库与编辑校验：文章必须存在（unknown-passage）、
+  证据必填（missing-evidence）、证据原句必须出现在文章中（evidence-mismatch）
+- 内容审核门禁：带独立文章的阅读题缺少证据时不得标记「已审核」
+- 预览与 Word 每题显示「答案依据：第 N 段「原句」（理由）」
+- 迁移：20 道英语阅读挂到 4 篇文章并补齐 20 条证据（迁移前备份 `questions.jsonl.bak-passage-migrate-*`，题目升 v2 且留 edit 历史）
+- 新增 scripts/smoke-passage.mjs（文章分段/去重/三类负向/审核放行/组卷证据渲染），npm test 共 15 用例
+- 实测：宿主 1.28.0；英语单科卷 46 题/150 分/0 缺口，预览与 Word 各 20 条答案依据、4 篇阅读材料
+
+## 1.27.0 — 2026-12-02（P0-3 题目版本 + 不可变卷快照）
+
+- 题目新增 `version` 字段：新题 v1；`POST /questions/edit` 编辑生成新版本（白名单字段：题干/选项/答案/解析/材料/知识点/难度/分值）
+- 内容变化（题干/选项/答案/解析/材料/题型）自动把内容审核重置为未审核；来源/审核/核验字段禁止经编辑接口修改（400 immutable-field）
+- 新增 `question_history.jsonl` 变更历史：create / edit / review / verify-source 全部留痕（含前值/新值/操作者/时间）
+- 不可变卷快照：题库组卷（kind=bank）也保存 sections 快照 + questionVersions；编辑题库后历史卷题面与答案不变（蓝图卷同样记录 questionVersions）
+- 新工具 `study_question_edit`（38 个工具）；`GET /dsh-study/api/questions` 返回含 version
+- 新增 scripts/smoke-version.mjs（版本递增/审核重置/字段保护/无变化拒绝/快照不可变/历史留痕/蓝图卷版本记录），npm test 共 14 用例
+
 ## 1.26.1 — 2026-12-02（桌面 E2E 修复：刷新联动；E01–E16 验证通过）
 
 - 修复：顶部「刷新」按钮此前不联动题库/试卷/资料三个页签（`QuestionsTab`/`PapersTab`/`ResourcesTab`
