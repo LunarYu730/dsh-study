@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.52.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.53.0-006FEE) ![tools](https://img.shields.io/badge/tools-53-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 
@@ -104,8 +104,8 @@ lib/tools.js       会话工具定义
 lib/blueprints.js  考纲蓝图配置（院校/专业/年份/考纲版本/来源依据）
 lib/session.js     把记录导入成新的 DSH 会话
 lib/docx.js        零依赖 DOCX + ZIP 写入/读取器
-client-src/boot.js 页面源模板（共享外壳 + StudyPage，构建入口）
-client-src/parts/  12 个页面片段（练习/题库/试卷/计划/单词/测评/推荐/冲刺/打字/资料/设置/总览）
+client-src/boot.js 页面源模板（共享工具/样式/注册 + StudyPage 壳，构建入口）
+client-src/parts/  20 个页面/组件片段（12 个页签 + 错题详情/裁题/页头/ProfileBar/StudyPage 等）
 client.js          页面（由 client-src 构建生成，13 个页签，HeroUI 风格）
 SPEC.md            需求与验收口径（先读这个）
 audit/             整改评估任务书与浏览器 E2E 验收清单

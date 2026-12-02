@@ -24,6 +24,8 @@ const outputPath = path.join(root, 'client.js')
 /** 生成 client.js 文本（不写盘）。 */
 export function generateClient () {
   let text = fs.readFileSync(bootPath, 'utf8')
+  // 保持与 boot 相同的文件尾换行状态，避免拆分本身改变 client.js 字节
+  const trailingNewline = text.endsWith('\n')
   const names = fs.readdirSync(partsDir)
     .filter(name => name.endsWith('.js'))
     .map(name => path.basename(name, '.js'))
@@ -37,6 +39,7 @@ export function generateClient () {
   }
   const unresolved = text.match(/\[\[PART:[a-z0-9-]+\]\]/g)
   if (unresolved) throw new Error('有片段标记没有对应文件：' + unresolved.join(', '))
+  if (!trailingNewline && text.endsWith('\n')) text = text.slice(0, -1)
   return text
 }
 

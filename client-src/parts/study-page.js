@@ -1,0 +1,398 @@
+    function StudyPage () {
+      const [health, setHealth] = useState(null)
+      const [list, setList] = useState(null)
+      const [error, setError] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [mounted, setMounted] = useState(null)
+      const [roundTrip, setRoundTrip] = useState(null)
+      const [query, setQuery] = useState('')
+      const [appliedQuery, setAppliedQuery] = useState('')
+      const [subject, setSubject] = useState('')
+      const [statusFilter, setStatusFilter] = useState('')
+      const [selected, setSelected] = useState(null)
+      const [notice, setNotice] = useState('')
+      const [tab, setTab] = useState('overview')
+      const [refreshKey, setRefreshKey] = useState(0)
+      const [l2Tried, setL2Tried] = useState({})
+
+      const load = useCallback(async (nextQuery, nextSubject, nextStatus) => {
+        setBusy(true)
+        setError(null)
+        const startedAt = Date.now()
+        const q = nextQuery === undefined ? appliedQuery : nextQuery
+        const s = nextSubject === undefined ? subject : nextSubject
+        const st = nextStatus === undefined ? statusFilter : nextStatus
+        try {
+          const nextHealth = await getJson(API + '/health')
+          setHealth(nextHealth)
+          setRoundTrip(Date.now() - startedAt)
+          setRefreshKey(key => key + 1)
+          if (q !== '') {
+            const found = await getJson(API + '/mistakes/search?limit=20&q=' + encodeURIComponent(q) + (s ? '&subject=' + encodeURIComponent(s) : ''))
+            // 已拆页的整页记录不再出现在搜索结果里：它的每道题都是独立记录
+            const hits = found.items.filter(item => !item.splitAt)
+            setList({ items: hits, total: hits.length, search: true })
+          } else {
+            const rows = await getJson(API + '/mistakes?limit=100&hideSplit=1' + (s ? '&subject=' + encodeURIComponent(s) : '') + (st ? '&status=' + encodeURIComponent(st) : ''))
+            setList(rows)
+          }
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }, [appliedQuery, subject, statusFilter])
+
+      useEffect(() => {
+        let alive = true
+        load('', '')
+        postJson(API + '/client/mount', {
+          slot: 'main',
+          userAgent: typeof navigator === 'undefined' ? '' : String(navigator.userAgent || '').slice(0, 180),
+        })
+          .then(result => { if (alive) setMounted(result) })
+          .catch(() => {})
+        return () => { alive = false }
+      }, [])
+
+      const runSearch = () => {
+        setAppliedQuery(query)
+        setNotice(query === '' ? '' : '搜索：' + query)
+        load(query, subject)
+      }
+
+      const changeSubject = (value) => {
+        setSubject(value)
+        load(appliedQuery, value)
+      }
+
+      const review = async (item) => {
+        try {
+          const result = await postJson(API + '/mistakes/review', { id: item.id })
+          setNotice('已推进到第 ' + result.stage + ' 轮，下次 ' + result.nextAt)
+          if (selected && selected.id === item.id) setSelected(result.item)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const resetReview = async (item) => {
+        try {
+          const result = await postJson(API + '/mistakes/review', { id: item.id, reset: true })
+          setNotice('复习已归零：第 ' + result.stage + ' 轮，下次 ' + result.nextAt)
+          setSelected(result.item)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const save = async (item, patch) => {
+        try {
+          const result = await postJson(API + '/mistakes/update', { id: item.id, ...patch })
+          setNotice('已保存：' + item.id)
+          setSelected(result.item)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
+      const [mistakesView, setMistakesView] = useState('board')
+      // 中英切换：字典从 /locale 取，缺键回落中文
+      const [lang, setLang] = useState(() => {
+        try { return localStorage.getItem('dsh-study-lang') || 'zh' } catch { return 'zh' }
+      })
+      const [dict, setDict] = useState({})
+      useEffect(() => {
+        let alive = true
+        getJson(API + '/locale?lang=' + encodeURIComponent(lang))
+          .then(result => { if (alive) setDict(result.dict || {}) })
+          .catch(() => { if (alive) setDict({}) })
+        try { localStorage.setItem('dsh-study-lang', lang) } catch { /* 隐私模式忽略 */ }
+        return () => { alive = false }
+      }, [lang])
+      const t = (key, fallback) => (dict && dict[key]) || fallback
+
+      const tabButton = (key, label) => h('button', {
+        key,
+        style: {
+          border: '1px solid transparent',
+          background: tab === key ? '#fff' : 'transparent',
+          color: tab === key ? '#11181C' : 'var(--hero-muted, #71717a)',
+          borderRadius: 10,
+          padding: '8px 12px',
+          width: '100%',
+          textAlign: 'left',
+          justifyContent: 'flex-start',
+          fontSize: 13,
+          fontWeight: tab === key ? 600 : 500,
+          cursor: 'pointer',
+          boxShadow: tab === key ? '0 1px 2px rgba(0,0,0,.08), 0 2px 6px rgba(17,17,17,.06)' : 'none',
+          transition: 'background .15s ease, color .15s ease',
+        },
+        onClick: () => setTab(key),
+      }, label)
+
+      // 详情打开时按需生成 L2 + 缩略图（用浏览器画布编码，宿主只负责落盘）
+      const ensureL2 = async (item) => {
+        if (!item || item.l2 || l2Tried[item.id]) return
+        setL2Tried(prev => ({ ...prev, [item.id]: true }))
+        try {
+          await makeVariants(item)
+          setNotice('已生成 L2 题图与缩略图：' + item.id)
+          await load()
+        } catch (err) {
+          setNotice('L2 生成跳过：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
+      const openInSession = async (kind, id, mode) => {
+        try {
+          const result = await postJson(API + '/session/import', { kind, id, mode })
+          setNotice(result.line)
+          // 讲透/引导：等模型回复落盘后，把讲解回写到错题解析里（联网靠会话，回写靠这里）
+          if (kind === 'mistakes' && id) {
+            let written = false
+            for (let attempt = 0; attempt < 40 && !written; attempt += 1) {
+              await new Promise(resolve => setTimeout(resolve, 3000))
+              try {
+                const latest = await getJson(API + '/session/latest?id=' + encodeURIComponent(result.sessionId))
+                if (latest.reply && latest.reply.length > 40) {
+                  const baseItem = selected && selected.id === id ? selected : null
+                  const base = baseItem && baseItem.analysis ? String(baseItem.analysis) : ''
+                  const merged = (base ? base + '\n\n' : '') + '【AI 讲解】\n' + latest.reply.slice(0, 4000)
+                  await postJson(API + '/mistakes/update', { id, analysis: merged })
+                  setNotice('已把 AI 讲解写回这条错题（约 ' + latest.reply.length + ' 字）')
+                  await load()
+                  written = true
+                }
+              } catch { /* 还没生成好，继续等 */ }
+            }
+            if (!written) setNotice('讲解已生成在会话里，但还没落盘；稍后到会话里查看，或重试一次')
+          }
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const removeRecord = async (kind, id) => {
+        try {
+          const result = await postJson(API + '/remove', { kind, id })
+          setNotice(result.line)
+          setSelected(null)
+          await load()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const splitFromPanel = async (newId) => {
+        setNotice(newId ? '已拆出 ' + newId + '，可以点它继续编辑题干' : '已拆分')
+        setSelected(null)
+        await load()
+        if (newId) setTab('mistakes')
+      }
+
+      const counts = health && health.mistakes ? health.mistakes : { total: 0, bySubject: {}, byStatus: {}, dueReview: 0 }
+      const subjectText = useMemo(() => {
+        const entries = Object.entries(counts.bySubject || {})
+        return entries.length === 0 ? '—' : entries.map(([key, value]) => key + ' ' + value).join(' · ')
+      }, [counts.bySubject])
+
+      return h('div', { className: 'dsh-study-root', style: styles.shell },
+        h('style', null, PAGE_CSS),
+        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, rgba(0,111,238,.10), transparent 62%), radial-gradient(900px 420px at 96% 0%, rgba(23,201,100,.10), transparent 60%), #f7f8fa', borderRadius: 20, padding: 16 } },
+        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', backdropFilter: 'blur(10px)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+          h('div', { style: { padding: '0 8px 8px' } },
+            h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
+            h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 } },
+          tabButton('overview', t('tab.overview', '总览')),
+          tabButton('feed', t('tab.feed', '推荐')),
+          tabButton('sprint', t('tab.sprint', '冲刺')),
+          tabButton('mistakes', t('tab.mistakes', '错题')),
+          tabButton('assessments', t('tab.assessments', '测评')),
+          tabButton('papers', t('tab.papers', '试卷')),
+          tabButton('plan', t('tab.plan', '计划')),
+          tabButton('words', t('tab.words', '单词')),
+          tabButton('resources', t('tab.resources', '资料')),
+          tabButton('bank', t('tab.bank', '题库')),
+          tabButton('practice', '练习'),
+            tabButton('typing', t('tab.typing', '打字')),
+            tabButton('settings', '设置'))),
+          h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
+            h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
+            h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+              h(ProfileBar, { busy, onRefresh: () => load() }),
+              h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
+                [['zh', '中文'], ['en', 'English']].map(pair => h('button', {
+                  key: pair[0],
+                  style: {
+                    border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
+                    background: lang === pair[0] ? '#fff' : 'transparent',
+                    color: lang === pair[0] ? '#11181C' : 'var(--hero-muted, #71717a)',
+                    fontWeight: lang === pair[0] ? 600 : 500,
+                    boxShadow: lang === pair[0] ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
+                  },
+                  onClick: () => setLang(pair[0]),
+                }, pair[1])))),
+            h('div', { style: { height: 10 } }),
+        h('div', { style: { display: tab === 'overview' ? 'block' : 'none' } },
+          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
+        h('div', { style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
+        h('div', { style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
+        h('div', { style: { display: tab === 'mistakes' ? 'block' : 'none' } },
+        error ? h('div', { style: { ...styles.error, marginTop: 12 } }, 'API 不可用：' + error) : null,
+        h('div', { style: styles.row },
+          h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
+          h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
+          h(Stat, { label: '按科目', value: subjectText }),
+          h(Stat, { label: '待识别', value: String((counts.byStatus && counts.byStatus.pending) || 0) }),
+          h(Stat, {
+            label: '页面挂载 beacon', value: mounted ? '已上报' : '未上报',
+            hint: mounted ? '第 ' + mounted.count + ' 次 · ' + fmtTime(mounted.at) : 'POST /client/mount',
+          })),
+        h('div', { style: styles.toolbar },
+          h('input', {
+            style: styles.input, placeholder: '搜索题干 / 知识点（回车）', value: query,
+            onChange: (event) => setQuery(event.target.value),
+            onKeyDown: (event) => { if (event.key === 'Enter') runSearch() },
+          }),
+          h('button', { style: styles.buttonPrimary, onClick: runSearch }, '搜索'),
+          appliedQuery !== '' ? h('button', { style: styles.button, onClick: () => { setQuery(''); setAppliedQuery(''); setNotice(''); load('', subject) } }, '清空') : null,
+          h('select', { style: styles.select, value: subject, onChange: (event) => changeSubject(event.target.value) },
+            h('option', { value: '' }, '全部科目'),
+            ((health && health.subjects) || []).map(s => h('option', { key: s.key, value: s.key }, s.name))),
+          h('label', { style: { display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 } },
+            h('input', {
+              type: 'checkbox',
+              checked: statusFilter === 'pending',
+              // 原生 checkbox 在深色主题里是黑块；这里自己画白底方块
+              style: {
+                appearance: 'none', WebkitAppearance: 'none', width: 15, height: 15, margin: 0,
+                borderRadius: 4, cursor: 'pointer',
+                border: '1px solid ' + (statusFilter === 'pending' ? '#1f6feb' : '#9aa4b2'),
+                background: statusFilter === 'pending' ? '#1f6feb' : '#fff',
+                boxShadow: statusFilter === 'pending' ? 'inset 0 0 0 3px #fff' : 'none',
+              },
+              onChange: (event) => {
+                const value = event.target.checked ? 'pending' : ''
+                setStatusFilter(value)
+                load(appliedQuery, subject, value)
+              },
+            }),
+            '只看待确认'),
+          h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
+          h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
+            ['board', 'list'].map(kind => h('button', {
+              key: kind,
+              style: {
+                border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
+                background: mistakesView === kind ? '#fff' : 'transparent',
+                color: mistakesView === kind ? '#11181C' : 'var(--hero-muted, #71717a)',
+                fontWeight: mistakesView === kind ? 600 : 500,
+                boxShadow: mistakesView === kind ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
+              },
+              onClick: () => setMistakesView(kind),
+            }, kind === 'board' ? '看板' : '列表'))),
+
+          h('span', { style: styles.muted }, roundTrip === null ? '' : 'health ' + roundTrip + ' ms' + (health ? ' · v' + health.version : ''))),
+        notice ? h('div', { style: { ...styles.muted, marginBottom: 6 } }, notice) : null,
+        h('div', { style: styles.section },
+          h('div', { style: styles.sectionTitle }, appliedQuery === '' ? '错题（最近 100 条）' : '搜索结果（' + ((list && list.items) || []).length + ' 条）'),
+          h('div', { style: styles.legend },
+            '判定口径：老师判错 = 图上有红叉或订正笔迹（就是这题你做错了，信老师）；AI 判错 = 图上没标记但我独立算出来和你不一样；做对 = 没标记且和我一致（默认不入错题本）；待确认 = 字迹或答案读不准；空白·不会 = 空着不会，入库时必须配解析。点任意一行看详情。'),
+          !list || list.items.length === 0
+            ? h('div', { style: styles.empty },
+              appliedQuery !== '' ? '没搜到。换个关键词，或清空搜索看全部。'
+                : '还没有逐题记录。流程：会话读页面图 → 按题框出裁题区 → POST /dsh-study/api/mistakes/split 生成逐题记录 → 回显确认。')
+            : mistakesView === 'board'
+              ? h('div', { className: 'dsh-board' }, (() => {
+                const items = (list && list.items) || []
+                const today = new Date().toLocaleDateString('sv')
+                const bucketOf = (item) => item.status === 'pending' ? 'todo' : (item.review && item.review.nextAt && item.review.nextAt <= today ? 'due' : 'done')
+                const columns = [
+                  { key: 'todo', title: '待确认', hint: '还没回显或没确认入库' },
+                  { key: 'due', title: '待复习', hint: '复习到期了' },
+                  { key: 'done', title: '已完成', hint: '已入库，未到期' },
+                ]
+                const subjName = (key) => {
+                  const found = ((health && health.subjects) || []).find(entry => entry.key === key)
+                  return found ? found.name : (key || '—')
+                }
+                return columns.map(col => {
+                  const columnItems = items.filter(item => bucketOf(item) === col.key)
+                  return h('div', { key: col.key, style: { background: 'var(--hero-surface, #f4f4f5)', borderRadius: 16, padding: 12, minHeight: 140 } },
+                    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, padding: '0 2px' } },
+                      h('span', { style: { fontWeight: 650, fontSize: 13 } }, col.title),
+                      h('span', { style: { fontSize: 12, color: 'var(--hero-muted, #71717a)' } }, String(columnItems.length))),
+                    h('div', { style: { display: 'grid', gap: 8 } },
+                      columnItems.length === 0
+                        ? h('div', { style: { fontSize: 12, color: 'var(--hero-muted, #71717a)', padding: '10px 2px' } }, col.hint)
+                        : columnItems.map(item => h('div', {
+                          key: item.id,
+                          className: 'dsh-board-card',
+                          onClick: () => setSelected(item),
+                          style: {
+                            background: '#fff', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
+                            borderRadius: 12, padding: '10px 12px', cursor: 'pointer',
+                            boxShadow: '0 1px 2px rgba(0,0,0,.04)',
+                          },
+                        },
+                        h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
+                          h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: '#006FEE' } }, subjName(item.subject)),
+                          h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || '#71717a' } }, VERDICT_TEXT[item.verdict] || '待确认')),
+                        h('div', {
+                          style: {
+                            fontSize: 13, lineHeight: 1.5, color: 'var(--hero-text, #11181C)',
+                            display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                          },
+                        }, item.stem || '（只有题图）'),
+                        h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 6 } },
+                          item.crop ? '已拆题' : '整页', ' · ',
+                          item.review && item.review.nextAt ? '下次 ' + item.review.nextAt : '未安排复习')))
+                    ))
+                })
+              })())
+              : h('div', { style: { overflowX: 'auto' } },
+              h('table', { style: { ...styles.table, minWidth: 560 } },
+                h('thead', null, h('tr', null,
+                  h('th', { style: styles.th }, '题图'),
+                  h('th', { style: styles.th }, '题目'),
+                  h('th', { style: styles.th }, '判定'),
+                  h('th', { style: styles.th }, '复习'),
+                  h('th', { style: styles.th }, '入库时间'))),
+                h('tbody', null, list.items.map(item => h(MistakeRow, {
+                  key: item.id, item, onOpen: setSelected, onReview: review,
+                })))))),
+        health && health.hostsSeen && health.hostsSeen.length > 0
+          ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
+          : null),
+        h('div', { style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
+        h('div', { style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
+        h('div', { style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
+        h('div', { style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
+        h('div', { style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
+        h('div', { style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
+        selected
+          ? h('div', {
+            style: {
+              position: 'fixed', top: 56, left: 236, right: 0, bottom: 0, zIndex: 60,
+              background: '#f4f5f7', overflowY: 'auto', padding: '18px 22px 48px',
+            },
+          },
+          h('div', {
+            style: {
+              maxWidth: 900, margin: '0 auto', background: 'var(--hero-content, #fff)',
+              borderRadius: 16, padding: '18px 22px 28px', boxShadow: '0 1px 3px rgba(17,17,17,.06)',
+            },
+          }, h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord })))
+          : null))
+    }
+

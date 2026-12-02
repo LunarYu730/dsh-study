@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.53.0 — 2026-12-03（P3-1：错题组件与 StudyPage 拆出，boot 降至 17KB）
+
+- 再把 8 个组件/页面拆入 `client-src/parts/`：`CropImg`、`reviewText`、`MistakeRow`、`CropPicker`、`DetailPanel`、`ProfileBar`、`StudyPage`、`PanelIcon`
+- 片段总数 **20 个**；`client-src/boot.js` 从 71KB 降到 **17KB**，只剩共享工具（api/fmtTime/confirmThen）、常量与样式、SectionTitle/PageHeader、图片/发音辅助、注册逻辑
+- 构建修正：保留 boot 的文件尾换行状态，并处理最后一个片段在文件末尾时多出的空行，拆分前后 `client.js` 仍**逐字节一致**（255,724 字节）
+- 测试：`npm test` 36 项全绿（client-src 一致性断言继续生效）
+
 ## 1.52.0 — 2026-12-03（P3-1：12 个页签全部拆出 boot）
 
 - 页面源继续拆分：`总览/测评/试卷/计划/单词/冲刺/推荐/打字/题库/资料/设置` 共 11 个页签移入 `client-src/parts/`，加上此前的「练习」共 **12 个片段**
