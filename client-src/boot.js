@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.67.0'
+const CLIENT_VERSION = '1.69.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -517,6 +517,7 @@ const CLIENT_VERSION = '1.67.0'
     // [[PART:profile-bar]]
     // [[PART:settings]]
     // [[PART:command-palette]]
+    // [[PART:import-center]]
     // [[PART:today]]
     // [[PART:study-page]]
     // [[PART:panel-icon]]

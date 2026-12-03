@@ -272,6 +272,11 @@
               h(ProfileBar, { busy, onRefresh: () => load() }),
               h('button', {
                 style: { ...styles.button, padding: '4px 12px', fontSize: 12 },
+                title: '导入资料 / 词表 / 题目 / 错题图片',
+                onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:import')) },
+              }, '导入'),
+              h('button', {
+                style: { ...styles.button, padding: '4px 12px', fontSize: 12 },
                 title: '打开命令面板（Ctrl/⌘+K）',
                 onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:command')) },
               }, '⌘K 命令'),
@@ -432,6 +437,7 @@
         tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
         h(ToastHost),
         h(CommandPalette, { onNavigate: goTab }),
+        h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
         selected
           ? h('div', {
             style: {

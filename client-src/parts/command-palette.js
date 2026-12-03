@@ -106,6 +106,7 @@
           { id: 'act:mistakes', label: '添加错题（导入图片）', hint: '动作', keywords: 'mistake add import 错题 图片', run: go('mistakes') },
           { id: 'act:resources', label: '导入资料', hint: '动作', keywords: 'resource import 资料 登记', run: go('resources') },
           { id: 'act:assessments', label: '记录测评', hint: '动作', keywords: 'assessment 测评 录分', run: go('assessments') },
+          { id: 'act:import', label: '导入中心（多文件）', hint: '动作', keywords: 'import 导入 资料 词表 题目 图片', run: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:import')) } },
           { id: 'act:help', label: '键盘快捷键', hint: '帮助', keywords: 'help shortcut 键盘 快捷键 帮助', run: () => setHelpOpen(true) },
         ]
       }, [navigate])
