@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.61.0'
+const CLIENT_VERSION = '1.62.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -448,6 +448,7 @@ const CLIENT_VERSION = '1.61.0'
           rightAnswer: item.rightAnswer || '',
           analysis: item.analysis || '',
           point: item.point || '',
+          sourceNote: (item.source && item.source.note) || '',
           verdict: item.verdict || 'uncertain',
           type: item.type || '',
           errorReason: item.errorReason || '',
@@ -502,6 +503,7 @@ const CLIENT_VERSION = '1.61.0'
             editor('正确答案', 'rightAnswer', true),
             editor('解析', 'analysis', true),
             editor('知识点', 'point', false),
+            editor('来源说明', 'sourceNote', false),
             chooser('判定', 'verdict', VERDICT_OPTIONS, (value) => VERDICT_TEXT[value] || value),
             chooser('题型', 'type', TYPE_OPTIONS, (value) => TYPE_TEXT[value] || value),
             chooser('错误原因', 'errorReason', ERROR_OPTIONS, (value) => ERROR_TEXT[value] || value),
@@ -515,6 +517,7 @@ const CLIENT_VERSION = '1.61.0'
               field('正确答案', item.rightAnswer),
               field('解析', item.analysis),
               field('知识点', item.point),
+              field('来源说明', item.source && item.source.note), 
               field('题型', item.type ? (TYPE_TEXT[item.type] || item.type) : null),
               field('错误原因', item.errorReason ? (ERROR_TEXT[item.errorReason] || item.errorReason) : null),
               field('空白类型', item.subtype ? (SUBTYPE_TEXT[item.subtype] || item.subtype) : null),
