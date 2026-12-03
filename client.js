@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.78.0'
+const CLIENT_VERSION = '1.79.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -4475,6 +4475,7 @@ const CLIENT_VERSION = '1.78.0'
         const go = (tab, payload) => () => { if (typeof navigate === 'function') navigate(tab, payload || null) }
         return [
           { id: 'nav:overview', label: '总览', hint: '页面', keywords: 'overview 首页 指标', run: go('overview') },
+          { id: 'nav:inbox', label: '收件箱', hint: '页面', keywords: 'inbox 收件箱 待办 聚合', run: go('inbox') },
           { id: 'nav:feed', label: '推荐', hint: '页面', keywords: 'feed 推荐 快讯', run: go('feed') },
           { id: 'nav:sprint', label: '冲刺', hint: '页面', keywords: 'sprint 冲刺 计时', run: go('sprint') },
           { id: 'nav:plan', label: '计划', hint: '页面', keywords: 'plan 计划 周计划', run: go('plan') },
@@ -5198,6 +5199,67 @@ const CLIENT_VERSION = '1.78.0'
               : [h('button', { key: 'back', style: styles.button, onClick: () => setStep(0) }, '上一步'),
                 h('button', { key: 'save', style: styles.buttonPrimary, disabled: busy, onClick: submit }, busy ? '保存中…' : '保存')])))
     }
+    // ── 收件箱（ROI 4 · P1 轻量版：统一聚合待办入口，不做完整 GTD）──────────
+    function InboxTab (props) {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState(null)
+      const [busy, setBusy] = useState(false)
+
+      const load = useCallback(async () => {
+        setBusy(true)
+        try {
+          const result = await getJson(API + '/inbox')
+          setData(result)
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }, [])
+
+      useEffect(() => { load() }, [load, props.refreshKey])
+
+      const go = (tab) => { if (typeof props.onGoTab === 'function' && tab) props.onGoTab(tab) }
+      // 例：错题题干 / 计划 label / 资料标题，最多 3 条，多了就用「 · 」连起来
+      const sampleLine = (item) => {
+        const samples = Array.isArray(item.samples) ? item.samples : []
+        if (samples.length === 0) return ''
+        return samples
+          .map(sample => String((sample && (sample.stem || sample.label || sample.title)) || '').trim())
+          .filter(Boolean)
+          .join(' · ')
+      }
+
+      if (error) return h(ErrorBlock, { text: '收件箱接口出错：' + error, onRetry: load })
+      if (!data) return h(LoadingBlock, { label: '正在汇总收件箱…' })
+
+      const items = data.items || []
+
+      return h('div', null,
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 4 } },
+          h('div', null,
+            h('h2', { style: { margin: 0, fontSize: 22, fontWeight: 760, letterSpacing: -0.3 } }, '收件箱'),
+            h('div', { style: { ...styles.muted, marginTop: 2 } }, '聚合待确认/到期/计划逾期/新资料/门槛，一键跳过去处理')),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' }, title: '待处理类别与总数' }, data.line || ''),
+            h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
+
+        items.length === 0
+          ? h(EmptyBlock, { text: '收件箱清空', hint: '按计划推进即可，有新待办会自动出现在这里' })
+          : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 } },
+            items.map(item => h('div', {
+              key: item.id,
+              style: { ...styles.section, marginTop: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
+            },
+            h('div', { style: { flex: '1 1 320px', minWidth: 220 } },
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                h('span', { style: { fontSize: 15, fontWeight: 650 } }, item.title),
+                h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '待处理数量' }, String(item.count))),
+              h('div', { style: { ...styles.muted, marginTop: 2 } }, item.detail || ''),
+              sampleLine(item) ? h('div', { style: { ...styles.muted, marginTop: 3, opacity: 0.72 } }, '例：' + sampleLine(item)) : null),
+            h('button', { style: { ...styles.button, whiteSpace: 'nowrap' }, onClick: () => go(item.tab) }, item.action || '前往')))))
+    }
     function StudyPage () {
       const [health, setHealth] = useState(null)
       const [list, setList] = useState(null)
@@ -5430,7 +5492,7 @@ const CLIENT_VERSION = '1.78.0'
       }, [lang])
       const t = (key, fallback) => (dict && dict[key]) || fallback
 
-      const TAB_KEYS = ['today', 'overview', 'feed', 'sprint', 'mistakes', 'assessments', 'papers', 'plan', 'words', 'resources', 'bank', 'practice', 'typing', 'settings']
+      const TAB_KEYS = ['today', 'inbox', 'overview', 'feed', 'sprint', 'mistakes', 'assessments', 'papers', 'plan', 'words', 'resources', 'bank', 'practice', 'typing', 'settings']
       const focusTab = (key) => {
         setTab(key)
         if (typeof document === 'undefined') return
@@ -5554,7 +5616,7 @@ const CLIENT_VERSION = '1.78.0'
       }, [counts.bySubject])
 
       const navGroups = [
-        ['今日', [['today', t('tab.today', '今天')], ['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
+        ['今日', [['today', t('tab.today', '今天')], ['inbox', '收件箱'], ['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
         ['学习', [['plan', t('tab.plan', '计划')], ['words', t('tab.words', '单词')], ['practice', '练习'], ['typing', t('tab.typing', '打字')]]],
         ['题目', [['mistakes', t('tab.mistakes', '错题')], ['bank', t('tab.bank', '题库')], ['resources', t('tab.resources', '资料')]]],
         ['测试', [['assessments', t('tab.assessments', '测评')], ['papers', t('tab.papers', '试卷')]]],
@@ -5617,6 +5679,7 @@ const CLIENT_VERSION = '1.78.0'
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
         keepPanel('today', h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] }))),
+        keepPanel('inbox', h('div', { id: 'dsh-study-panel-inbox', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-inbox' }, h(InboxTab, { refreshKey, onGoTab: (key) => setTab(key) }))),
         keepPanel('overview', h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t }))),
         keepPanel('feed', h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) }))),

@@ -90,6 +90,7 @@
         const go = (tab, payload) => () => { if (typeof navigate === 'function') navigate(tab, payload || null) }
         return [
           { id: 'nav:overview', label: '总览', hint: '页面', keywords: 'overview 首页 指标', run: go('overview') },
+          { id: 'nav:inbox', label: '收件箱', hint: '页面', keywords: 'inbox 收件箱 待办 聚合', run: go('inbox') },
           { id: 'nav:feed', label: '推荐', hint: '页面', keywords: 'feed 推荐 快讯', run: go('feed') },
           { id: 'nav:sprint', label: '冲刺', hint: '页面', keywords: 'sprint 冲刺 计时', run: go('sprint') },
           { id: 'nav:plan', label: '计划', hint: '页面', keywords: 'plan 计划 周计划', run: go('plan') },

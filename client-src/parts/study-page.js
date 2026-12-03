@@ -230,7 +230,7 @@
       }, [lang])
       const t = (key, fallback) => (dict && dict[key]) || fallback
 
-      const TAB_KEYS = ['today', 'overview', 'feed', 'sprint', 'mistakes', 'assessments', 'papers', 'plan', 'words', 'resources', 'bank', 'practice', 'typing', 'settings']
+      const TAB_KEYS = ['today', 'inbox', 'overview', 'feed', 'sprint', 'mistakes', 'assessments', 'papers', 'plan', 'words', 'resources', 'bank', 'practice', 'typing', 'settings']
       const focusTab = (key) => {
         setTab(key)
         if (typeof document === 'undefined') return
@@ -354,7 +354,7 @@
       }, [counts.bySubject])
 
       const navGroups = [
-        ['今日', [['today', t('tab.today', '今天')], ['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
+        ['今日', [['today', t('tab.today', '今天')], ['inbox', '收件箱'], ['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
         ['学习', [['plan', t('tab.plan', '计划')], ['words', t('tab.words', '单词')], ['practice', '练习'], ['typing', t('tab.typing', '打字')]]],
         ['题目', [['mistakes', t('tab.mistakes', '错题')], ['bank', t('tab.bank', '题库')], ['resources', t('tab.resources', '资料')]]],
         ['测试', [['assessments', t('tab.assessments', '测评')], ['papers', t('tab.papers', '试卷')]]],
@@ -417,6 +417,7 @@
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
         keepPanel('today', h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] }))),
+        keepPanel('inbox', h('div', { id: 'dsh-study-panel-inbox', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-inbox' }, h(InboxTab, { refreshKey, onGoTab: (key) => setTab(key) }))),
         keepPanel('overview', h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t }))),
         keepPanel('feed', h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) }))),
