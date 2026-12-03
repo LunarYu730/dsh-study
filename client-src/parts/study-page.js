@@ -113,6 +113,22 @@
 
       // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
       const [mistakesView, setMistakesView] = useState('board')
+      const [mistakeSelect, setMistakeSelect] = useState(false)
+      const [mistakeSelected, setMistakeSelected] = useState([])
+      const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      const batchMistakes = async (action) => {
+        if (mistakeSelected.length === 0) return
+        try {
+          const result = await postJson(API + '/records/batch', { kind: 'mistakes', ids: mistakeSelected, action })
+          if (action === 'export') downloadJson('dsh-study-错题.json', result.items)
+          notify('success', result.line)
+          setMistakeSelected([])
+          setMistakeSelect(false)
+          await load(appliedQuery, subject, statusFilter)
+        } catch (err) {
+          notify('error', '批量操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       // 中英切换：字典从 /locale 取，缺键回落中文
       const [lang, setLang] = useState(() => {
         try { return localStorage.getItem('dsh-study-lang') || 'zh' } catch { return 'zh' }
@@ -342,6 +358,7 @@
             '只看待确认'),
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
           h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
+          h('button', { style: styles.button, onClick: () => { setMistakeSelect(!mistakeSelect); setMistakeSelected([]) } }, mistakeSelect ? '退出选择' : '选择'),
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -361,6 +378,20 @@
           h('div', { style: styles.sectionTitle }, appliedQuery === '' ? '错题（最近 100 条）' : '搜索结果（' + ((list && list.items) || []).length + ' 条）'),
           h('div', { style: styles.legend },
             '判定口径：老师判错 = 图上有红叉或订正笔迹（就是这题你做错了，信老师）；AI 判错 = 图上没标记但我独立算出来和你不一样；做对 = 没标记且和我一致（默认不入错题本）；待确认 = 字迹或答案读不准；空白·不会 = 空着不会，入库时必须配解析。点任意一行看详情。'),
+          mistakeSelect
+            ? h('div', {
+              style: {
+                display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8,
+                position: 'sticky', top: 0, zIndex: 6, padding: '6px 10px', borderRadius: 10,
+                background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border)', boxShadow: '0 2px 10px rgba(0,0,0,.08)',
+              },
+            },
+            h('span', { style: { ...styles.muted, marginRight: 4 } }, '已选 ' + mistakeSelected.length + ' 条'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => batchMistakes('mark') }, '标记已入库'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => batchMistakes('export') }, '导出选中'),
+            h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => { if (window.confirm('确定删除选中的 ' + mistakeSelected.length + ' 条错题？图片也会一起删除。')) batchMistakes('delete') } }, '删除选中'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => { setMistakeSelect(false); setMistakeSelected([]) } }, '取消'))
+            : null,
           !list || list.items.length === 0
             ? h('div', { style: styles.empty },
               appliedQuery !== '' ? '没搜到。换个关键词，或清空搜索看全部。'
@@ -391,7 +422,7 @@
                         : columnItems.map(item => h('div', {
                           key: item.id,
                           className: 'dsh-board-card',
-                          onClick: () => setSelected(item),
+                          onClick: () => (mistakeSelect ? toggleMistake(item.id) : setSelected(item)),
                           style: {
                             background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
                             borderRadius: 12, padding: '10px 12px', cursor: 'pointer',
@@ -399,6 +430,9 @@
                           },
                         },
                         h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
+                          mistakeSelect
+                            ? h('input', { type: 'checkbox', checked: mistakeSelected.includes(item.id), onChange: () => toggleMistake(item.id), onClick: event => event.stopPropagation() })
+                            : null,
                           h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: 'var(--hero-primary, #006FEE)' } }, subjName(item.subject)),
                           h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || 'var(--hero-muted, #71717a)' } }, VERDICT_TEXT[item.verdict] || '待确认')),
                         h('div', {
@@ -423,6 +457,7 @@
                   h('th', { style: styles.th }, '入库时间'))),
                 h('tbody', null, list.items.map(item => h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
+                  selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),
                 })))))),
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
@@ -440,6 +475,7 @@
         h(CommandPalette, { onNavigate: goTab }),
         h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
         h(RetestModal, { subjects: (health && health.subjects) || [], onGraded: () => load() }),
+        h(FocusMode),
         selected
           ? h('div', {
             style: {

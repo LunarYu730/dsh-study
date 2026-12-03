@@ -2,7 +2,13 @@
       const item = props.item
       const status = item.status || 'pending'
       const review = reviewText(item)
-      return h('tr', { style: { cursor: 'pointer' }, onClick: () => props.onOpen(item) },
+      const selectionMode = props.selectionMode === true
+      const selected = selectionMode && Array.isArray(props.selectedIds) && props.selectedIds.includes(item.id)
+      return h('tr', { style: { cursor: 'pointer' }, onClick: () => (selectionMode ? props.onToggle(item) : props.onOpen(item)) },
+        selectionMode
+          ? h('td', { style: { ...styles.td, width: 34 } },
+            h('input', { type: 'checkbox', checked: selected, onChange: () => props.onToggle(item) }))
+          : null,
         h('td', { style: { ...styles.td, width: 96 } }, h(CropImg, { item, size: 84 })),
         h('td', { style: styles.td },
           h('div', { style: { fontWeight: 600 } }, item.stem || '（未识别：等会话转录题干）'),

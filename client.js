@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.72.0'
+const CLIENT_VERSION = '1.73.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -362,7 +362,13 @@ const CLIENT_VERSION = '1.72.0'
       const item = props.item
       const status = item.status || 'pending'
       const review = reviewText(item)
-      return h('tr', { style: { cursor: 'pointer' }, onClick: () => props.onOpen(item) },
+      const selectionMode = props.selectionMode === true
+      const selected = selectionMode && Array.isArray(props.selectedIds) && props.selectedIds.includes(item.id)
+      return h('tr', { style: { cursor: 'pointer' }, onClick: () => (selectionMode ? props.onToggle(item) : props.onOpen(item)) },
+        selectionMode
+          ? h('td', { style: { ...styles.td, width: 34 } },
+            h('input', { type: 'checkbox', checked: selected, onChange: () => props.onToggle(item) }))
+          : null,
         h('td', { style: { ...styles.td, width: 96 } }, h(CropImg, { item, size: 84 })),
         h('td', { style: styles.td },
           h('div', { style: { fontWeight: 600 } }, item.stem || '（未识别：等会话转录题干）'),
@@ -4698,6 +4704,105 @@ const CLIENT_VERSION = '1.72.0'
                 error ? h('div', { style: styles.error }, error) : null)))
     }
 
+    // ── 专注模式（Phase 4）：全屏计时 + 单任务 ───────────────────
+    function FocusMode (props) {
+      const [open, setOpen] = useState(false)
+      const [task, setTask] = useState('')
+      const [minutes, setMinutes] = useState(25)
+      const [remaining, setRemaining] = useState(0)
+      const [running, setRunning] = useState(false)
+      const [done, setDone] = useState(false)
+      const [saved, setSaved] = useState(false)
+
+      const openPanel = useCallback(() => {
+        setOpen(true)
+        setTask('')
+        setMinutes(25)
+        setRemaining(0)
+        setRunning(false)
+        setDone(false)
+        setSaved(false)
+      }, [])
+
+      useEffect(() => {
+        const handler = () => openPanel()
+        window.addEventListener('dsh-study:focus', handler)
+        return () => window.removeEventListener('dsh-study:focus', handler)
+      }, [openPanel])
+
+      useEffect(() => {
+        if (!running) return undefined
+        const id = setInterval(() => setRemaining(prev => Math.max(0, prev - 1)), 1000)
+        return () => clearInterval(id)
+      }, [running])
+
+      const complete = async () => {
+        if (saved) return
+        setSaved(true)
+        try {
+          const result = await postJson(API + '/focus/complete', { minutes: Math.max(1, Math.round(Number(minutes) || 25)), task })
+          notify('success', result.line)
+        } catch (err) {
+          notify('error', '记录专注失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
+      useEffect(() => {
+        if (!open || !running || remaining !== 0) return
+        setRunning(false)
+        setDone(true)
+        complete()
+      }, [open, running, remaining])
+
+      if (!open) return null
+      const total = Math.max(1, Number(minutes) || 25) * 60
+      const elapsed = Math.max(0, total - remaining)
+      const mm = String(Math.floor(remaining / 60)).padStart(2, '0')
+      const ss = String(remaining % 60).padStart(2, '0')
+      const pct = Math.min(100, Math.round((elapsed / total) * 100))
+      const setup = remaining === 0 && !done
+
+      return h('div', {
+        style: {
+          position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(9, 12, 20, .72)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
+        },
+        role: 'dialog', 'aria-modal': 'true', 'aria-label': '专注模式',
+      },
+      h('div', {
+        style: {
+          width: 'min(560px, 100%)', borderRadius: 20, padding: '22px 24px 24px',
+          background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border)',
+          boxShadow: '0 20px 60px rgba(0,0,0,.35)',
+        },
+      },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+        h('div', { style: { fontSize: 15, fontWeight: 700 } }, '专注模式'),
+        h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setOpen(false) }, '关闭')),
+      h('div', { style: { fontSize: 13, color: 'var(--hero-muted, #71717a)', marginTop: 6 } }, '一次只做一件事；计时结束自动记一条学习事件。'),
+      setup
+        ? h('div', { style: { display: 'grid', gap: 10, marginTop: 14 } },
+          h(Input, { placeholder: '这一轮做什么（可空），如 复习原码/反码/补码', value: task, onChange: event => setTask(event.target.value) }),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+            [15, 25, 45, 60].map(value => h('button', {
+              key: value,
+              style: { ...(Number(minutes) === value ? styles.buttonPrimary : styles.button), padding: '4px 12px', fontSize: 12 },
+              onClick: () => setMinutes(value),
+            }, value + ' 分钟'))),
+          h('button', { style: { ...styles.buttonPrimary, marginTop: 4 }, onClick: () => { setRemaining(Math.max(1, Number(minutes) || 25) * 60); setRunning(true); setDone(false) } }, '开始专注'))
+        : h('div', { style: { display: 'grid', gap: 14, marginTop: 16, justifyItems: 'center' } },
+          h('div', { style: { fontSize: 56, fontWeight: 760, letterSpacing: 2, fontVariantNumeric: 'tabular-nums' } }, mm + ':' + ss),
+          h('div', { style: { width: '100%', height: 8, borderRadius: 999, background: 'var(--hero-surface, #f4f4f5)' } },
+            h('div', { style: { width: pct + '%', height: '100%', borderRadius: 999, background: 'var(--hero-primary)' } })),
+          task ? h('div', { style: { fontSize: 13, color: 'var(--hero-muted, #71717a)' } }, task) : null,
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' } },
+            running
+              ? h('button', { style: styles.button, onClick: () => setRunning(false) }, '暂停')
+              : h('button', { style: styles.buttonPrimary, onClick: () => setRunning(true), disabled: done }, done ? '已完成' : '继续'),
+            h('button', { style: styles.button, onClick: () => { setRemaining(0); setRunning(false); setDone(true); complete() } }, '提前完成'),
+            h('button', { style: styles.button, onClick: () => { setRemaining(0); setRunning(false); setDone(false); setMinutes(25) } }, '重新开始')))))
+    }
+
     // ── 今天（Phase 2 工作台：一屏回答「现在做什么」）──────────────
     function TodayTab (props) {
       const [data, setData] = useState(null)
@@ -4763,6 +4868,7 @@ const CLIENT_VERSION = '1.72.0'
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0)),
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '待办 ' + tasks.length),
             (data.progress && data.progress.skippedToday) ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' } }, '已跳过 ' + data.progress.skippedToday) : null,
+            h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus')) } }, '专注'),
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
 
         data.suggestion
@@ -5084,6 +5190,22 @@ const CLIENT_VERSION = '1.72.0'
 
       // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
       const [mistakesView, setMistakesView] = useState('board')
+      const [mistakeSelect, setMistakeSelect] = useState(false)
+      const [mistakeSelected, setMistakeSelected] = useState([])
+      const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      const batchMistakes = async (action) => {
+        if (mistakeSelected.length === 0) return
+        try {
+          const result = await postJson(API + '/records/batch', { kind: 'mistakes', ids: mistakeSelected, action })
+          if (action === 'export') downloadJson('dsh-study-错题.json', result.items)
+          notify('success', result.line)
+          setMistakeSelected([])
+          setMistakeSelect(false)
+          await load(appliedQuery, subject, statusFilter)
+        } catch (err) {
+          notify('error', '批量操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       // 中英切换：字典从 /locale 取，缺键回落中文
       const [lang, setLang] = useState(() => {
         try { return localStorage.getItem('dsh-study-lang') || 'zh' } catch { return 'zh' }
@@ -5313,6 +5435,7 @@ const CLIENT_VERSION = '1.72.0'
             '只看待确认'),
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
           h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
+          h('button', { style: styles.button, onClick: () => { setMistakeSelect(!mistakeSelect); setMistakeSelected([]) } }, mistakeSelect ? '退出选择' : '选择'),
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -5332,6 +5455,20 @@ const CLIENT_VERSION = '1.72.0'
           h('div', { style: styles.sectionTitle }, appliedQuery === '' ? '错题（最近 100 条）' : '搜索结果（' + ((list && list.items) || []).length + ' 条）'),
           h('div', { style: styles.legend },
             '判定口径：老师判错 = 图上有红叉或订正笔迹（就是这题你做错了，信老师）；AI 判错 = 图上没标记但我独立算出来和你不一样；做对 = 没标记且和我一致（默认不入错题本）；待确认 = 字迹或答案读不准；空白·不会 = 空着不会，入库时必须配解析。点任意一行看详情。'),
+          mistakeSelect
+            ? h('div', {
+              style: {
+                display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8,
+                position: 'sticky', top: 0, zIndex: 6, padding: '6px 10px', borderRadius: 10,
+                background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border)', boxShadow: '0 2px 10px rgba(0,0,0,.08)',
+              },
+            },
+            h('span', { style: { ...styles.muted, marginRight: 4 } }, '已选 ' + mistakeSelected.length + ' 条'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => batchMistakes('mark') }, '标记已入库'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => batchMistakes('export') }, '导出选中'),
+            h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, disabled: mistakeSelected.length === 0, onClick: () => { if (window.confirm('确定删除选中的 ' + mistakeSelected.length + ' 条错题？图片也会一起删除。')) batchMistakes('delete') } }, '删除选中'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => { setMistakeSelect(false); setMistakeSelected([]) } }, '取消'))
+            : null,
           !list || list.items.length === 0
             ? h('div', { style: styles.empty },
               appliedQuery !== '' ? '没搜到。换个关键词，或清空搜索看全部。'
@@ -5362,7 +5499,7 @@ const CLIENT_VERSION = '1.72.0'
                         : columnItems.map(item => h('div', {
                           key: item.id,
                           className: 'dsh-board-card',
-                          onClick: () => setSelected(item),
+                          onClick: () => (mistakeSelect ? toggleMistake(item.id) : setSelected(item)),
                           style: {
                             background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
                             borderRadius: 12, padding: '10px 12px', cursor: 'pointer',
@@ -5370,6 +5507,9 @@ const CLIENT_VERSION = '1.72.0'
                           },
                         },
                         h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
+                          mistakeSelect
+                            ? h('input', { type: 'checkbox', checked: mistakeSelected.includes(item.id), onChange: () => toggleMistake(item.id), onClick: event => event.stopPropagation() })
+                            : null,
                           h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: 'var(--hero-primary, #006FEE)' } }, subjName(item.subject)),
                           h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || 'var(--hero-muted, #71717a)' } }, VERDICT_TEXT[item.verdict] || '待确认')),
                         h('div', {
@@ -5394,6 +5534,7 @@ const CLIENT_VERSION = '1.72.0'
                   h('th', { style: styles.th }, '入库时间'))),
                 h('tbody', null, list.items.map(item => h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
+                  selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),
                 })))))),
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
@@ -5411,6 +5552,7 @@ const CLIENT_VERSION = '1.72.0'
         h(CommandPalette, { onNavigate: goTab }),
         h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
         h(RetestModal, { subjects: (health && health.subjects) || [], onGraded: () => load() }),
+        h(FocusMode),
         selected
           ? h('div', {
             style: {

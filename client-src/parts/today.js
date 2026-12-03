@@ -63,6 +63,7 @@
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0)),
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '待办 ' + tasks.length),
             (data.progress && data.progress.skippedToday) ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' } }, '已跳过 ' + data.progress.skippedToday) : null,
+            h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus')) } }, '专注'),
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
 
         data.suggestion
