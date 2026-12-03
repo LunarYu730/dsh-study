@@ -5,6 +5,7 @@
       const [saving, setSaving] = useState(false)
       const [pickMode, setPickMode] = useState(false)
       const [explain, setExplain] = useState(null)
+      const [explainMode, setExplainMode] = useState('full')
       const [resTrace, setResTrace] = useState(null)
       const [tutor, setTutor] = useState(null)
       const [tutorNotice, setTutorNotice] = useState('')
@@ -62,6 +63,17 @@
           errorReason: item.errorReason || '',
         })
         setEditing(true)
+      }
+      const loadExplain = async (mode) => {
+        setExplainMode(mode)
+        setExplain(null)
+        try {
+          const suffix = mode === 'guide' ? '&hint=1' : ''
+          const result = await getJson(API + '/mistakes/explain?id=' + encodeURIComponent(item.id) + suffix)
+          setExplain(result)
+        } catch (err) {
+          setExplain({ error: err && err.message ? err.message : String(err) })
+        }
       }
       const save = async () => {
         setSaving(true)
@@ -139,9 +151,9 @@
                 explain.error
                   ? '讲解失败：' + explain.error
                   : h('div', null,
-                    h('div', { style: { fontWeight: 650, marginBottom: 4 } }, explain.line || ''),
+                    h('div', { style: { fontWeight: 650, marginBottom: 4 } }, (explainMode === 'guide' ? '引导模式 · ' : explainMode === 'variant' ? '变式模式 · ' : '讲解模式 · ') + (explain.line || '')),
                     explain.reason ? h('div', { style: styles.muted }, explain.reason) : null,
-                    h('div', { style: { marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                    explainMode !== 'variant' ? h('div', { style: { marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' } },
                       [1, 2, 3].map(level => h('button', {
                         key: level,
                         style: { ...styles.button, padding: '2px 8px', fontSize: 11 },
@@ -153,20 +165,20 @@
                             setExplain({ error: err && err.message ? err.message : String(err) })
                           }
                         },
-                      }, '提示 ' + level))),
-                    explain.hints && explain.hints.length > 0 && explain.hintLevel > 0
+                      }, '提示 ' + level))) : null,
+                    explainMode !== 'variant' && explain.hints && explain.hints.length > 0 && explain.hintLevel > 0
                       ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } },
                         explain.hints.slice(0, explain.hintLevel).map((hint, index) => h('li', { key: index, style: { marginBottom: 4 } }, hint)))
                       : null,
-                    explain.steps && explain.steps.length > 0
+                    explainMode === 'full' && explain.steps && explain.steps.length > 0
                       ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } }, explain.steps.map((step, index) => h('li', { key: index }, step)))
                       : null,
-                    explain.variants && explain.variants.length > 0
+                    explainMode !== 'guide' && explain.variants && explain.variants.length > 0
                       ? h('div', { style: { marginTop: 8 } },
                         h('div', { style: { fontWeight: 600 } }, '同知识点变式题（题库）'),
                         explain.variants.map(variant => h('div', { key: variant.id, style: { ...styles.muted, marginTop: 2 } }, '· ' + variant.stem + (variant.kind ? '（' + variant.kind + '）' : ''))))
                       : null,
-                    explain.cards && explain.cards.length > 0
+                    explainMode === 'full' && explain.cards && explain.cards.length > 0
                       ? h('div', { style: { marginTop: 8 } }, explain.cards.map(card => h('div', { key: card.id }, '知识卡：' + card.title + ' — ' + String(card.body || '').slice(0, 120))))
                       : null))
               : null,
@@ -183,7 +195,7 @@
               h('span', { style: styles.muted },
                 tutor && (tutor.lastMode || tutor.lastResult)
                   ? ' · 上次：' + (tutorModeText[tutor.lastMode] || '未记录') + '（' + fmtTime(tutor.lastAt) + '）' + (tutor.lastResult ? ' · 结果：' + (tutorOutcomeText(tutor.lastResult) || tutor.lastResult) : ' · 还没回写结果')
-                  : ' · 还没用过：点「讲透它 / 引导我 / 只出变式」开会话，学完回来点结果'),
+                  : ' · 点下方「讲透它 / 引导我 / 只出变式」可在本地展开（不跳会话）'),
               h('div', { style: { marginTop: 6, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                 h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => sendTutor('mastered') }, '已掌握（复习 +1）'),
                 h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => sendTutor('need-help') }, '仍需帮助（回第 1 轮）')),
@@ -227,9 +239,9 @@
               item.status === 'done'
                 ? null
                 : h('button', { style: styles.button, onClick: () => props.onSave(item, { status: 'done' }) }, '确认入库'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'explain') }, '讲透它'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'socratic') }, '引导我'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'variant') }, '只出变式'),
+              h('button', { style: styles.button, onClick: () => loadExplain('full') }, '讲透它'),
+              h('button', { style: styles.button, onClick: () => loadExplain('guide') }, '引导我'),
+              h('button', { style: styles.button, onClick: () => loadExplain('variant') }, '只出变式'),
               h('button', { style: styles.danger, onClick: confirmThen('确定删除这条错题？删除后不可撤销。', () => props.onRemove('mistakes', item.id)) }, '删除'),
               item.crop
                 ? h('span', { style: styles.muted }, '（裁题区不支持旋转，需重新拆分）')

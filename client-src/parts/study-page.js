@@ -238,7 +238,7 @@
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
         h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, rgba(0,111,238,.10), transparent 62%), radial-gradient(900px 420px at 96% 0%, rgba(23,201,100,.10), transparent 60%), #f7f8fa', borderRadius: 20, padding: 16 } },
-        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', backdropFilter: 'blur(10px)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
@@ -275,11 +275,11 @@
             h('div', { style: { height: 10 } }),
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
-        h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview', style: { display: tab === 'overview' ? 'block' : 'none' } },
-          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
-        h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed', style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
-        h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint', style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
-        h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes', style: { display: tab === 'mistakes' ? 'block' : 'none' } },
+        tab === 'overview' ? h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
+          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })) : null,
+        tab === 'feed' ? h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })) : null,
+        tab === 'sprint' ? h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint' }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })) : null,
+        tab === 'mistakes' ? h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes' },
         h('div', { style: styles.row },
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
           h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
@@ -404,16 +404,16 @@
                 })))))),
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
-          : null),
-        h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments', style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers', style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan', style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
-        h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words', style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
-        h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources', style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank', style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice', style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing', style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
-        h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings', style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
+          : null) : null,
+        tab === 'assessments' ? h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments' }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })) : null,
+        tab === 'papers' ? h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'plan' ? h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey })) : null,
+        tab === 'words' ? h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {})) : null,
+        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'bank' ? h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
+        tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
         selected
           ? h('div', {
             style: {
@@ -427,6 +427,6 @@
               borderRadius: 16, padding: '18px 22px 28px', boxShadow: '0 1px 3px rgba(17,17,17,.06)',
             },
           }, h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord })))
-          : null))
+          : null)))
     }
 

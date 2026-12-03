@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.62.0'
+const CLIENT_VERSION = '1.63.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -397,6 +397,7 @@ const CLIENT_VERSION = '1.62.0'
       const [saving, setSaving] = useState(false)
       const [pickMode, setPickMode] = useState(false)
       const [explain, setExplain] = useState(null)
+      const [explainMode, setExplainMode] = useState('full')
       const [resTrace, setResTrace] = useState(null)
       const [tutor, setTutor] = useState(null)
       const [tutorNotice, setTutorNotice] = useState('')
@@ -454,6 +455,17 @@ const CLIENT_VERSION = '1.62.0'
           errorReason: item.errorReason || '',
         })
         setEditing(true)
+      }
+      const loadExplain = async (mode) => {
+        setExplainMode(mode)
+        setExplain(null)
+        try {
+          const suffix = mode === 'guide' ? '&hint=1' : ''
+          const result = await getJson(API + '/mistakes/explain?id=' + encodeURIComponent(item.id) + suffix)
+          setExplain(result)
+        } catch (err) {
+          setExplain({ error: err && err.message ? err.message : String(err) })
+        }
       }
       const save = async () => {
         setSaving(true)
@@ -531,9 +543,9 @@ const CLIENT_VERSION = '1.62.0'
                 explain.error
                   ? '讲解失败：' + explain.error
                   : h('div', null,
-                    h('div', { style: { fontWeight: 650, marginBottom: 4 } }, explain.line || ''),
+                    h('div', { style: { fontWeight: 650, marginBottom: 4 } }, (explainMode === 'guide' ? '引导模式 · ' : explainMode === 'variant' ? '变式模式 · ' : '讲解模式 · ') + (explain.line || '')),
                     explain.reason ? h('div', { style: styles.muted }, explain.reason) : null,
-                    h('div', { style: { marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                    explainMode !== 'variant' ? h('div', { style: { marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' } },
                       [1, 2, 3].map(level => h('button', {
                         key: level,
                         style: { ...styles.button, padding: '2px 8px', fontSize: 11 },
@@ -545,20 +557,20 @@ const CLIENT_VERSION = '1.62.0'
                             setExplain({ error: err && err.message ? err.message : String(err) })
                           }
                         },
-                      }, '提示 ' + level))),
-                    explain.hints && explain.hints.length > 0 && explain.hintLevel > 0
+                      }, '提示 ' + level))) : null,
+                    explainMode !== 'variant' && explain.hints && explain.hints.length > 0 && explain.hintLevel > 0
                       ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } },
                         explain.hints.slice(0, explain.hintLevel).map((hint, index) => h('li', { key: index, style: { marginBottom: 4 } }, hint)))
                       : null,
-                    explain.steps && explain.steps.length > 0
+                    explainMode === 'full' && explain.steps && explain.steps.length > 0
                       ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } }, explain.steps.map((step, index) => h('li', { key: index }, step)))
                       : null,
-                    explain.variants && explain.variants.length > 0
+                    explainMode !== 'guide' && explain.variants && explain.variants.length > 0
                       ? h('div', { style: { marginTop: 8 } },
                         h('div', { style: { fontWeight: 600 } }, '同知识点变式题（题库）'),
                         explain.variants.map(variant => h('div', { key: variant.id, style: { ...styles.muted, marginTop: 2 } }, '· ' + variant.stem + (variant.kind ? '（' + variant.kind + '）' : ''))))
                       : null,
-                    explain.cards && explain.cards.length > 0
+                    explainMode === 'full' && explain.cards && explain.cards.length > 0
                       ? h('div', { style: { marginTop: 8 } }, explain.cards.map(card => h('div', { key: card.id }, '知识卡：' + card.title + ' — ' + String(card.body || '').slice(0, 120))))
                       : null))
               : null,
@@ -575,7 +587,7 @@ const CLIENT_VERSION = '1.62.0'
               h('span', { style: styles.muted },
                 tutor && (tutor.lastMode || tutor.lastResult)
                   ? ' · 上次：' + (tutorModeText[tutor.lastMode] || '未记录') + '（' + fmtTime(tutor.lastAt) + '）' + (tutor.lastResult ? ' · 结果：' + (tutorOutcomeText(tutor.lastResult) || tutor.lastResult) : ' · 还没回写结果')
-                  : ' · 还没用过：点「讲透它 / 引导我 / 只出变式」开会话，学完回来点结果'),
+                  : ' · 点下方「讲透它 / 引导我 / 只出变式」可在本地展开（不跳会话）'),
               h('div', { style: { marginTop: 6, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                 h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => sendTutor('mastered') }, '已掌握（复习 +1）'),
                 h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => sendTutor('need-help') }, '仍需帮助（回第 1 轮）')),
@@ -619,9 +631,9 @@ const CLIENT_VERSION = '1.62.0'
               item.status === 'done'
                 ? null
                 : h('button', { style: styles.button, onClick: () => props.onSave(item, { status: 'done' }) }, '确认入库'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'explain') }, '讲透它'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'socratic') }, '引导我'),
-              h('button', { style: styles.button, onClick: () => props.onOpenSession('mistakes', item.id, 'variant') }, '只出变式'),
+              h('button', { style: styles.button, onClick: () => loadExplain('full') }, '讲透它'),
+              h('button', { style: styles.button, onClick: () => loadExplain('guide') }, '引导我'),
+              h('button', { style: styles.button, onClick: () => loadExplain('variant') }, '只出变式'),
               h('button', { style: styles.danger, onClick: confirmThen('确定删除这条错题？删除后不可撤销。', () => props.onRemove('mistakes', item.id)) }, '删除'),
               item.crop
                 ? h('span', { style: styles.muted }, '（裁题区不支持旋转，需重新拆分）')
@@ -2019,6 +2031,7 @@ const CLIENT_VERSION = '1.62.0'
       const [error, setError] = useState(null)
       const [notice, setNotice] = useState('')
       const [reveal, setReveal] = useState(false)
+      const [article, setArticle] = useState(null)
 
       const load = useCallback(async (fresh) => {
         try {
@@ -2121,20 +2134,53 @@ const CLIENT_VERSION = '1.62.0'
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12 } },
             news.map(item => h('div', {
               key: item.id,
-              style: { display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', boxShadow: '0 1px 2px rgba(17,17,17,.04)', transition: 'transform .16s ease, box-shadow .16s ease' },
+              role: 'button',
+              tabIndex: 0,
+              title: '在本地查看摘要',
+              onClick: () => setArticle(item),
+              onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setArticle(item) } },
+              style: { display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', boxShadow: '0 1px 2px rgba(17,17,17,.04)', transition: 'transform .16s ease, box-shadow .16s ease', cursor: 'pointer' },
             },
             h('div', { style: { position: 'relative' } },
               item.image
                 ? h('img', { src: item.image, alt: '', loading: 'lazy', style: { width: '100%', height: 160, objectFit: 'cover', display: 'block' } })
                 : h('div', { style: { height: 160, background: 'linear-gradient(135deg,' + tones[(item.tone || 0) % tones.length] + ', rgba(0,0,0,.35))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 26, letterSpacing: 2 } }, (item.source || '热')[0]),
-              h('span', { style: { position: 'absolute', left: 10, top: 10, padding: '2px 8px', borderRadius: 999, background: 'rgba(17,17,17,.55)', color: '#fff', fontSize: 11, backdropFilter: 'blur(4px)' } }, item.source || '资讯')),
+              h('span', { style: { position: 'absolute', left: 10, top: 10, padding: '2px 8px', borderRadius: 999, background: 'rgba(17,17,17,.55)', color: '#fff', fontSize: 11 } }, item.source || '资讯')),
             
             h('div', { style: { padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto' } },
               h('div', { style: { fontSize: 14.5, fontWeight: 660, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.title),
               item.summary ? h('div', { style: { ...styles.muted, fontSize: 13, lineHeight: 1.65, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, item.summary) : null,
               h('div', { style: { display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 4, alignItems: 'center' } },
                 h('span', { style: styles.muted }, relTime(item.at)),
-                item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null)))))) : null)
+                item.url ? h('a', { href: item.url, target: '_blank', rel: 'noreferrer', onClick: (event) => event.stopPropagation(), style: { fontSize: 12, color: 'var(--hero-primary, #006FEE)', textDecoration: 'none' } }, '原文') : null)))))) : null,
+        article
+          ? h('div', {
+            style: { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(17,17,17,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 },
+            onClick: () => setArticle(null),
+            role: 'presentation',
+          },
+          h('div', {
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': '快讯内容',
+            style: { width: 'min(720px, 94vw)', maxHeight: '84vh', overflow: 'auto', background: '#fff', borderRadius: 16, padding: '18px 20px', boxShadow: '0 12px 40px rgba(0,0,0,.22)' },
+            onClick: (event) => event.stopPropagation(),
+          },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' } },
+            h('div', null,
+              h('div', { style: styles.muted }, (article.source || '资讯') + ' · ' + relTime(article.at)),
+              h('h2', { style: { margin: '4px 0 0', fontSize: 19, lineHeight: 1.5 } }, article.title)),
+            h('button', { style: styles.button, onClick: () => setArticle(null) }, '关闭')),
+          article.image ? h('img', { src: article.image, alt: '', style: { width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 10, marginTop: 12, display: 'block' } }) : null,
+          h('div', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.9, whiteSpace: 'pre-wrap', color: '#3f3f46' } },
+            article.summary || '这条快讯暂时只有标题；可点下方「打开原文」查看完整内容。'),
+          article.reason ? h('div', { style: { ...styles.muted, marginTop: 10 } }, article.reason) : null,
+          h('div', { style: { marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
+            article.url
+              ? h('a', { href: article.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 13, color: '#006FEE', textDecoration: 'underline', padding: '8px 4px' } }, '打开原文')
+              : h('span', { style: styles.muted }, '（这条没有原文链接）'),
+            h('button', { style: styles.buttonPrimary, onClick: () => setArticle(null) }, '留在本地'))))
+          : null)
     }
 
     /** 打字练习：拿今日词包练，统计 CPM / 准确率 / 薄弱词（借鉴 monkeytype、keybr）。 */
@@ -4069,7 +4115,7 @@ const CLIENT_VERSION = '1.62.0'
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
         h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, rgba(0,111,238,.10), transparent 62%), radial-gradient(900px 420px at 96% 0%, rgba(23,201,100,.10), transparent 60%), #f7f8fa', borderRadius: 20, padding: 16 } },
-        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', backdropFilter: 'blur(10px)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
@@ -4106,11 +4152,11 @@ const CLIENT_VERSION = '1.62.0'
             h('div', { style: { height: 10 } }),
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
-        h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview', style: { display: tab === 'overview' ? 'block' : 'none' } },
-          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })),
-        h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed', style: { display: tab === 'feed' ? 'block' : 'none' } }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })),
-        h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint', style: { display: tab === 'sprint' ? 'block' : 'none' } }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })),
-        h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes', style: { display: tab === 'mistakes' ? 'block' : 'none' } },
+        tab === 'overview' ? h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
+          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })) : null,
+        tab === 'feed' ? h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })) : null,
+        tab === 'sprint' ? h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint' }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })) : null,
+        tab === 'mistakes' ? h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes' },
         h('div', { style: styles.row },
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
           h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
@@ -4235,16 +4281,16 @@ const CLIENT_VERSION = '1.62.0'
                 })))))),
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
-          : null),
-        h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments', style: { display: tab === 'assessments' ? 'block' : 'none' } }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })),
-        h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers', style: { display: tab === 'papers' ? 'block' : 'none' } }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan', style: { display: tab === 'plan' ? 'block' : 'none' } }, h(PlanTab, { refreshKey })),
-        h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words', style: { display: tab === 'words' ? 'block' : 'none' } }, h(WordsTab, {})),
-        h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources', style: { display: tab === 'resources' ? 'block' : 'none' } }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank', style: { display: tab === 'bank' ? 'block' : 'none' } }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice', style: { display: tab === 'practice' ? 'block' : 'none' } }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })),
-        h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing', style: { display: tab === 'typing' ? 'block' : 'none' } }, h(TypingTab, { refreshKey, t })),
-        h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings', style: { display: tab === 'settings' ? 'block' : 'none' } }, h(SettingsTab, { refreshKey }))),
+          : null) : null,
+        tab === 'assessments' ? h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments' }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })) : null,
+        tab === 'papers' ? h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'plan' ? h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey })) : null,
+        tab === 'words' ? h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {})) : null,
+        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'bank' ? h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
+        tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
         selected
           ? h('div', {
             style: {
@@ -4258,7 +4304,7 @@ const CLIENT_VERSION = '1.62.0'
               borderRadius: 16, padding: '18px 22px 28px', boxShadow: '0 1px 3px rgba(17,17,17,.06)',
             },
           }, h(DetailPanel, { item: selected, onClose: () => setSelected(null), onReview: review, onSave: save, onReset: resetReview, onEnsureL2: ensureL2, onSplit: splitFromPanel, onOpenSession: openInSession, onRemove: removeRecord })))
-          : null))
+          : null)))
     }
 
     function PanelIcon () {
