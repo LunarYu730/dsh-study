@@ -183,7 +183,7 @@
           return h('span', { key: 'tok' + index },
             match[1],
             h('a', {
-              style: { color: '#0369a1', cursor: 'pointer', borderBottom: '1px dotted #0369a1' },
+              style: { color: 'var(--hero-primary, #0369a1)', cursor: 'pointer', borderBottom: '1px dotted currentColor' },
               title: '点击查词',
               onClick: () => openLookup(match[2]),
             }, match[2]),
@@ -215,14 +215,14 @@
           active ? h('button', { style: styles.button, onClick: resume }, '继续：' + active.title + '（' + (active.index + 1) + '/' + active.total + '）') : null))
 
       const feedbackPanel = feedback
-        ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? '#ecfdf5' : '#fef2f2' } },
-          h('strong', { style: { color: feedback.correct ? '#15803d' : '#b91c1c' } }, feedback.correct ? '✓ 答对了' : '✗ 答错了'),
+        ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? 'color-mix(in srgb, var(--hero-success) 15%, var(--hero-content))' : 'color-mix(in srgb, var(--hero-danger) 15%, var(--hero-content))' } },
+          h('strong', { style: { color: feedback.correct ? 'var(--hero-success)' : 'var(--hero-danger)' } }, feedback.correct ? '✓ 答对了' : '✗ 答错了'),
           h('div', { style: { marginTop: 4, fontSize: 13 } }, '参考答案：' + (feedback.expected || '—')),
           feedback.analysis ? h('div', { style: { ...styles.muted, marginTop: 2 } }, '解析：' + feedback.analysis) : null)
         : null
 
       const questionPanel = session && question
-        ? h('div', { style: { ...styles.card, marginTop: 12, border: '1px solid rgba(0,111,238,.3)' } },
+        ? h('div', { style: { ...styles.card, marginTop: 12, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
             h('strong', null, session.title),
             h('span', { style: styles.muted }, '第 ' + (session.index + 1) + ' / ' + session.total + ' 题 · 已答 ' + session.answered + ' · 正确 ' + session.correct)),
@@ -230,7 +230,7 @@
             ? renderPassage(question.passage)
             : null,
           lookup
-            ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#f0f9ff', border: '1px solid #bae6fd' } },
+            ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, background: 'color-mix(in srgb, var(--hero-primary) 10%, var(--hero-content))', border: '1px solid color-mix(in srgb, var(--hero-primary) 30%, transparent)' } },
               h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
                 h('strong', null, lookup.word),
                 lookup.phonetic ? h('span', { style: styles.muted }, lookup.phonetic) : null,
@@ -253,7 +253,7 @@
                 const letter = String.fromCharCode(65 + index)
                 return h('button', {
                   key: letter,
-                  style: { ...styles.button, textAlign: 'left', background: value === letter ? '#e8f1ff' : undefined, borderColor: value === letter ? '#006FEE' : undefined },
+                  style: { ...styles.button, textAlign: 'left', background: value === letter ? 'var(--hero-primary-soft)' : undefined, borderColor: value === letter ? 'var(--hero-primary)' : undefined },
                   onClick: () => { if (!feedback) setValue(letter) },
                 }, letter + '. ' + option)
               }))

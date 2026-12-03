@@ -112,8 +112,8 @@
           (view && view.metrics
             ? Object.entries(view.metrics).map(([key, item]) => h('div', {
               key,
-              style: { fontSize: 12, color: 'var(--hero-muted, #71717a)', lineHeight: 1.65, marginTop: 4 },
-            }, h('b', { style: { color: 'var(--hero-fg, #11181C)' } }, item.definition + '：'), item.formula + '（样本：' + item.sample + '；窗口：' + item.window + '）'))
+              style: { fontSize: 12, color: 'color-mix(in srgb, var(--hero-text, #11181C) 78%, transparent)', lineHeight: 1.65, marginTop: 4 },
+            }, h('b', { style: { color: 'var(--hero-text, #11181C)' } }, item.definition + '：'), item.formula + '（样本：' + item.sample + '；窗口：' + item.window + '）'))
             : null),
           view && view.events
             ? h('div', { style: { ...styles.muted, marginTop: 8 } },
@@ -173,7 +173,7 @@
           notice ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, notice) : null,
           (tasks && tasks.tasks && tasks.tasks.length > 0)
             ? h('div', { style: { display: 'grid', gap: 8 } },
-              tasks.tasks.map(task => h('div', { key: task.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, border: '1px solid #eef1f5', borderRadius: 10, padding: '10px 12px', background: '#fbfcfd' } },
+              tasks.tasks.map(task => h('div', { key: task.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 10, padding: '10px 12px', background: 'var(--hero-surface, #fbfcfd)' } },
                 h('div', null,
                   h('div', { style: { fontWeight: 600 } }, task.title),
                   h('div', { style: styles.muted }, task.detail || '')),
@@ -208,7 +208,7 @@
             ((view && view.subjects) || []).map(subject => h('div', { key: subject.key, style: { border: BORDER, borderRadius: 10, padding: '10px 12px', background: 'var(--dsw-surface, #fafafa)' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
                 h('div', { style: { fontWeight: 700 } }, subject.name),
-                h('span', { style: { ...styles.pill, color: SUBJECT_STATUS_COLOR[subject.status] || '#444' } }, SUBJECT_STATUS_TEXT[subject.status] || subject.status)),
+                h('span', { style: { ...styles.pill, color: SUBJECT_STATUS_COLOR[subject.status] || 'var(--hero-text, #444)' } }, SUBJECT_STATUS_TEXT[subject.status] || subject.status)),
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '章节：' + (subject.chapter || '未填')),
               h('div', { style: styles.muted }, '目标 ' + subject.target + ' / 保底 ' + subject.floor + ' / 满分 ' + subject.full),
               h('div', { style: styles.muted },
@@ -248,7 +248,7 @@
               h('tbody', null, view.gates.map((gate, index) => h('tr', { key: gate.label + index },
                 h('td', { style: styles.td }, gate.label),
                 h('td', { style: { ...styles.td, width: 80 } }, String(gate.phase)),
-                h('td', { style: { ...styles.td, width: 90 } }, h('span', { style: { ...styles.pill, color: '#6b7280' } }, gate.status))))))),
+                h('td', { style: { ...styles.td, width: 90 } }, h('span', { style: { ...styles.pill, color: 'var(--hero-muted, #6b7280)' } }, gate.status))))))),
 
         h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '最近动态'),

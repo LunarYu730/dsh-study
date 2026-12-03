@@ -385,7 +385,7 @@
               importBusy ? '处理中…' : '导入 JSON/CSV',
               h('input', { type: 'file', accept: '.json,.csv,application/json,text/csv', style: { display: 'none' }, onChange: pickImportFile }))),
           transferPreview
-            ? h('div', { style: { ...styles.card, marginTop: 8, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 8, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '导入预演「' + transferPreview.name + '」：可导入 ' + transferPreview.valid + ' · 重复 ' + transferPreview.duplicates + ' · 错误 ' + transferPreview.invalid
                 + (transferPreview.officialDemoted > 0 ? ' · 官方真题降级 ' + transferPreview.officialDemoted : '')),
               transferPreview.errors && transferPreview.errors.length > 0
@@ -402,7 +402,7 @@
             ? h('div', { style: { ...styles.muted, marginTop: 10 } }, '按知识点：' + points.slice(0, 8).map(item => item.point + '×' + item.count).join(' · '))
             : null,
           verifyTarget !== null
-            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '人工核验来源（仅人工操作；证据不全会拒绝）'),
               h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 } },
                 h('input', { style: { ...styles.input, minWidth: 200 }, placeholder: '机构/院校（必填）', value: verifyForm.institution, onChange: event => setVerifyForm({ ...verifyForm, institution: event.target.value }) }),
@@ -415,7 +415,7 @@
                 h('button', { style: styles.button, onClick: () => setVerifyTarget(null) }, '取消')))
             : null,
           editTarget !== null && editForm !== null
-            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '编辑题目（保存为新版本；历史试卷保持原快照，内容变化会把审核打回未审核）'),
               h('textarea', {
                 style: { ...styles.input, width: '100%', minWidth: 0, height: 64, fontFamily: 'inherit', marginTop: 6 },
@@ -480,13 +480,13 @@
                   h('td', { style: { ...styles.td, maxWidth: 320 } },
                     String(item.stem || '').slice(0, 90),
                     item.version
-                      ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'rgba(3,105,161,.4)', color: '#0369a1' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
+                      ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
                       : null),
                   h('td', { style: styles.td }, item.point || '—'),
                   h('td', { style: styles.td }, item.kind || '—'),
                   h('td', { style: styles.td }, String(item.difficulty || 3)),
                   h('td', { style: styles.td },
-                    h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'rgba(180,83,9,.45)' : 'rgba(3,105,161,.4)', color: item.sourceType === 'ai_generated' ? '#b45309' : '#0369a1' } },
+                    h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' : 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: item.sourceType === 'ai_generated' ? 'var(--hero-warn)' : 'var(--hero-primary)' } },
                       SOURCE_TEXT[item.sourceType] || '来源待核实')),
                   h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
@@ -519,7 +519,7 @@
                         h('option', { value: 'reviewed' }, '已审核'),
                         h('option', { value: 'disputed' }, '存疑')),
                       item.audit && item.audit.status !== 'reviewed' && (item.audit.answer === 'reviewed' || item.audit.analysis === 'reviewed')
-                        ? h('span', { style: { ...styles.pill, borderColor: 'rgba(217,119,6,.45)', color: '#b45309' } }, '部分')
+                        ? h('span', { style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-warn) 50%, transparent)', color: 'var(--hero-warn)' } }, '部分')
                         : null)),
                   h('td', { style: styles.td },
                     item.quality && item.quality.checked
@@ -538,26 +538,26 @@
                           return h('div', null,
                             h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                               h('span', {
-                                style: { ...styles.pill, color: pass ? (warnings.length > 0 ? '#b45309' : '#15803d') : '#b45309', borderColor: pass ? (warnings.length > 0 ? 'rgba(180,83,9,.45)' : 'rgba(21,128,61,.4)') : 'rgba(180,83,9,.45)' },
+                                style: { ...styles.pill, color: pass ? (warnings.length > 0 ? 'var(--hero-warn)' : 'var(--hero-success)') : 'var(--hero-warn)', borderColor: pass ? (warnings.length > 0 ? 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' : 'color-mix(in srgb, var(--hero-success) 45%, transparent)') : 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' },
                                 title: '内容质量校验：' + detail,
                               }, label),
                               h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验')),
                             rubric.length > 0
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#92400e', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-warn)', marginTop: 3 },
                                   title: '评分 rubric：' + rubric.map(entry => entry.point + ' ' + entry.points + ' 分' + (entry.detail ? '（' + entry.detail + '）' : '')).join('；'),
                                 }, 'rubric ' + rubricSum + ' 分 · ' + rubric.length + ' 点')
                               : null,
                             item.quality.math && item.quality.math.samples > 0
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#1e40af', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-primary)', marginTop: 3 },
                                   title: '数学独立校验：抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples + ' 一致'
                                     + (item.quality.math.checkedSteps > 0 ? '，推导等式复核 ' + item.quality.math.checkedSteps + ' 步' : ''),
                                 }, '抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples)
                               : null,
                             item.quality.tech && (item.quality.tech.product || item.quality.tech.version || item.quality.tech.basis)
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#065f46', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-success)', marginTop: 3 },
                                   title: '适用版本/依据：' + [item.quality.tech.product, item.quality.tech.version].filter(Boolean).join(' ')
                                     + (item.quality.tech.basis ? ' · ' + item.quality.tech.basis : '')
                                     + (item.quality.tech.asOf ? ' · 截至 ' + item.quality.tech.asOf : ''),
@@ -566,7 +566,7 @@
                               : null,
                             item.quality.code && (item.quality.code.standard || item.quality.code.compiler || item.quality.code.platform || (item.quality.code.inputs || []).length > 0)
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#3730a3', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-primary)', marginTop: 3 },
                                   title: 'C 语言编译环境：' + [item.quality.code.standard, item.quality.code.compiler, item.quality.code.platform].filter(Boolean).join(' · ')
                                     + ((item.quality.code.inputs || []).length > 0
                                       ? ' · 测试用例：' + item.quality.code.inputs.map((entry, entryIndex) => (entryIndex + 1) + ') ' + (entry.stdin ? '输入 ' + entry.stdin + ' → ' : '') + '期望输出 ' + entry.expected).join('；')
@@ -575,11 +575,11 @@
                                   + ((item.quality.code.inputs || []).length > 0 ? ' · 用例 ' + item.quality.code.inputs.length : ''))
                               : null)
                         })()
-                      : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),
+                      : h('span', { style: { color: 'var(--hero-muted, #9ca3af)', fontSize: 12 } }, '—')),
                   h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                       h('span', {
-                        style: { ...styles.pill, color: item.lifecycle === 'eligible' ? '#15803d' : (item.lifecycle === 'disabled' ? '#b91c1c' : (item.lifecycle === 'pending' ? '#b45309' : '#6b7280')), borderColor: 'rgba(0,0,0,.12)' },
+                        style: { ...styles.pill, color: item.lifecycle === 'eligible' ? 'var(--hero-success)' : (item.lifecycle === 'disabled' ? 'var(--hero-danger)' : (item.lifecycle === 'pending' ? 'var(--hero-warn)' : 'var(--hero-muted)')), borderColor: 'var(--hero-border, rgba(0,0,0,.12))' },
                         title: '生命周期：可练习 / 待审核 / 可正式组卷 / 停用（可正式组卷只能由内容审核 + 来源合规自动产生）'
                           + (item.quality && item.quality.checked && !item.quality.ok ? '。本题未过英语质量闸门，不能进入可正式组卷' : ''),
                       }, ({ practice: '可练习', pending: '待审核', eligible: '可正式组卷', disabled: '停用' })[item.lifecycle] || '可练习'),

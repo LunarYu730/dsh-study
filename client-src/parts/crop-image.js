@@ -4,7 +4,7 @@
       const src = api(API + '/media?path=' + encodeURIComponent(item.file))
       const crop = item.crop
       const rotation = (((Number(item.rotation) || 0) % 360) + 360) % 360
-      const box = { borderRadius: 8, border: BORDER, background: '#fff' }
+      const box = { borderRadius: 8, border: BORDER, background: 'var(--hero-content, #fff)' }
       // 有 L2 题图就直接用（已经是裁好的小图），缩略图优先
       if (item.l2) {
         const l2src = api(API + '/media?path=' + encodeURIComponent(item.l2))
@@ -17,7 +17,7 @@
         }
         return h('img', {
           src: l2src, alt: item.id, loading: 'lazy',
-          style: { ...box, maxWidth: size, maxHeight: size, objectFit: 'contain', background: '#fff' },
+          style: { ...box, maxWidth: size, maxHeight: size, objectFit: 'contain', background: 'var(--hero-content, #fff)' },
         })
       }
       // 整页缩略图支持 90° 旋转（横拍/倒拍摆正）；裁题区是原图坐标，不跟着转

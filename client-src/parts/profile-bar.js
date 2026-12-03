@@ -84,10 +84,10 @@
         if (this.state.error) {
           return h('div', { style: { padding: 24, fontFamily: 'Inter, sans-serif' } },
             h('div', { style: { fontSize: 16, fontWeight: 700, marginBottom: 8 } }, '页面渲染出错（已兜底，不再是白屏）'),
-            h('div', { style: { fontSize: 13, color: '#f31260', whiteSpace: 'pre-wrap' } },
+            h('div', { style: { fontSize: 13, color: 'var(--hero-danger)', whiteSpace: 'pre-wrap' } },
               String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error)),
             h('button', {
-              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', cursor: 'pointer' },
+              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: 'var(--hero-on-primary, #fff)', cursor: 'pointer' },
               onClick: () => this.setState({ error: null }),
             }, '重试'))
         }

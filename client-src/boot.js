@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.64.0'
+const CLIENT_VERSION = '1.64.1'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -89,7 +89,7 @@ const CLIENT_VERSION = '1.64.0'
     }
 
     const STATUS_TEXT = { pending: '待识别', done: '已识别', 'needs-check': '待校对' }
-    const STATUS_COLOR = { pending: '#b45309', done: '#15803d', 'needs-check': '#b91c1c' }
+    const STATUS_COLOR = { pending: 'var(--hero-warn)', done: 'var(--hero-success)', 'needs-check': 'var(--hero-danger)' }
     // SPEC 8.2 批改结论
     const VERDICT_TEXT = {
       'marked-wrong': '老师判错',
@@ -99,17 +99,17 @@ const CLIENT_VERSION = '1.64.0'
       'blank-unknown': '空白·不会',
     }
     const VERDICT_COLOR = {
-      'marked-wrong': '#b91c1c',
-      'ai-wrong': '#b45309',
-      correct: '#15803d',
-      uncertain: '#6b7280',
-      'blank-unknown': '#6d28d9',
+      'marked-wrong': 'var(--hero-danger)',
+      'ai-wrong': 'var(--hero-warn)',
+      correct: 'var(--hero-success)',
+      uncertain: 'var(--hero-muted, #6b7280)',
+      'blank-unknown': '#8b5cf6',
     }
     const SUBTYPE_TEXT = { unknown: '不会', time: '没时间', skip: '跳过' }
     // 数据里存英文键（SPEC 6.5 枚举），界面显示中文
     const TYPE_TEXT = { concept: '概念', calc: '计算', reading: '阅读', method: '方法', careless: '粗心' }
     const ERROR_TEXT = { concept: '概念不清', calc: '算错', reading: '读题错', method: '方法错', careless: '粗心', memorize: '记混/记不全', expression: '表达不规范', uncertain: '原因待确认' }
-    const BORDER = '1px solid var(--dsw-border, #e5e7eb)'
+    const BORDER = '1px solid var(--hero-border, rgba(17,17,17,.14))'
 // HeroUI 风格 token（primary #006FEE / radius 14 / Inter / soft shadow）
     const PAGE_CSS = [
       '.dsh-study-root *{box-sizing:border-box}',
@@ -121,7 +121,7 @@ const CLIENT_VERSION = '1.64.0'
       '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--hero-primary, #006FEE);outline-offset:2px;border-radius:6px}',
       '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
       '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
-      '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
+      '.dsh-study-root button:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 55%,transparent)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
       '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
@@ -133,14 +133,14 @@ const CLIENT_VERSION = '1.64.0'
       '.dsh-study-root table{min-width:520px}',
       '@media (max-width:760px){',
       '.dsh-study-root{flex-direction:column;padding:14px 14px 28px}',
-      '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid rgba(17,17,17,.08);max-height:62vh}',
+      '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid var(--hero-border,rgba(17,17,17,.08));max-height:62vh}',
       '.dsh-study-root h1{font-size:19px}',
       '}',
       '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}',
       '.dsh-ui-btn:hover:not(:disabled){border-color:var(--hero-primary)}',
       '.dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px}',
       '.dsh-ui-btn:disabled{opacity:.5;cursor:default}',
-      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:#fff}',
+      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:var(--hero-on-primary,#fff)}',
       '.dsh-ui-btn--danger{background:var(--hero-content);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 35%,transparent);color:var(--dsw-alias-state-error-primary,#f31260)}',
       '.dsh-ui-btn--ghost{background:transparent;border-color:transparent}',
       '.dsh-ui-spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dsh-study-spin .7s linear infinite;display:inline-block}',
@@ -174,6 +174,10 @@ const CLIENT_VERSION = '1.64.0'
         '--hero-border': 'var(--dsw-alias-border-l1, rgba(17,17,17,.10))',
         '--hero-text': 'var(--dsw-alias-label-primary, #11181C)',
         '--hero-muted': 'var(--dsw-alias-label-secondary, #71717a)',
+        '--hero-on-primary': 'var(--dsw-alias-bg-base, #fff)',
+        '--hero-success': 'var(--dsw-alias-state-success-primary, #15803d)',
+        '--hero-warn': 'var(--dsw-alias-state-warn-primary, #b45309)',
+        '--hero-danger': 'var(--dsw-alias-state-error-primary, #b91c1c)',
         '--hero-radius': '14px',
         '--hero-radius-sm': '12px',
         '--hero-shadow': '0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(17,17,17,.05)',
@@ -186,7 +190,7 @@ const CLIENT_VERSION = '1.64.0'
       },
       header: { display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 2 },
       title: { fontSize: 22, fontWeight: 750, margin: 0, letterSpacing: -0.2 },
-      sub: { fontSize: 12, opacity: 0.65 },
+      sub: { fontSize: 12, opacity: 0.78 },
       row: { display: 'flex', gap: 12, flexWrap: 'wrap', margin: '16px 0' },
       card: {
         flex: '1 1 150px', minWidth: 150, border: '1px solid var(--hero-border, rgba(17,17,17,.1))',
@@ -199,7 +203,7 @@ const CLIENT_VERSION = '1.64.0'
       input: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 12px', fontSize: 13, minWidth: 220, background: 'var(--hero-content, #fff)', color: 'inherit' },
       select: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 10px', fontSize: 13, background: 'var(--hero-content, #fff)', color: 'inherit', cursor: 'pointer' },
       button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #3f3f46)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
-      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
+      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: 'var(--hero-on-primary, #fff)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
       section: {
         marginTop: 18, background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
         borderRadius: 'var(--hero-radius, 14px)', padding: '18px 20px', boxShadow: 'var(--hero-shadow, 0 1px 2px rgba(0,0,0,.04))',
@@ -209,13 +213,13 @@ const CLIENT_VERSION = '1.64.0'
         padding: 4, margin: '4px 0 12px', background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999,
       },
       sectionTitle: { fontSize: 16, fontWeight: 650, marginBottom: 10, letterSpacing: -0.2 },
-      legend: { fontSize: 12, color: 'var(--hero-muted, #71717a)', margin: '0 0 12px', lineHeight: 1.7 },
+      legend: { fontSize: 12, color: 'color-mix(in srgb, var(--hero-text, #11181C) 80%, transparent)', margin: '0 0 12px', lineHeight: 1.7 },
       table: { width: '100%', borderCollapse: 'collapse' },
       th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--hero-muted, #71717a)', padding: '10px 8px', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', position: 'sticky', top: 0, zIndex: 1 },
       td: { padding: '10px 8px', borderBottom: '1px solid var(--hero-border, #f1f3f6)', verticalAlign: 'top' },
       pill: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, fontSize: 12, border: '1px solid currentColor' },
       danger: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 32%, transparent)', background: 'var(--hero-content, #fff)', color: 'var(--dsw-alias-state-error-primary, #f31260)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
-      muted: { fontSize: 12, opacity: 0.65 },
+      muted: { fontSize: 12, opacity: 0.8 },
       mono: { fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12 },
       empty: { border: '1px dashed var(--hero-border, rgba(17,17,17,.14))', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
       error: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 30%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 8%, var(--hero-content, #fff))', color: 'var(--dsw-alias-state-error-primary, #c20e4d)', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
@@ -227,7 +231,7 @@ const CLIENT_VERSION = '1.64.0'
       },
       panelHead: {
         position: 'sticky', top: 0, zIndex: 1, display: 'flex', justifyContent: 'space-between',
-        alignItems: 'center', background: 'var(--dsw-bg, #fff)', padding: '2px 0 8px',
+        alignItems: 'center', background: 'var(--hero-content, #fff)', padding: '2px 0 8px',
       },
       drawerTitle: { fontSize: 15, fontWeight: 700, margin: 0 },
       kv: { display: 'grid', gridTemplateColumns: '76px 1fr', gap: '6px 10px', fontSize: 13, marginTop: 10 },
@@ -263,7 +267,7 @@ const CLIENT_VERSION = '1.64.0'
         'aria-hidden': 'true',
         style: {
           width: 14, height: 14, borderRadius: '50%',
-          border: '2px solid rgba(0,111,238,.22)', borderTopColor: '#006FEE',
+          border: '2px solid color-mix(in srgb, var(--hero-primary) 25%, transparent)', borderTopColor: 'var(--hero-primary)',
           display: 'inline-block', animation: 'dsh-study-spin .8s linear infinite',
         },
       }),

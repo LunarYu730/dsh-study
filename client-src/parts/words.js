@@ -248,7 +248,7 @@
               h('span', { style: styles.muted }, '今日词包 ' + items.length + ' 个'
                 + (data && data.rest > 0 ? '（词表共 ' + data.total + '，今天只播这一包）' : '')),
               h('span', { style: { ...styles.muted, fontVariantNumeric: 'tabular-nums' } }, (items.length === 0 ? 0 : cursor + 1) + ' / ' + items.length)),
-            h('div', { style: { height: 8, borderRadius: 999, background: '#eef1f5', overflow: 'hidden', marginBottom: 16 } },
+            h('div', { style: { height: 8, borderRadius: 999, background: 'var(--hero-surface, #eef1f5)', overflow: 'hidden', marginBottom: 16 } },
               h('div', {
                 style: {
                   height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#2563eb,#60a5fa)',
@@ -281,17 +281,17 @@
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
             h('span', { style: styles.muted }, '练习来源'),
             h('button', {
-              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'today' ? '#006FEE' : undefined, color: practiceSource === 'today' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'today' ? 'var(--hero-primary)' : undefined, color: practiceSource === 'today' ? 'var(--hero-on-primary)' : undefined },
               onClick: () => { setPracticeSource('today'); setPracticeCursor(0); setPracticeNotice('') },
             }, '今日词本（自输入）'),
             h('button', {
-              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'bank' ? '#006FEE' : undefined, color: practiceSource === 'bank' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'bank' ? 'var(--hero-primary)' : undefined, color: practiceSource === 'bank' ? 'var(--hero-on-primary)' : undefined },
               onClick: loadBankPractice,
             }, '词库（导入）')),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
             [['spell', '拼写'], ['dictation', '听写'], ['example', '例句'], ['choice', '选择']].map(([value, label]) => h('button', {
               key: value,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: practiceMode === value ? '#006FEE' : undefined, color: practiceMode === value ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: practiceMode === value ? 'var(--hero-primary)' : undefined, color: practiceMode === value ? 'var(--hero-on-primary)' : undefined },
               onClick: () => { setPracticeMode(value); setPracticeInput(''); setPracticeNotice('') },
             }, label)),
             data && data.modeStats
@@ -345,12 +345,12 @@
           h(SectionTitle, null, '词表'),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 } },
             h('button', {
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === '' ? '#006FEE' : undefined, color: groupFilter === '' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === '' ? 'var(--hero-primary)' : undefined, color: groupFilter === '' ? 'var(--hero-on-primary)' : undefined },
               onClick: () => setGroupFilter(''),
             }, '全部 ' + items.length),
             groups.map(group => h('button', {
               key: group.label,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === group.label ? '#006FEE' : undefined, color: groupFilter === group.label ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === group.label ? 'var(--hero-primary)' : undefined, color: groupFilter === group.label ? 'var(--hero-on-primary)' : undefined },
               onClick: () => setGroupFilter(group.label),
             }, group.label + ' · ' + group.count)),
             h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: generateGroups }, '生成今日分组')),

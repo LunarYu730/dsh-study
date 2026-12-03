@@ -113,8 +113,8 @@
             ? h(CropPicker, { item, onSplit: props.onSplit })
             : h('div', { style: { display: 'flex', justifyContent: 'center' } }, h(CropImg, { item, size: 360 }))),
         h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
-          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || '#444' } }, VERDICT_TEXT[item.verdict] || '待确认'),
-          h('span', { style: { ...styles.pill, color: STATUS_COLOR[item.status] || '#444' } }, STATUS_TEXT[item.status] || item.status),
+          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || 'var(--hero-text, #444)' } }, VERDICT_TEXT[item.verdict] || '待确认'),
+          h('span', { style: { ...styles.pill, color: STATUS_COLOR[item.status] || 'var(--hero-text, #444)' } }, STATUS_TEXT[item.status] || item.status),
           item.gradedBy ? h('span', { style: styles.muted }, '判定来源：' + item.gradedBy) : null),
         editing
           ? h('div', null,
@@ -249,6 +249,6 @@
     }
 
     const SUBJECT_STATUS_TEXT = { 'not-started': '未开始', learning: '进行中', done: '已过完' }
-    const SUBJECT_STATUS_COLOR = { 'not-started': '#6b7280', learning: '#b45309', done: '#15803d' }
+    const SUBJECT_STATUS_COLOR = { 'not-started': 'var(--hero-muted, #6b7280)', learning: 'var(--hero-warn)', done: 'var(--hero-success)' }
 
     /** 总览（SPEC 5.1）：倒计时 + 阶段、四科进度、门槛、今日到期、最近动态。 */

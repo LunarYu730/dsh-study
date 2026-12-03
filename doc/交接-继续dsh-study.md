@@ -150,6 +150,22 @@ curl -s http://127.0.0.1:55319/dsh-study/api/health
 
 ---
 
+
+---
+
+## 十、v1.64.1 暗色回归修复（2026-12-03 15:5x）
+
+用户暗色截图发现 4 类问题，已全部修复并逐页实测：
+
+1. **主按钮白底白字**：宿主暗色 `--dsw-alias-brand-primary` 是白色，`#fff` 文字不可见 → 新增 `--hero-on-primary`（= `--dsw-alias-bg-base`）。
+2. **今日任务卡片白底**：`#fbfcfd/#eef1f5` → `--hero-surface`/`--hero-border`。
+3. **指标口径不可读**：`--hero-fg` 不存在 → `--hero-text`；说明 78% 混合。
+4. **全站标签色偏暗**：17 个视图统一到 `--hero-success/warn/danger/primary` + color-mix；补 `--hero-success/warn/danger/on-primary` 四个 token。
+
+验证：`npm test` 39/0；暗色逐页（总览/冲刺/计划/错题/题库/单词/练习/推荐/设置）；截图 `doc/screenshots/v1.64.1-dark-overview.png`、`-sprint`、`-mistakes`。宿主 build `v1.64.1-2026-12-03`。
+
+> 注意：暗色下主按钮是「白底+深字」（宿主品牌色为白），这是有意的对比反转，不是 bug。
+
 ## 九、已知工具/环境问题
 
 - DSH Web GUI 端口已从 58197 变为 **55319**（宿主重启）。

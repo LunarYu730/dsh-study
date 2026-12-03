@@ -115,7 +115,7 @@
             h('span', null, t('typing.accuracy', '准确率') + ' ' + Math.round(accuracy * 100) + '%'),
             h('span', null, '词 ' + index)),
           h('div', { style: { height: 6, borderRadius: 999, background: 'var(--hero-surface, #f4f4f5)', overflow: 'hidden', marginTop: 10 } },
-            h('div', { style: { height: '100%', width: progressPct + '%', background: '#006FEE', borderRadius: 999, transition: 'width .25s ease' } })),
+            h('div', { style: { height: '100%', width: progressPct + '%', background: 'var(--hero-primary)', borderRadius: 999, transition: 'width .25s ease' } })),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' } },
             running
               ? h('button', { style: styles.buttonPrimary, onClick: finish }, t('typing.stop', '结束'))
@@ -141,7 +141,7 @@
                 ? h('div', { style: { marginTop: 10 } },
                   h('div', { style: styles.legend }, t('typing.weakest', '最常打错')),
                   h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-                    stats.weakWords.map(item => h('span', { key: item.word, style: { ...styles.pill, borderColor: 'rgba(243,18,96,.35)', color: '#f31260' } }, item.word + ' ×' + item.count))))
+                    stats.weakWords.map(item => h('span', { key: item.word, style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-danger) 40%, transparent)', color: 'var(--hero-danger)' } }, item.word + ' ×' + item.count))))
                 : null,
               h('div', { style: { ...styles.muted, marginTop: 10 } }, stats.line))
             : h('div', { style: styles.empty }, '还没有打字记录，完成一轮就会出现在这里。')))

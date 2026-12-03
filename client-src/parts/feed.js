@@ -70,7 +70,7 @@
                 h('span', { style: { fontSize: 12, color: tones[item.subject.length % tones.length], fontWeight: 650 } }, item.subjectName || item.subject),
                 h('span', { style: styles.muted }, item.detail || '')),
               h('div', { style: { fontSize: 17, fontWeight: 720, marginTop: 4, letterSpacing: -0.2 } }, item.title),
-              item.brief ? h('div', { style: { fontSize: 13.5, lineHeight: 1.85, marginTop: 8, color: '#3f3f46' } }, item.brief) : null,
+              item.brief ? h('div', { style: { fontSize: 13.5, lineHeight: 1.85, marginTop: 8, color: 'var(--hero-text, #3f3f46)' } }, item.brief) : null,
               item.steps && item.steps.length > 0
                 ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } },
                   item.steps.map((step, index) => h('li', { key: index, style: { fontSize: 13, lineHeight: 1.75, color: 'var(--hero-muted, #52525b)', marginBottom: 4 } }, step)))
@@ -82,7 +82,7 @@
         words ? h('div', { style: { ...styles.section } },
           h('div', { style: styles.sectionTitle }, words.title),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            words.words.map(word => h('span', { key: word.word, style: { ...styles.pill, borderColor: 'rgba(0,111,238,.35)', color: '#006FEE' } }, word.word + (word.meaning ? ' ' + word.meaning : '')))),
+            words.words.map(word => h('span', { key: word.word, style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-primary) 40%, transparent)', color: 'var(--hero-primary)' } }, word.word + (word.meaning ? ' ' + word.meaning : '')))),
           feedbackRow(words),
           h('div', { style: { marginTop: 10 } },
             h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('words') }, '去听写'),
@@ -145,12 +145,12 @@
               h('h2', { style: { margin: '4px 0 0', fontSize: 19, lineHeight: 1.5 } }, article.title)),
             h('button', { style: styles.button, onClick: () => setArticle(null) }, '关闭')),
           article.image ? h('img', { src: article.image, alt: '', style: { width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 10, marginTop: 12, display: 'block' } }) : null,
-          h('div', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.9, whiteSpace: 'pre-wrap', color: '#3f3f46' } },
+          h('div', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.9, whiteSpace: 'pre-wrap', color: 'var(--hero-text, #3f3f46)' } },
             article.summary || '这条快讯暂时只有标题；可点下方「打开原文」查看完整内容。'),
           article.reason ? h('div', { style: { ...styles.muted, marginTop: 10 } }, article.reason) : null,
           h('div', { style: { marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
             article.url
-              ? h('a', { href: article.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 13, color: '#006FEE', textDecoration: 'underline', padding: '8px 4px' } }, '打开原文')
+              ? h('a', { href: article.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 13, color: 'var(--hero-primary)', textDecoration: 'underline', padding: '8px 4px' } }, '打开原文')
               : h('span', { style: styles.muted }, '（这条没有原文链接）'),
             h('button', { style: styles.buttonPrimary, onClick: () => setArticle(null) }, '留在本地'))))
           : null)

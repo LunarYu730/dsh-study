@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.64.0'
+const CLIENT_VERSION = '1.64.1'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -89,7 +89,7 @@ const CLIENT_VERSION = '1.64.0'
     }
 
     const STATUS_TEXT = { pending: '待识别', done: '已识别', 'needs-check': '待校对' }
-    const STATUS_COLOR = { pending: '#b45309', done: '#15803d', 'needs-check': '#b91c1c' }
+    const STATUS_COLOR = { pending: 'var(--hero-warn)', done: 'var(--hero-success)', 'needs-check': 'var(--hero-danger)' }
     // SPEC 8.2 批改结论
     const VERDICT_TEXT = {
       'marked-wrong': '老师判错',
@@ -99,17 +99,17 @@ const CLIENT_VERSION = '1.64.0'
       'blank-unknown': '空白·不会',
     }
     const VERDICT_COLOR = {
-      'marked-wrong': '#b91c1c',
-      'ai-wrong': '#b45309',
-      correct: '#15803d',
-      uncertain: '#6b7280',
-      'blank-unknown': '#6d28d9',
+      'marked-wrong': 'var(--hero-danger)',
+      'ai-wrong': 'var(--hero-warn)',
+      correct: 'var(--hero-success)',
+      uncertain: 'var(--hero-muted, #6b7280)',
+      'blank-unknown': '#8b5cf6',
     }
     const SUBTYPE_TEXT = { unknown: '不会', time: '没时间', skip: '跳过' }
     // 数据里存英文键（SPEC 6.5 枚举），界面显示中文
     const TYPE_TEXT = { concept: '概念', calc: '计算', reading: '阅读', method: '方法', careless: '粗心' }
     const ERROR_TEXT = { concept: '概念不清', calc: '算错', reading: '读题错', method: '方法错', careless: '粗心', memorize: '记混/记不全', expression: '表达不规范', uncertain: '原因待确认' }
-    const BORDER = '1px solid var(--dsw-border, #e5e7eb)'
+    const BORDER = '1px solid var(--hero-border, rgba(17,17,17,.14))'
 // HeroUI 风格 token（primary #006FEE / radius 14 / Inter / soft shadow）
     const PAGE_CSS = [
       '.dsh-study-root *{box-sizing:border-box}',
@@ -121,7 +121,7 @@ const CLIENT_VERSION = '1.64.0'
       '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--hero-primary, #006FEE);outline-offset:2px;border-radius:6px}',
       '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
       '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
-      '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
+      '.dsh-study-root button:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 55%,transparent)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
       '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
@@ -133,14 +133,14 @@ const CLIENT_VERSION = '1.64.0'
       '.dsh-study-root table{min-width:520px}',
       '@media (max-width:760px){',
       '.dsh-study-root{flex-direction:column;padding:14px 14px 28px}',
-      '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid rgba(17,17,17,.08);max-height:62vh}',
+      '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid var(--hero-border,rgba(17,17,17,.08));max-height:62vh}',
       '.dsh-study-root h1{font-size:19px}',
       '}',
       '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}',
       '.dsh-ui-btn:hover:not(:disabled){border-color:var(--hero-primary)}',
       '.dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px}',
       '.dsh-ui-btn:disabled{opacity:.5;cursor:default}',
-      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:#fff}',
+      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:var(--hero-on-primary,#fff)}',
       '.dsh-ui-btn--danger{background:var(--hero-content);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 35%,transparent);color:var(--dsw-alias-state-error-primary,#f31260)}',
       '.dsh-ui-btn--ghost{background:transparent;border-color:transparent}',
       '.dsh-ui-spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dsh-study-spin .7s linear infinite;display:inline-block}',
@@ -174,6 +174,10 @@ const CLIENT_VERSION = '1.64.0'
         '--hero-border': 'var(--dsw-alias-border-l1, rgba(17,17,17,.10))',
         '--hero-text': 'var(--dsw-alias-label-primary, #11181C)',
         '--hero-muted': 'var(--dsw-alias-label-secondary, #71717a)',
+        '--hero-on-primary': 'var(--dsw-alias-bg-base, #fff)',
+        '--hero-success': 'var(--dsw-alias-state-success-primary, #15803d)',
+        '--hero-warn': 'var(--dsw-alias-state-warn-primary, #b45309)',
+        '--hero-danger': 'var(--dsw-alias-state-error-primary, #b91c1c)',
         '--hero-radius': '14px',
         '--hero-radius-sm': '12px',
         '--hero-shadow': '0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(17,17,17,.05)',
@@ -186,7 +190,7 @@ const CLIENT_VERSION = '1.64.0'
       },
       header: { display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 2 },
       title: { fontSize: 22, fontWeight: 750, margin: 0, letterSpacing: -0.2 },
-      sub: { fontSize: 12, opacity: 0.65 },
+      sub: { fontSize: 12, opacity: 0.78 },
       row: { display: 'flex', gap: 12, flexWrap: 'wrap', margin: '16px 0' },
       card: {
         flex: '1 1 150px', minWidth: 150, border: '1px solid var(--hero-border, rgba(17,17,17,.1))',
@@ -199,7 +203,7 @@ const CLIENT_VERSION = '1.64.0'
       input: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 12px', fontSize: 13, minWidth: 220, background: 'var(--hero-content, #fff)', color: 'inherit' },
       select: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 10px', fontSize: 13, background: 'var(--hero-content, #fff)', color: 'inherit', cursor: 'pointer' },
       button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #3f3f46)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
-      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
+      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: 'var(--hero-on-primary, #fff)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
       section: {
         marginTop: 18, background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
         borderRadius: 'var(--hero-radius, 14px)', padding: '18px 20px', boxShadow: 'var(--hero-shadow, 0 1px 2px rgba(0,0,0,.04))',
@@ -209,13 +213,13 @@ const CLIENT_VERSION = '1.64.0'
         padding: 4, margin: '4px 0 12px', background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999,
       },
       sectionTitle: { fontSize: 16, fontWeight: 650, marginBottom: 10, letterSpacing: -0.2 },
-      legend: { fontSize: 12, color: 'var(--hero-muted, #71717a)', margin: '0 0 12px', lineHeight: 1.7 },
+      legend: { fontSize: 12, color: 'color-mix(in srgb, var(--hero-text, #11181C) 80%, transparent)', margin: '0 0 12px', lineHeight: 1.7 },
       table: { width: '100%', borderCollapse: 'collapse' },
       th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--hero-muted, #71717a)', padding: '10px 8px', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', position: 'sticky', top: 0, zIndex: 1 },
       td: { padding: '10px 8px', borderBottom: '1px solid var(--hero-border, #f1f3f6)', verticalAlign: 'top' },
       pill: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, fontSize: 12, border: '1px solid currentColor' },
       danger: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 32%, transparent)', background: 'var(--hero-content, #fff)', color: 'var(--dsw-alias-state-error-primary, #f31260)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
-      muted: { fontSize: 12, opacity: 0.65 },
+      muted: { fontSize: 12, opacity: 0.8 },
       mono: { fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12 },
       empty: { border: '1px dashed var(--hero-border, rgba(17,17,17,.14))', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
       error: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 30%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 8%, var(--hero-content, #fff))', color: 'var(--dsw-alias-state-error-primary, #c20e4d)', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
@@ -227,7 +231,7 @@ const CLIENT_VERSION = '1.64.0'
       },
       panelHead: {
         position: 'sticky', top: 0, zIndex: 1, display: 'flex', justifyContent: 'space-between',
-        alignItems: 'center', background: 'var(--dsw-bg, #fff)', padding: '2px 0 8px',
+        alignItems: 'center', background: 'var(--hero-content, #fff)', padding: '2px 0 8px',
       },
       drawerTitle: { fontSize: 15, fontWeight: 700, margin: 0 },
       kv: { display: 'grid', gridTemplateColumns: '76px 1fr', gap: '6px 10px', fontSize: 13, marginTop: 10 },
@@ -248,7 +252,7 @@ const CLIENT_VERSION = '1.64.0'
       const src = api(API + '/media?path=' + encodeURIComponent(item.file))
       const crop = item.crop
       const rotation = (((Number(item.rotation) || 0) % 360) + 360) % 360
-      const box = { borderRadius: 8, border: BORDER, background: '#fff' }
+      const box = { borderRadius: 8, border: BORDER, background: 'var(--hero-content, #fff)' }
       // 有 L2 题图就直接用（已经是裁好的小图），缩略图优先
       if (item.l2) {
         const l2src = api(API + '/media?path=' + encodeURIComponent(item.l2))
@@ -261,7 +265,7 @@ const CLIENT_VERSION = '1.64.0'
         }
         return h('img', {
           src: l2src, alt: item.id, loading: 'lazy',
-          style: { ...box, maxWidth: size, maxHeight: size, objectFit: 'contain', background: '#fff' },
+          style: { ...box, maxWidth: size, maxHeight: size, objectFit: 'contain', background: 'var(--hero-content, #fff)' },
         })
       }
       // 整页缩略图支持 90° 旋转（横拍/倒拍摆正）；裁题区是原图坐标，不跟着转
@@ -329,11 +333,11 @@ const CLIENT_VERSION = '1.64.0'
             [item.point ? '知识点：' + item.point : null, item.type ? '题型：' + (TYPE_TEXT[item.type] || item.type) : null, item.crop ? '裁题区' : '整页'].filter(Boolean).join(' · ')),
           h('div', { style: styles.mono }, item.id + '  ' + item.file)),
         h('td', { style: { ...styles.td, width: 120 } },
-          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || '#444' } }, VERDICT_TEXT[item.verdict] || '待确认'),
+          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || 'var(--hero-text, #444)' } }, VERDICT_TEXT[item.verdict] || '待确认'),
           item.subtype ? h('div', { style: styles.muted }, SUBTYPE_TEXT[item.subtype] || item.subtype) : null,
           h('div', { style: { ...styles.muted, marginTop: 2 } }, STATUS_TEXT[status] || status)),
         h('td', { style: { ...styles.td, width: 130 } },
-          h('span', { style: { fontSize: 12, color: review.overdue ? '#b91c1c' : 'inherit', opacity: review.overdue ? 1 : 0.7 } }, review.text),
+          h('span', { style: { fontSize: 12, color: review.overdue ? 'var(--hero-danger)' : 'inherit', opacity: review.overdue ? 1 : 0.7 } }, review.text),
           h('div', null, h('button', {
             style: { ...styles.button, marginTop: 4, padding: '2px 8px', fontSize: 12 },
             onClick: (event) => { event.stopPropagation(); props.onReview(item) },
@@ -526,8 +530,8 @@ const CLIENT_VERSION = '1.64.0'
             ? h(CropPicker, { item, onSplit: props.onSplit })
             : h('div', { style: { display: 'flex', justifyContent: 'center' } }, h(CropImg, { item, size: 360 }))),
         h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
-          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || '#444' } }, VERDICT_TEXT[item.verdict] || '待确认'),
-          h('span', { style: { ...styles.pill, color: STATUS_COLOR[item.status] || '#444' } }, STATUS_TEXT[item.status] || item.status),
+          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || 'var(--hero-text, #444)' } }, VERDICT_TEXT[item.verdict] || '待确认'),
+          h('span', { style: { ...styles.pill, color: STATUS_COLOR[item.status] || 'var(--hero-text, #444)' } }, STATUS_TEXT[item.status] || item.status),
           item.gradedBy ? h('span', { style: styles.muted }, '判定来源：' + item.gradedBy) : null),
         editing
           ? h('div', null,
@@ -662,7 +666,7 @@ const CLIENT_VERSION = '1.64.0'
     }
 
     const SUBJECT_STATUS_TEXT = { 'not-started': '未开始', learning: '进行中', done: '已过完' }
-    const SUBJECT_STATUS_COLOR = { 'not-started': '#6b7280', learning: '#b45309', done: '#15803d' }
+    const SUBJECT_STATUS_COLOR = { 'not-started': 'var(--hero-muted, #6b7280)', learning: 'var(--hero-warn)', done: 'var(--hero-success)' }
 
     /** 总览（SPEC 5.1）：倒计时 + 阶段、四科进度、门槛、今日到期、最近动态。 */
     function OverviewSection (props) {
@@ -779,8 +783,8 @@ const CLIENT_VERSION = '1.64.0'
           (view && view.metrics
             ? Object.entries(view.metrics).map(([key, item]) => h('div', {
               key,
-              style: { fontSize: 12, color: 'var(--hero-muted, #71717a)', lineHeight: 1.65, marginTop: 4 },
-            }, h('b', { style: { color: 'var(--hero-fg, #11181C)' } }, item.definition + '：'), item.formula + '（样本：' + item.sample + '；窗口：' + item.window + '）'))
+              style: { fontSize: 12, color: 'color-mix(in srgb, var(--hero-text, #11181C) 78%, transparent)', lineHeight: 1.65, marginTop: 4 },
+            }, h('b', { style: { color: 'var(--hero-text, #11181C)' } }, item.definition + '：'), item.formula + '（样本：' + item.sample + '；窗口：' + item.window + '）'))
             : null),
           view && view.events
             ? h('div', { style: { ...styles.muted, marginTop: 8 } },
@@ -840,7 +844,7 @@ const CLIENT_VERSION = '1.64.0'
           notice ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, notice) : null,
           (tasks && tasks.tasks && tasks.tasks.length > 0)
             ? h('div', { style: { display: 'grid', gap: 8 } },
-              tasks.tasks.map(task => h('div', { key: task.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, border: '1px solid #eef1f5', borderRadius: 10, padding: '10px 12px', background: '#fbfcfd' } },
+              tasks.tasks.map(task => h('div', { key: task.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, border: '1px solid var(--hero-border, rgba(17,17,17,.08))', borderRadius: 10, padding: '10px 12px', background: 'var(--hero-surface, #fbfcfd)' } },
                 h('div', null,
                   h('div', { style: { fontWeight: 600 } }, task.title),
                   h('div', { style: styles.muted }, task.detail || '')),
@@ -875,7 +879,7 @@ const CLIENT_VERSION = '1.64.0'
             ((view && view.subjects) || []).map(subject => h('div', { key: subject.key, style: { border: BORDER, borderRadius: 10, padding: '10px 12px', background: 'var(--dsw-surface, #fafafa)' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
                 h('div', { style: { fontWeight: 700 } }, subject.name),
-                h('span', { style: { ...styles.pill, color: SUBJECT_STATUS_COLOR[subject.status] || '#444' } }, SUBJECT_STATUS_TEXT[subject.status] || subject.status)),
+                h('span', { style: { ...styles.pill, color: SUBJECT_STATUS_COLOR[subject.status] || 'var(--hero-text, #444)' } }, SUBJECT_STATUS_TEXT[subject.status] || subject.status)),
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '章节：' + (subject.chapter || '未填')),
               h('div', { style: styles.muted }, '目标 ' + subject.target + ' / 保底 ' + subject.floor + ' / 满分 ' + subject.full),
               h('div', { style: styles.muted },
@@ -915,7 +919,7 @@ const CLIENT_VERSION = '1.64.0'
               h('tbody', null, view.gates.map((gate, index) => h('tr', { key: gate.label + index },
                 h('td', { style: styles.td }, gate.label),
                 h('td', { style: { ...styles.td, width: 80 } }, String(gate.phase)),
-                h('td', { style: { ...styles.td, width: 90 } }, h('span', { style: { ...styles.pill, color: '#6b7280' } }, gate.status))))))),
+                h('td', { style: { ...styles.td, width: 90 } }, h('span', { style: { ...styles.pill, color: 'var(--hero-muted, #6b7280)' } }, gate.status))))))),
 
         h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '最近动态'),
@@ -954,7 +958,7 @@ const CLIENT_VERSION = '1.64.0'
         'aria-hidden': 'true',
         style: {
           width: 14, height: 14, borderRadius: '50%',
-          border: '2px solid rgba(0,111,238,.22)', borderTopColor: '#006FEE',
+          border: '2px solid color-mix(in srgb, var(--hero-primary) 25%, transparent)', borderTopColor: 'var(--hero-primary)',
           display: 'inline-block', animation: 'dsh-study-spin .8s linear infinite',
         },
       }),
@@ -1148,7 +1152,7 @@ const CLIENT_VERSION = '1.64.0'
                 h('td', { style: styles.td }, gate.label),
                 h('td', { style: { ...styles.td, width: 90 } }, gate.current === null ? '—' : (gate.unit === 'rate' ? Math.round(gate.current * 100) + '%' : gate.current)),
                 h('td', { style: { ...styles.td, width: 80 } },
-                  h('span', { style: { ...styles.pill, color: gate.status === '通过' ? '#15803d' : (gate.status === '未达' ? '#b91c1c' : '#6b7280') } }, gate.status))))))),
+                  h('span', { style: { ...styles.pill, color: gate.status === '通过' ? 'var(--hero-success)' : (gate.status === '未达' ? 'var(--hero-danger)' : 'var(--hero-muted)') } }, gate.status))))))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '历史测评'),
           rows.length === 0
@@ -1169,8 +1173,8 @@ const CLIENT_VERSION = '1.64.0'
                   h('span', {
                     style: {
                       ...styles.pill,
-                      color: categoryOfKind(row.kind) === 'summative' ? '#006FEE' : '#6b7280',
-                      borderColor: categoryOfKind(row.kind) === 'summative' ? 'rgba(0,111,238,.4)' : undefined,
+                      color: categoryOfKind(row.kind) === 'summative' ? 'var(--hero-primary)' : 'var(--hero-muted)',
+                      borderColor: categoryOfKind(row.kind) === 'summative' ? 'color-mix(in srgb, var(--hero-primary) 45%, transparent)' : undefined,
                     },
                   }, CATEGORY_TEXT[categoryOfKind(row.kind)])),
                 h('td', { style: styles.td }, row.totalScore + ' / ' + row.fullScore),
@@ -1284,7 +1288,7 @@ const CLIENT_VERSION = '1.64.0'
             : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } },
             '考试年份 ' + (blueprint.examYear || '未注明') + ' · 考纲 ' + (blueprint.syllabusVersion || '未注明'),
-            (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: '#006FEE', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
+            (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: 'var(--hero-primary)', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } }, blueprint.note || '') : null,
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
             h('select', { style: styles.select, value: genSubject, onChange: event => setGenSubject(event.target.value) },
@@ -1303,7 +1307,7 @@ const CLIENT_VERSION = '1.64.0'
             ? h('div', { style: { ...styles.muted, marginTop: 8 } },
               generated.paper.title + ' · ' + generated.paper.itemCount + ' 题 · 实得 ' + generated.paper.realScore + ' 分' + (generated.paper.gapCount > 0 ? '（缺 ' + generated.paper.gapCount + ' 题）' : ''),
               generated.paper.gaps && generated.paper.gaps.length > 0
-                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } },
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } },
                   '缺题明细：' + generated.paper.gaps.map(gap => gap.subjectName + '·' + gap.section + ' 缺 ' + gap.missing).join('；'))
                 : null,
               h('div', { style: { display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' } },
@@ -1330,7 +1334,7 @@ const CLIENT_VERSION = '1.64.0'
                 h('td', { style: styles.td }, subjectLabel(subjects, paper.subject)),
                 h('td', { style: styles.td }, KIND_TEXT[paper.kind] || paper.kind),
                 h('td', { style: styles.td }, String(paper.itemCount || 0)),
-                h('td', { style: styles.td }, h('span', { style: { ...styles.pill, color: paper.status === 'graded' ? '#15803d' : '#b45309' } }, PAPER_STATUS_TEXT[paper.status] || paper.status)),
+                h('td', { style: styles.td }, h('span', { style: { ...styles.pill, color: paper.status === 'graded' ? 'var(--hero-success)' : 'var(--hero-warn)' } }, PAPER_STATUS_TEXT[paper.status] || paper.status)),
                 h('td', { style: styles.td },
                   paper.status === 'todo' ? h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => setStatus(paper.id, 'done') }, '标已做') : null,
                   paper.status === 'graded' ? h('span', { style: styles.muted }, '已生成测评') : null,
@@ -1542,7 +1546,7 @@ const CLIENT_VERSION = '1.64.0'
           h('div', { style: styles.legend }, '按门槛 / 到期错题 / 掌握度 / 近 7 天事件 / 计划负载本地算出的调整建议；接受会写进计划，忽略也会留记录。'),
           adaptiveNotice ? h('div', { style: { ...styles.muted, marginTop: 6 } }, adaptiveNotice) : null,
           preview
-            ? h('div', { style: { ...styles.card, padding: '10px 12px', marginTop: 8, borderColor: 'rgba(0,111,238,.4)' } },
+            ? h('div', { style: { ...styles.card, padding: '10px 12px', marginTop: 8, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)' } },
               h('div', { style: { fontWeight: 650 } }, '确认加入计划？'),
               h('div', { style: styles.muted }, '新增任务：' + ((preview.addTasks && preview.addTasks[0] && preview.addTasks[0].label) || '（无）') + ' · 理由：' + preview.reason),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
@@ -1580,7 +1584,7 @@ const CLIENT_VERSION = '1.64.0'
                   onChange: event => patchTask(task.id, { date: event.target.value }),
                 }),
                 task.date && task.date < todayIso && task.done !== true
-                  ? h('span', { style: { ...styles.pill, color: '#f31260', borderColor: 'rgba(243,18,96,.4)' } }, '已过期')
+                  ? h('span', { style: { ...styles.pill, color: 'var(--hero-danger)', borderColor: 'color-mix(in srgb, var(--hero-danger) 45%, transparent)' } }, '已过期')
                   : null,
                 h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => shiftTask(task, 1) }, '顺延 1 天'),
                 h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: () => removeTask(task.id) }, '删除'))))),
@@ -1845,7 +1849,7 @@ const CLIENT_VERSION = '1.64.0'
               h('span', { style: styles.muted }, '今日词包 ' + items.length + ' 个'
                 + (data && data.rest > 0 ? '（词表共 ' + data.total + '，今天只播这一包）' : '')),
               h('span', { style: { ...styles.muted, fontVariantNumeric: 'tabular-nums' } }, (items.length === 0 ? 0 : cursor + 1) + ' / ' + items.length)),
-            h('div', { style: { height: 8, borderRadius: 999, background: '#eef1f5', overflow: 'hidden', marginBottom: 16 } },
+            h('div', { style: { height: 8, borderRadius: 999, background: 'var(--hero-surface, #eef1f5)', overflow: 'hidden', marginBottom: 16 } },
               h('div', {
                 style: {
                   height: '100%', borderRadius: 999, background: 'linear-gradient(90deg,#2563eb,#60a5fa)',
@@ -1878,17 +1882,17 @@ const CLIENT_VERSION = '1.64.0'
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
             h('span', { style: styles.muted }, '练习来源'),
             h('button', {
-              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'today' ? '#006FEE' : undefined, color: practiceSource === 'today' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'today' ? 'var(--hero-primary)' : undefined, color: practiceSource === 'today' ? 'var(--hero-on-primary)' : undefined },
               onClick: () => { setPracticeSource('today'); setPracticeCursor(0); setPracticeNotice('') },
             }, '今日词本（自输入）'),
             h('button', {
-              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'bank' ? '#006FEE' : undefined, color: practiceSource === 'bank' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '2px 10px', fontSize: 12, background: practiceSource === 'bank' ? 'var(--hero-primary)' : undefined, color: practiceSource === 'bank' ? 'var(--hero-on-primary)' : undefined },
               onClick: loadBankPractice,
             }, '词库（导入）')),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' } },
             [['spell', '拼写'], ['dictation', '听写'], ['example', '例句'], ['choice', '选择']].map(([value, label]) => h('button', {
               key: value,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: practiceMode === value ? '#006FEE' : undefined, color: practiceMode === value ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: practiceMode === value ? 'var(--hero-primary)' : undefined, color: practiceMode === value ? 'var(--hero-on-primary)' : undefined },
               onClick: () => { setPracticeMode(value); setPracticeInput(''); setPracticeNotice('') },
             }, label)),
             data && data.modeStats
@@ -1942,12 +1946,12 @@ const CLIENT_VERSION = '1.64.0'
           h(SectionTitle, null, '词表'),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 } },
             h('button', {
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === '' ? '#006FEE' : undefined, color: groupFilter === '' ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === '' ? 'var(--hero-primary)' : undefined, color: groupFilter === '' ? 'var(--hero-on-primary)' : undefined },
               onClick: () => setGroupFilter(''),
             }, '全部 ' + items.length),
             groups.map(group => h('button', {
               key: group.label,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === group.label ? '#006FEE' : undefined, color: groupFilter === group.label ? '#fff' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, background: groupFilter === group.label ? 'var(--hero-primary)' : undefined, color: groupFilter === group.label ? 'var(--hero-on-primary)' : undefined },
               onClick: () => setGroupFilter(group.label),
             }, group.label + ' · ' + group.count)),
             h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: generateGroups }, '生成今日分组')),
@@ -2042,7 +2046,7 @@ const CLIENT_VERSION = '1.64.0'
           h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' } },
             h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: -1 } }, days === null ? 'D-?' : 'D-' + days),
             h('div', { style: styles.muted }, days === null ? '考试日未设置' : (days <= 30 ? '最后冲刺：只做高频题和错题' : '按计划推进，薄弱点优先')),
-            view && view.phase ? h('span', { style: { ...styles.pill, borderColor: 'rgba(0,111,238,.3)', color: '#006FEE' } }, view.phase.name) : null),
+            view && view.phase ? h('span', { style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-primary) 35%, transparent)', color: 'var(--hero-primary)' } }, view.phase.name) : null),
           h('div', { style: styles.legend }, '冲刺逻辑：分低的知识点先补，错题到期先做，其余按计划推进。不做新东西。')),
         h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '冲刺学习块（计时）'),
@@ -2051,7 +2055,7 @@ const CLIENT_VERSION = '1.64.0'
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 } },
             [15, 25, 45].map(min => h('button', {
               key: min,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, borderColor: blockMin === min ? 'rgba(0,111,238,.6)' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, borderColor: blockMin === min ? 'var(--hero-primary)' : undefined },
               onClick: () => { if (!running) { setBlockMin(min); setElapsed(0) } },
             }, min + ' 分钟')),
             h('span', { style: { fontSize: 26, fontWeight: 800, fontVariantNumeric: 'tabular-nums', minWidth: 96, textAlign: 'center' } }, mmss(Math.max(0, plannedSec - elapsed))),
@@ -2183,7 +2187,7 @@ const CLIENT_VERSION = '1.64.0'
                 h('span', { style: { fontSize: 12, color: tones[item.subject.length % tones.length], fontWeight: 650 } }, item.subjectName || item.subject),
                 h('span', { style: styles.muted }, item.detail || '')),
               h('div', { style: { fontSize: 17, fontWeight: 720, marginTop: 4, letterSpacing: -0.2 } }, item.title),
-              item.brief ? h('div', { style: { fontSize: 13.5, lineHeight: 1.85, marginTop: 8, color: '#3f3f46' } }, item.brief) : null,
+              item.brief ? h('div', { style: { fontSize: 13.5, lineHeight: 1.85, marginTop: 8, color: 'var(--hero-text, #3f3f46)' } }, item.brief) : null,
               item.steps && item.steps.length > 0
                 ? h('ul', { style: { margin: '8px 0 0', paddingLeft: 18 } },
                   item.steps.map((step, index) => h('li', { key: index, style: { fontSize: 13, lineHeight: 1.75, color: 'var(--hero-muted, #52525b)', marginBottom: 4 } }, step)))
@@ -2195,7 +2199,7 @@ const CLIENT_VERSION = '1.64.0'
         words ? h('div', { style: { ...styles.section } },
           h('div', { style: styles.sectionTitle }, words.title),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            words.words.map(word => h('span', { key: word.word, style: { ...styles.pill, borderColor: 'rgba(0,111,238,.35)', color: '#006FEE' } }, word.word + (word.meaning ? ' ' + word.meaning : '')))),
+            words.words.map(word => h('span', { key: word.word, style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-primary) 40%, transparent)', color: 'var(--hero-primary)' } }, word.word + (word.meaning ? ' ' + word.meaning : '')))),
           feedbackRow(words),
           h('div', { style: { marginTop: 10 } },
             h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => props.onGoTab && props.onGoTab('words') }, '去听写'),
@@ -2258,12 +2262,12 @@ const CLIENT_VERSION = '1.64.0'
               h('h2', { style: { margin: '4px 0 0', fontSize: 19, lineHeight: 1.5 } }, article.title)),
             h('button', { style: styles.button, onClick: () => setArticle(null) }, '关闭')),
           article.image ? h('img', { src: article.image, alt: '', style: { width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 10, marginTop: 12, display: 'block' } }) : null,
-          h('div', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.9, whiteSpace: 'pre-wrap', color: '#3f3f46' } },
+          h('div', { style: { marginTop: 12, fontSize: 14, lineHeight: 1.9, whiteSpace: 'pre-wrap', color: 'var(--hero-text, #3f3f46)' } },
             article.summary || '这条快讯暂时只有标题；可点下方「打开原文」查看完整内容。'),
           article.reason ? h('div', { style: { ...styles.muted, marginTop: 10 } }, article.reason) : null,
           h('div', { style: { marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
             article.url
-              ? h('a', { href: article.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 13, color: '#006FEE', textDecoration: 'underline', padding: '8px 4px' } }, '打开原文')
+              ? h('a', { href: article.url, target: '_blank', rel: 'noreferrer', style: { fontSize: 13, color: 'var(--hero-primary)', textDecoration: 'underline', padding: '8px 4px' } }, '打开原文')
               : h('span', { style: styles.muted }, '（这条没有原文链接）'),
             h('button', { style: styles.buttonPrimary, onClick: () => setArticle(null) }, '留在本地'))))
           : null)
@@ -2396,7 +2400,7 @@ const CLIENT_VERSION = '1.64.0'
             h('span', null, t('typing.accuracy', '准确率') + ' ' + Math.round(accuracy * 100) + '%'),
             h('span', null, '词 ' + index)),
           h('div', { style: { height: 6, borderRadius: 999, background: 'var(--hero-surface, #f4f4f5)', overflow: 'hidden', marginTop: 10 } },
-            h('div', { style: { height: '100%', width: progressPct + '%', background: '#006FEE', borderRadius: 999, transition: 'width .25s ease' } })),
+            h('div', { style: { height: '100%', width: progressPct + '%', background: 'var(--hero-primary)', borderRadius: 999, transition: 'width .25s ease' } })),
           h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' } },
             running
               ? h('button', { style: styles.buttonPrimary, onClick: finish }, t('typing.stop', '结束'))
@@ -2422,7 +2426,7 @@ const CLIENT_VERSION = '1.64.0'
                 ? h('div', { style: { marginTop: 10 } },
                   h('div', { style: styles.legend }, t('typing.weakest', '最常打错')),
                   h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-                    stats.weakWords.map(item => h('span', { key: item.word, style: { ...styles.pill, borderColor: 'rgba(243,18,96,.35)', color: '#f31260' } }, item.word + ' ×' + item.count))))
+                    stats.weakWords.map(item => h('span', { key: item.word, style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-danger) 40%, transparent)', color: 'var(--hero-danger)' } }, item.word + ' ×' + item.count))))
                 : null,
               h('div', { style: { ...styles.muted, marginTop: 10 } }, stats.line))
             : h('div', { style: styles.empty }, '还没有打字记录，完成一轮就会出现在这里。')))
@@ -2614,7 +2618,7 @@ const CLIENT_VERSION = '1.64.0'
           return h('span', { key: 'tok' + index },
             match[1],
             h('a', {
-              style: { color: '#0369a1', cursor: 'pointer', borderBottom: '1px dotted #0369a1' },
+              style: { color: 'var(--hero-primary, #0369a1)', cursor: 'pointer', borderBottom: '1px dotted currentColor' },
               title: '点击查词',
               onClick: () => openLookup(match[2]),
             }, match[2]),
@@ -2646,14 +2650,14 @@ const CLIENT_VERSION = '1.64.0'
           active ? h('button', { style: styles.button, onClick: resume }, '继续：' + active.title + '（' + (active.index + 1) + '/' + active.total + '）') : null))
 
       const feedbackPanel = feedback
-        ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? '#ecfdf5' : '#fef2f2' } },
-          h('strong', { style: { color: feedback.correct ? '#15803d' : '#b91c1c' } }, feedback.correct ? '✓ 答对了' : '✗ 答错了'),
+        ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? 'color-mix(in srgb, var(--hero-success) 15%, var(--hero-content))' : 'color-mix(in srgb, var(--hero-danger) 15%, var(--hero-content))' } },
+          h('strong', { style: { color: feedback.correct ? 'var(--hero-success)' : 'var(--hero-danger)' } }, feedback.correct ? '✓ 答对了' : '✗ 答错了'),
           h('div', { style: { marginTop: 4, fontSize: 13 } }, '参考答案：' + (feedback.expected || '—')),
           feedback.analysis ? h('div', { style: { ...styles.muted, marginTop: 2 } }, '解析：' + feedback.analysis) : null)
         : null
 
       const questionPanel = session && question
-        ? h('div', { style: { ...styles.card, marginTop: 12, border: '1px solid rgba(0,111,238,.3)' } },
+        ? h('div', { style: { ...styles.card, marginTop: 12, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
             h('strong', null, session.title),
             h('span', { style: styles.muted }, '第 ' + (session.index + 1) + ' / ' + session.total + ' 题 · 已答 ' + session.answered + ' · 正确 ' + session.correct)),
@@ -2661,7 +2665,7 @@ const CLIENT_VERSION = '1.64.0'
             ? renderPassage(question.passage)
             : null,
           lookup
-            ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#f0f9ff', border: '1px solid #bae6fd' } },
+            ? h('div', { style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, background: 'color-mix(in srgb, var(--hero-primary) 10%, var(--hero-content))', border: '1px solid color-mix(in srgb, var(--hero-primary) 30%, transparent)' } },
               h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
                 h('strong', null, lookup.word),
                 lookup.phonetic ? h('span', { style: styles.muted }, lookup.phonetic) : null,
@@ -2684,7 +2688,7 @@ const CLIENT_VERSION = '1.64.0'
                 const letter = String.fromCharCode(65 + index)
                 return h('button', {
                   key: letter,
-                  style: { ...styles.button, textAlign: 'left', background: value === letter ? '#e8f1ff' : undefined, borderColor: value === letter ? '#006FEE' : undefined },
+                  style: { ...styles.button, textAlign: 'left', background: value === letter ? 'var(--hero-primary-soft)' : undefined, borderColor: value === letter ? 'var(--hero-primary)' : undefined },
                   onClick: () => { if (!feedback) setValue(letter) },
                 }, letter + '. ' + option)
               }))
@@ -3164,7 +3168,7 @@ const CLIENT_VERSION = '1.64.0'
               importBusy ? '处理中…' : '导入 JSON/CSV',
               h('input', { type: 'file', accept: '.json,.csv,application/json,text/csv', style: { display: 'none' }, onChange: pickImportFile }))),
           transferPreview
-            ? h('div', { style: { ...styles.card, marginTop: 8, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 8, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '导入预演「' + transferPreview.name + '」：可导入 ' + transferPreview.valid + ' · 重复 ' + transferPreview.duplicates + ' · 错误 ' + transferPreview.invalid
                 + (transferPreview.officialDemoted > 0 ? ' · 官方真题降级 ' + transferPreview.officialDemoted : '')),
               transferPreview.errors && transferPreview.errors.length > 0
@@ -3181,7 +3185,7 @@ const CLIENT_VERSION = '1.64.0'
             ? h('div', { style: { ...styles.muted, marginTop: 10 } }, '按知识点：' + points.slice(0, 8).map(item => item.point + '×' + item.count).join(' · '))
             : null,
           verifyTarget !== null
-            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '人工核验来源（仅人工操作；证据不全会拒绝）'),
               h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 } },
                 h('input', { style: { ...styles.input, minWidth: 200 }, placeholder: '机构/院校（必填）', value: verifyForm.institution, onChange: event => setVerifyForm({ ...verifyForm, institution: event.target.value }) }),
@@ -3194,7 +3198,7 @@ const CLIENT_VERSION = '1.64.0'
                 h('button', { style: styles.button, onClick: () => setVerifyTarget(null) }, '取消')))
             : null,
           editTarget !== null && editForm !== null
-            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid rgba(0,111,238,.35)' } },
+            ? h('div', { style: { ...styles.card, marginTop: 10, border: '1px solid color-mix(in srgb, var(--hero-primary) 40%, transparent)' } },
               h('div', { style: styles.cardLabel }, '编辑题目（保存为新版本；历史试卷保持原快照，内容变化会把审核打回未审核）'),
               h('textarea', {
                 style: { ...styles.input, width: '100%', minWidth: 0, height: 64, fontFamily: 'inherit', marginTop: 6 },
@@ -3259,13 +3263,13 @@ const CLIENT_VERSION = '1.64.0'
                   h('td', { style: { ...styles.td, maxWidth: 320 } },
                     String(item.stem || '').slice(0, 90),
                     item.version
-                      ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'rgba(3,105,161,.4)', color: '#0369a1' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
+                      ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
                       : null),
                   h('td', { style: styles.td }, item.point || '—'),
                   h('td', { style: styles.td }, item.kind || '—'),
                   h('td', { style: styles.td }, String(item.difficulty || 3)),
                   h('td', { style: styles.td },
-                    h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'rgba(180,83,9,.45)' : 'rgba(3,105,161,.4)', color: item.sourceType === 'ai_generated' ? '#b45309' : '#0369a1' } },
+                    h('span', { style: { ...styles.pill, borderColor: item.sourceType === 'ai_generated' ? 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' : 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: item.sourceType === 'ai_generated' ? 'var(--hero-warn)' : 'var(--hero-primary)' } },
                       SOURCE_TEXT[item.sourceType] || '来源待核实')),
                   h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
@@ -3298,7 +3302,7 @@ const CLIENT_VERSION = '1.64.0'
                         h('option', { value: 'reviewed' }, '已审核'),
                         h('option', { value: 'disputed' }, '存疑')),
                       item.audit && item.audit.status !== 'reviewed' && (item.audit.answer === 'reviewed' || item.audit.analysis === 'reviewed')
-                        ? h('span', { style: { ...styles.pill, borderColor: 'rgba(217,119,6,.45)', color: '#b45309' } }, '部分')
+                        ? h('span', { style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-warn) 50%, transparent)', color: 'var(--hero-warn)' } }, '部分')
                         : null)),
                   h('td', { style: styles.td },
                     item.quality && item.quality.checked
@@ -3317,26 +3321,26 @@ const CLIENT_VERSION = '1.64.0'
                           return h('div', null,
                             h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                               h('span', {
-                                style: { ...styles.pill, color: pass ? (warnings.length > 0 ? '#b45309' : '#15803d') : '#b45309', borderColor: pass ? (warnings.length > 0 ? 'rgba(180,83,9,.45)' : 'rgba(21,128,61,.4)') : 'rgba(180,83,9,.45)' },
+                                style: { ...styles.pill, color: pass ? (warnings.length > 0 ? 'var(--hero-warn)' : 'var(--hero-success)') : 'var(--hero-warn)', borderColor: pass ? (warnings.length > 0 ? 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' : 'color-mix(in srgb, var(--hero-success) 45%, transparent)') : 'color-mix(in srgb, var(--hero-warn) 50%, transparent)' },
                                 title: '内容质量校验：' + detail,
                               }, label),
                               h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => checkQuality(item.id) }, '校验')),
                             rubric.length > 0
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#92400e', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-warn)', marginTop: 3 },
                                   title: '评分 rubric：' + rubric.map(entry => entry.point + ' ' + entry.points + ' 分' + (entry.detail ? '（' + entry.detail + '）' : '')).join('；'),
                                 }, 'rubric ' + rubricSum + ' 分 · ' + rubric.length + ' 点')
                               : null,
                             item.quality.math && item.quality.math.samples > 0
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#1e40af', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-primary)', marginTop: 3 },
                                   title: '数学独立校验：抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples + ' 一致'
                                     + (item.quality.math.checkedSteps > 0 ? '，推导等式复核 ' + item.quality.math.checkedSteps + ' 步' : ''),
                                 }, '抽样 ' + item.quality.math.passed + '/' + item.quality.math.samples)
                               : null,
                             item.quality.tech && (item.quality.tech.product || item.quality.tech.version || item.quality.tech.basis)
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#065f46', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-success)', marginTop: 3 },
                                   title: '适用版本/依据：' + [item.quality.tech.product, item.quality.tech.version].filter(Boolean).join(' ')
                                     + (item.quality.tech.basis ? ' · ' + item.quality.tech.basis : '')
                                     + (item.quality.tech.asOf ? ' · 截至 ' + item.quality.tech.asOf : ''),
@@ -3345,7 +3349,7 @@ const CLIENT_VERSION = '1.64.0'
                               : null,
                             item.quality.code && (item.quality.code.standard || item.quality.code.compiler || item.quality.code.platform || (item.quality.code.inputs || []).length > 0)
                               ? h('div', {
-                                  style: { fontSize: 11, color: '#3730a3', marginTop: 3 },
+                                  style: { fontSize: 11, color: 'var(--hero-primary)', marginTop: 3 },
                                   title: 'C 语言编译环境：' + [item.quality.code.standard, item.quality.code.compiler, item.quality.code.platform].filter(Boolean).join(' · ')
                                     + ((item.quality.code.inputs || []).length > 0
                                       ? ' · 测试用例：' + item.quality.code.inputs.map((entry, entryIndex) => (entryIndex + 1) + ') ' + (entry.stdin ? '输入 ' + entry.stdin + ' → ' : '') + '期望输出 ' + entry.expected).join('；')
@@ -3354,11 +3358,11 @@ const CLIENT_VERSION = '1.64.0'
                                   + ((item.quality.code.inputs || []).length > 0 ? ' · 用例 ' + item.quality.code.inputs.length : ''))
                               : null)
                         })()
-                      : h('span', { style: { color: '#9ca3af', fontSize: 12 } }, '—')),
+                      : h('span', { style: { color: 'var(--hero-muted, #9ca3af)', fontSize: 12 } }, '—')),
                   h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' } },
                       h('span', {
-                        style: { ...styles.pill, color: item.lifecycle === 'eligible' ? '#15803d' : (item.lifecycle === 'disabled' ? '#b91c1c' : (item.lifecycle === 'pending' ? '#b45309' : '#6b7280')), borderColor: 'rgba(0,0,0,.12)' },
+                        style: { ...styles.pill, color: item.lifecycle === 'eligible' ? 'var(--hero-success)' : (item.lifecycle === 'disabled' ? 'var(--hero-danger)' : (item.lifecycle === 'pending' ? 'var(--hero-warn)' : 'var(--hero-muted)')), borderColor: 'var(--hero-border, rgba(0,0,0,.12))' },
                         title: '生命周期：可练习 / 待审核 / 可正式组卷 / 停用（可正式组卷只能由内容审核 + 来源合规自动产生）'
                           + (item.quality && item.quality.checked && !item.quality.ok ? '。本题未过英语质量闸门，不能进入可正式组卷' : ''),
                       }, ({ practice: '可练习', pending: '待审核', eligible: '可正式组卷', disabled: '停用' })[item.lifecycle] || '可练习'),
@@ -3742,10 +3746,10 @@ const CLIENT_VERSION = '1.64.0'
         if (this.state.error) {
           return h('div', { style: { padding: 24, fontFamily: 'Inter, sans-serif' } },
             h('div', { style: { fontSize: 16, fontWeight: 700, marginBottom: 8 } }, '页面渲染出错（已兜底，不再是白屏）'),
-            h('div', { style: { fontSize: 13, color: '#f31260', whiteSpace: 'pre-wrap' } },
+            h('div', { style: { fontSize: 13, color: 'var(--hero-danger)', whiteSpace: 'pre-wrap' } },
               String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error)),
             h('button', {
-              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', cursor: 'pointer' },
+              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: 'var(--hero-on-primary, #fff)', cursor: 'pointer' },
               onClick: () => this.setState({ error: null }),
             }, '重试'))
         }
@@ -3957,7 +3961,7 @@ const CLIENT_VERSION = '1.64.0'
                 + (metrics.events.lastAt ? ' · 最近 ' + fmtTime(metrics.events.lastAt) : '')),
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '题库 ' + metrics.data.questions.total + ' 题（可组卷 ' + (metrics.data.questions.lifecycle.eligible || 0) + '） · 错题 ' + metrics.data.mistakes + ' · 单词 ' + metrics.data.words.total + '（到期 ' + metrics.data.words.due + '） · 练习 ' + metrics.data.practice.total + ' 组（进行中 ' + metrics.data.practice.active + '）'),
               metrics.events.unknownActions && metrics.events.unknownActions.length > 0
-                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } }, '未登记事件名：' + metrics.events.unknownActions.join('、'))
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } }, '未登记事件名：' + metrics.events.unknownActions.join('、'))
                 : null)
             : h('div', { style: styles.muted }, '正在统计…')),
         h('div', { style: styles.section },
@@ -4346,7 +4350,7 @@ const CLIENT_VERSION = '1.64.0'
                         },
                         h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
                           h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: 'var(--hero-primary, #006FEE)' } }, subjName(item.subject)),
-                          h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || '#71717a' } }, VERDICT_TEXT[item.verdict] || '待确认')),
+                          h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || 'var(--hero-muted, #71717a)' } }, VERDICT_TEXT[item.verdict] || '待确认')),
                         h('div', {
                           style: {
                             fontSize: 13, lineHeight: 1.5, color: 'var(--hero-text, #11181C)',

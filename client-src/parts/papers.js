@@ -104,7 +104,7 @@
             : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } },
             '考试年份 ' + (blueprint.examYear || '未注明') + ' · 考纲 ' + (blueprint.syllabusVersion || '未注明'),
-            (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: '#006FEE', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
+            (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: 'var(--hero-primary)', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } }, blueprint.note || '') : null,
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
             h('select', { style: styles.select, value: genSubject, onChange: event => setGenSubject(event.target.value) },
@@ -123,7 +123,7 @@
             ? h('div', { style: { ...styles.muted, marginTop: 8 } },
               generated.paper.title + ' · ' + generated.paper.itemCount + ' 题 · 实得 ' + generated.paper.realScore + ' 分' + (generated.paper.gapCount > 0 ? '（缺 ' + generated.paper.gapCount + ' 题）' : ''),
               generated.paper.gaps && generated.paper.gaps.length > 0
-                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } },
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } },
                   '缺题明细：' + generated.paper.gaps.map(gap => gap.subjectName + '·' + gap.section + ' 缺 ' + gap.missing).join('；'))
                 : null,
               h('div', { style: { display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' } },
@@ -150,7 +150,7 @@
                 h('td', { style: styles.td }, subjectLabel(subjects, paper.subject)),
                 h('td', { style: styles.td }, KIND_TEXT[paper.kind] || paper.kind),
                 h('td', { style: styles.td }, String(paper.itemCount || 0)),
-                h('td', { style: styles.td }, h('span', { style: { ...styles.pill, color: paper.status === 'graded' ? '#15803d' : '#b45309' } }, PAPER_STATUS_TEXT[paper.status] || paper.status)),
+                h('td', { style: styles.td }, h('span', { style: { ...styles.pill, color: paper.status === 'graded' ? 'var(--hero-success)' : 'var(--hero-warn)' } }, PAPER_STATUS_TEXT[paper.status] || paper.status)),
                 h('td', { style: styles.td },
                   paper.status === 'todo' ? h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => setStatus(paper.id, 'done') }, '标已做') : null,
                   paper.status === 'graded' ? h('span', { style: styles.muted }, '已生成测评') : null,

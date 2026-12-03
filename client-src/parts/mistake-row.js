@@ -10,11 +10,11 @@
             [item.point ? '知识点：' + item.point : null, item.type ? '题型：' + (TYPE_TEXT[item.type] || item.type) : null, item.crop ? '裁题区' : '整页'].filter(Boolean).join(' · ')),
           h('div', { style: styles.mono }, item.id + '  ' + item.file)),
         h('td', { style: { ...styles.td, width: 120 } },
-          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || '#444' } }, VERDICT_TEXT[item.verdict] || '待确认'),
+          h('span', { style: { ...styles.pill, color: VERDICT_COLOR[item.verdict] || 'var(--hero-text, #444)' } }, VERDICT_TEXT[item.verdict] || '待确认'),
           item.subtype ? h('div', { style: styles.muted }, SUBTYPE_TEXT[item.subtype] || item.subtype) : null,
           h('div', { style: { ...styles.muted, marginTop: 2 } }, STATUS_TEXT[status] || status)),
         h('td', { style: { ...styles.td, width: 130 } },
-          h('span', { style: { fontSize: 12, color: review.overdue ? '#b91c1c' : 'inherit', opacity: review.overdue ? 1 : 0.7 } }, review.text),
+          h('span', { style: { fontSize: 12, color: review.overdue ? 'var(--hero-danger)' : 'inherit', opacity: review.overdue ? 1 : 0.7 } }, review.text),
           h('div', null, h('button', {
             style: { ...styles.button, marginTop: 4, padding: '2px 8px', fontSize: 12 },
             onClick: (event) => { event.stopPropagation(); props.onReview(item) },

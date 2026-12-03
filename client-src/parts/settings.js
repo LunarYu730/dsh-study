@@ -200,7 +200,7 @@
                 + (metrics.events.lastAt ? ' · 最近 ' + fmtTime(metrics.events.lastAt) : '')),
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '题库 ' + metrics.data.questions.total + ' 题（可组卷 ' + (metrics.data.questions.lifecycle.eligible || 0) + '） · 错题 ' + metrics.data.mistakes + ' · 单词 ' + metrics.data.words.total + '（到期 ' + metrics.data.words.due + '） · 练习 ' + metrics.data.practice.total + ' 组（进行中 ' + metrics.data.practice.active + '）'),
               metrics.events.unknownActions && metrics.events.unknownActions.length > 0
-                ? h('div', { style: { ...styles.muted, marginTop: 4, color: '#b45309' } }, '未登记事件名：' + metrics.events.unknownActions.join('、'))
+                ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } }, '未登记事件名：' + metrics.events.unknownActions.join('、'))
                 : null)
             : h('div', { style: styles.muted }, '正在统计…')),
         h('div', { style: styles.section },

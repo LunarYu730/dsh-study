@@ -61,7 +61,7 @@
           h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' } },
             h('div', { style: { fontSize: 40, fontWeight: 800, letterSpacing: -1 } }, days === null ? 'D-?' : 'D-' + days),
             h('div', { style: styles.muted }, days === null ? '考试日未设置' : (days <= 30 ? '最后冲刺：只做高频题和错题' : '按计划推进，薄弱点优先')),
-            view && view.phase ? h('span', { style: { ...styles.pill, borderColor: 'rgba(0,111,238,.3)', color: '#006FEE' } }, view.phase.name) : null),
+            view && view.phase ? h('span', { style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-primary) 35%, transparent)', color: 'var(--hero-primary)' } }, view.phase.name) : null),
           h('div', { style: styles.legend }, '冲刺逻辑：分低的知识点先补，错题到期先做，其余按计划推进。不做新东西。')),
         h('div', { style: styles.section },
           h('div', { style: styles.sectionTitle }, '冲刺学习块（计时）'),
@@ -70,7 +70,7 @@
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 } },
             [15, 25, 45].map(min => h('button', {
               key: min,
-              style: { ...styles.button, padding: '3px 10px', fontSize: 12, borderColor: blockMin === min ? 'rgba(0,111,238,.6)' : undefined },
+              style: { ...styles.button, padding: '3px 10px', fontSize: 12, borderColor: blockMin === min ? 'var(--hero-primary)' : undefined },
               onClick: () => { if (!running) { setBlockMin(min); setElapsed(0) } },
             }, min + ' 分钟')),
             h('span', { style: { fontSize: 26, fontWeight: 800, fontVariantNumeric: 'tabular-nums', minWidth: 96, textAlign: 'center' } }, mmss(Math.max(0, plannedSec - elapsed))),

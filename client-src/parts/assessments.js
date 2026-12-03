@@ -99,7 +99,7 @@
                 h('td', { style: styles.td }, gate.label),
                 h('td', { style: { ...styles.td, width: 90 } }, gate.current === null ? '—' : (gate.unit === 'rate' ? Math.round(gate.current * 100) + '%' : gate.current)),
                 h('td', { style: { ...styles.td, width: 80 } },
-                  h('span', { style: { ...styles.pill, color: gate.status === '通过' ? '#15803d' : (gate.status === '未达' ? '#b91c1c' : '#6b7280') } }, gate.status))))))),
+                  h('span', { style: { ...styles.pill, color: gate.status === '通过' ? 'var(--hero-success)' : (gate.status === '未达' ? 'var(--hero-danger)' : 'var(--hero-muted)') } }, gate.status))))))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '历史测评'),
           rows.length === 0
@@ -120,8 +120,8 @@
                   h('span', {
                     style: {
                       ...styles.pill,
-                      color: categoryOfKind(row.kind) === 'summative' ? '#006FEE' : '#6b7280',
-                      borderColor: categoryOfKind(row.kind) === 'summative' ? 'rgba(0,111,238,.4)' : undefined,
+                      color: categoryOfKind(row.kind) === 'summative' ? 'var(--hero-primary)' : 'var(--hero-muted)',
+                      borderColor: categoryOfKind(row.kind) === 'summative' ? 'color-mix(in srgb, var(--hero-primary) 45%, transparent)' : undefined,
                     },
                   }, CATEGORY_TEXT[categoryOfKind(row.kind)])),
                 h('td', { style: styles.td }, row.totalScore + ' / ' + row.fullScore),

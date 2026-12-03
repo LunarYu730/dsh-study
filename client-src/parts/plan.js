@@ -191,7 +191,7 @@
           h('div', { style: styles.legend }, '按门槛 / 到期错题 / 掌握度 / 近 7 天事件 / 计划负载本地算出的调整建议；接受会写进计划，忽略也会留记录。'),
           adaptiveNotice ? h('div', { style: { ...styles.muted, marginTop: 6 } }, adaptiveNotice) : null,
           preview
-            ? h('div', { style: { ...styles.card, padding: '10px 12px', marginTop: 8, borderColor: 'rgba(0,111,238,.4)' } },
+            ? h('div', { style: { ...styles.card, padding: '10px 12px', marginTop: 8, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)' } },
               h('div', { style: { fontWeight: 650 } }, '确认加入计划？'),
               h('div', { style: styles.muted }, '新增任务：' + ((preview.addTasks && preview.addTasks[0] && preview.addTasks[0].label) || '（无）') + ' · 理由：' + preview.reason),
               h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
@@ -229,7 +229,7 @@
                   onChange: event => patchTask(task.id, { date: event.target.value }),
                 }),
                 task.date && task.date < todayIso && task.done !== true
-                  ? h('span', { style: { ...styles.pill, color: '#f31260', borderColor: 'rgba(243,18,96,.4)' } }, '已过期')
+                  ? h('span', { style: { ...styles.pill, color: 'var(--hero-danger)', borderColor: 'color-mix(in srgb, var(--hero-danger) 45%, transparent)' } }, '已过期')
                   : null,
                 h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => shiftTask(task, 1) }, '顺延 1 天'),
                 h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: () => removeTask(task.id) }, '删除'))))),

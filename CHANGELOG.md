@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.64.1 — 2026-12-03（暗色模式对比度修复：白底白字 / 说明文字过暗）
+
+- 修复 **主按钮白底白字**：宿主暗色下 `--dsw-alias-brand-primary` 是白色，`buttonPrimary` / `.dsh-ui-btn--primary` 写死 `#fff` 文字 → 新增 `--hero-on-primary`（取 `--dsw-alias-bg-base`），白底按钮自动变深色文字，浅色主题仍是白字
+- 修复 **「今日任务」卡片白底白字**：`#fbfcfd / #eef1f5` 硬编码 → `--hero-surface` / `--hero-border`
+- 修复 **「指标口径」说明几乎不可读**：引用了不存在的 `--hero-fg`，粗体回退到 `#11181C`；说明文字改用 `--hero-text` 78% 混合
+- 新增语义 token：`--hero-on-primary` / `--hero-success` / `--hero-warn` / `--hero-danger`，映射宿主 `--dsw-alias-state-*`
+- 全量替换 17 个视图的硬编码颜色：题目标签、测评门槛、试卷状态、练习反馈与选项、单词筛选、打字进度、快讯正文/链接、错题判定、裁图底色、设置提示、计划/冲刺边框
+- 对比度：`legend` 改 80% 文本色、`muted` 0.8、`sub` 0.78；移除不存在的 `--dsw-bg` / `--dsw-border` 引用
+- 验证：`npm test` 39 项 0 failed；桌面暗色逐页实测（总览/冲刺/计划/错题/题库/单词/练习/推荐/设置）无白底白字或不可读文本
+- 宿主已重载 v1.64.1（build `v1.64.1-2026-12-03`）
+
 ## 1.64.0 — 2026-12-03（Phase 1A-2：设计系统组件 + 导航分组 + 暗色跟随宿主）
 
 - **设计系统基础组件**（`client-src/boot.js`，无第三方 UI 依赖）：
