@@ -21,6 +21,7 @@
       const [onlyReviewed, setOnlyReviewed] = useState(false)
       const [editTarget, setEditTarget] = useState(null)
       const [editForm, setEditForm] = useState(null)
+      const [editBase, setEditBase] = useState(null)
       const [editBusy, setEditBusy] = useState(false)
       const [transferPreview, setTransferPreview] = useState(null)
       const [viewMode, setViewMode] = useState('compact')
@@ -62,6 +63,8 @@
           if (nextAudit) params.push('audit=' + encodeURIComponent(nextAudit))
           if (nextVerify) params.push('verify=' + encodeURIComponent(nextVerify))
           if (sortRef.current) params.push('sort=' + encodeURIComponent(sortRef.current))
+          // ROI-6：列表走精简模式（passage/evidence/math/tech/code 不下发；quality 摘要保留）
+          params.push('compact=1')
           const result = await getJson(API + '/questions' + (params.length > 0 ? '?' + params.join('&') : ''))
           setData(result)
           setError(null)
@@ -213,27 +216,41 @@
         }
       }
 
+      // ROI-6：列表是精简数据，编辑需要的 passage/evidence/math/tech/code 原文按 id 再拉一次；失败退回列表行数据并提示
+      const fetchFullQuestion = async (id) => {
+        try {
+          const full = await getJson(API + '/questions?id=' + encodeURIComponent(id))
+          return (full && full.item) || null
+        } catch (err) {
+          setNotice('完整题目读取失败，已退回列表数据编辑：' + (err && err.message ? err.message : String(err)))
+          return null
+        }
+      }
+
       // P0-3：编辑题目 = 生成新版本；只提交有变化的字段（后端对无变化返回 400 no-change）
-      const openEditForm = (item) => {
-        setEditTarget(item.id)
+      const openEditForm = async (item) => {
+        const full = await fetchFullQuestion(item.id)
+        const source = full || item
+        setEditBase(source)
+        setEditTarget(source.id)
         setEditForm({
-          stem: item.stem || '',
-          options: (item.options || []).join('\n'),
-          answer: item.answer || '',
-          analysis: item.analysis || '',
-          point: item.point || '',
-          difficulty: String(item.difficulty || 3),
-          kind: item.kind || 'choice',
+          stem: source.stem || '',
+          options: (source.options || []).join('\n'),
+          answer: source.answer || '',
+          analysis: source.analysis || '',
+          point: source.point || '',
+          difficulty: String(source.difficulty || 3),
+          kind: source.kind || 'choice',
           // P2-1b：写作/翻译评分 rubric，一行「评分点|分值|说明」
-          rubric: (Array.isArray(item.rubric) ? item.rubric : [])
+          rubric: (Array.isArray(source.rubric) ? source.rubric : [])
             .map(entry => entry.point + '|' + entry.points + (entry.detail ? '|' + entry.detail : ''))
             .join('\n'),
           // P2-2：数学独立校验元数据（JSON）
-          math: item.math ? JSON.stringify(item.math, null, 2) : '',
+          math: source.math ? JSON.stringify(source.math, null, 2) : '',
           // P2-3：计算机适用版本/知识点依据（JSON）
-          tech: item.tech ? JSON.stringify(item.tech, null, 2) : '',
+          tech: source.tech ? JSON.stringify(source.tech, null, 2) : '',
           // P2-4：C 语言代码题编译环境与测试用例（JSON）
-          code: item.code ? JSON.stringify(item.code, null, 2) : '',
+          code: source.code ? JSON.stringify(source.code, null, 2) : '',
         })
         setError(null)
       }
@@ -242,7 +259,7 @@
         if (editTarget === null || editForm === null) return
         setEditBusy(true)
         try {
-          const current = items.find(row => row.id === editTarget) || {}
+          const current = editBase || items.find(row => row.id === editTarget) || {}
           const rubric = String(editForm.rubric || '').split(/\n+/)
             .map(line => line.trim())
             .filter(Boolean)
@@ -309,6 +326,7 @@
           setNotice(result.line)
           setEditTarget(null)
           setEditForm(null)
+          setEditBase(null)
           await load(applied, subject, auditFilter, verifyFilter)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))

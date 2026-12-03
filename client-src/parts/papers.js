@@ -15,7 +15,8 @@
 
       const load = useCallback(async () => {
         try {
-          const [list, blueprintData] = await Promise.all([getJson(API + '/papers'), getJson(API + '/papers/blueprint')])
+          // ROI-6：列表只要摘要（不带 sections 快照）；录分只用 id/fullScore，不需要完整卷
+          const [list, blueprintData] = await Promise.all([getJson(API + '/papers?summary=1'), getJson(API + '/papers/blueprint')])
           setBlueprint(blueprintData)
           setRows(list.items || [])
           setError(null)

@@ -65,6 +65,7 @@ const cases = [
   ['smoke 统一收件箱（P1）', ['scripts/smoke-inbox.mjs', path.join(work, 'lib49')]],
   ['smoke 模考严格模式（ROI-5）', ['scripts/smoke-mock.mjs', path.join(work, 'lib50')]],
   ['smoke 练习设置（ROI-5）', ['scripts/smoke-practice-settings.mjs', path.join(work, 'lib51')]],
+  ['smoke 性能/分页裁剪（ROI-6+）', ['scripts/smoke-perf.mjs', path.join(work, 'lib52')]],
 ]
 // selftest 会通过 HTTP 调用真实运行中的宿主并在真实 home 建临时档案；默认跳过，显式授权才跑
 if (process.env.DSH_STUDY_LIVE_SELFTEST === '1') {

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.83.0 — 2026-12-04（性能优化：gzip + 列表裁剪）
+
+- **gzip**：`writeJson` 对 >2KB 的 JSON 响应协商压缩（`content-encoding: gzip` + 压缩后 `content-length` + `vary: Accept-Encoding`），≤2KB 与错误响应不压缩；`/questions` 原文 252KB → gzip 传输约 48KB（−85%）
+- **试卷列表摘要**：`GET /papers?summary=1` 剔除 sections 快照（保留 hasSections 标记），响应 324KB → **16.7KB（−94.8%）**，gzip 后 2.1KB；新增 `GET /papers?id=` 返回完整卷（不存在 404），客户端列表改用 summary，录分/预览按需拉取
+- **题库列表精简**：`GET /questions?compact=1` 剔除 passage/evidence/math/tech/code 原始字段（保留 quality 摘要与 hasPassage 标记），原文 −12.3%，gzip −18.4%；新增 `GET /questions?id=` 返回完整题，客户端编辑时按 id 拉取完整题再提交 diff
+- **脚本/测试**：`scripts/perf-baseline.mjs` 改为手动协商 identity/gzip 并输出 bytes/gzipBytes/ratio；新增 `scripts/smoke-perf.mjs`（gzip 阈值/解压一致/summary/compact/单条接口/404/普通请求不变），`npm test` 52 项 failed 0，`scripts/acceptance.mjs` 22/22 PASS
+- 宿主已重载 **v1.83.0**（build v1.83.0-2026-12-04）
+
 ## 1.82.0 — 2026-12-04（浅色/深色主题验收 + 性能基线，ROI-6）
 
 - **主题验收**：Token 审计——`var(--hero-*)` 314 处、`var(--dsw-alias-*)` 27 处、hex 仅作 var 回退 146 处、独立语义强调色 23 处；未发现写死深色底/固定白字组件；浅色切换由宿主 `ui-theme.preference` 控制，需重启客户端生效（本次会话在宿主进程内，已还原 dark，附重启后逐页验收清单）
