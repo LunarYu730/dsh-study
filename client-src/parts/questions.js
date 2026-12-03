@@ -26,6 +26,9 @@
       const [viewMode, setViewMode] = useState('compact')
       const [selectedIds, setSelectedIds] = useState([])
       const [detailId, setDetailId] = useState(null)
+      const [operations, setOperations] = useState(null)
+      const [operationsOpen, setOperationsOpen] = useState(false)
+      const [operationsBusy, setOperationsBusy] = useState(false)
       const sortRef = useRef('')
 
       const runImport = async (apply) => {
@@ -325,12 +328,41 @@
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
       const allVisibleSelected = items.length > 0 && items.every(item => selectedIds.includes(item.id))
       const toggleSelectAll = () => { setSelectedIds(allVisibleSelected ? [] : items.map(item => item.id)) }
+      const loadOperations = async () => {
+        setOperationsBusy(true)
+        try {
+          setOperations(await getJson(API + '/operations?limit=20'))
+        } catch (err) {
+          notify('error', '读取操作记录失败：' + (err && err.message ? err.message : String(err)))
+        } finally {
+          setOperationsBusy(false)
+        }
+      }
+      const openOperations = () => { setOperationsOpen(true); loadOperations() }
+      // UX13/UX18：批量操作可撤销——成功 toast 带「撤销」，操作记录弹层也能撤销
+      const undoOperation = async (operationId) => {
+        try {
+          const result = await postJson(API + '/operations/undo', { id: operationId })
+          notify('success', result.line)
+          await load(applied, subject, auditFilter, verifyFilter)
+          if (operationsOpen) await loadOperations()
+        } catch (err) {
+          notify('error', '撤销失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       const batchRun = async (action, status) => {
         if (selectedIds.length === 0) return
         try {
           const result = await postJson(API + '/records/batch', { kind: 'questions', ids: selectedIds, action, status })
           if (action === 'export') downloadJson('dsh-study-题库.json', result.items)
-          notify('success', result.line)
+          if (result.operationId && (action === 'delete' || action === 'status')) {
+            notify('success', result.line, {
+              duration: 9000,
+              action: { label: '撤销', onClick: () => undoOperation(result.operationId) },
+            })
+          } else {
+            notify('success', result.line)
+          }
           setSelectedIds([])
           await load(applied, subject, auditFilter, verifyFilter)
         } catch (err) {
@@ -432,8 +464,50 @@
                 h('option', { value: 'verified' }, '已核验…'))))
           : null)
 
+      const OPERATION_KIND_LABEL = { mistakes: '错题', questions: '题目', resources: '资料' }
+      const OPERATION_ACTION_LABEL = { delete: '删除', mark: '标记已入库', status: '改生命周期' }
+      const operationsModal = h(Modal, {
+        open: operationsOpen,
+        title: '操作记录（最近 20 条）',
+        width: 780,
+        onClose: () => setOperationsOpen(false),
+      },
+      h('div', { style: { display: 'grid', gap: 10 } },
+        h('div', { style: styles.legend }, '批量删除 / 标记 / 改生命周期会在这里留一条记录（含操作前的完整快照）；每条只能撤销一次。'),
+        operationsBusy && !operations
+          ? h(LoadingBlock, { label: '读取操作记录…' })
+          : !operations || (operations.items || []).length === 0
+            ? h(EmptyBlock, { text: '还没有批量操作记录', hint: '在题库里批量删除或改生命周期之后，可以回到这里一键撤销。' })
+            : h('div', { style: { overflowX: 'auto' } },
+              h('table', { style: styles.table },
+                h('thead', null, h('tr', null,
+                  h('th', { style: styles.th }, '时间'),
+                  h('th', { style: styles.th }, '对象'),
+                  h('th', { style: styles.th }, '操作'),
+                  h('th', { style: styles.th }, '数量'),
+                  h('th', { style: styles.th }, '状态'),
+                  h('th', { style: styles.th }, '撤销'))),
+                h('tbody', null, operations.items.map(item => h('tr', { key: item.id },
+                  h('td', { style: { ...styles.td, whiteSpace: 'nowrap' } }, String(item.at || '').replace('T', ' ').slice(0, 16) || '—'),
+                  h('td', { style: styles.td }, OPERATION_KIND_LABEL[item.kind] || item.kind),
+                  h('td', { style: styles.td }, (OPERATION_ACTION_LABEL[item.action] || item.action) + (item.status ? '（' + item.status + '）' : '')),
+                  h('td', { style: styles.td }, String(item.count || 0)),
+                  h('td', { style: styles.td }, item.undone
+                    ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted, #71717a)' } }, '已撤销 ' + String(item.undoneAt || '').slice(0, 10))
+                    : h('span', { style: { ...styles.pill, borderColor: 'color-mix(in srgb, var(--hero-success) 45%, transparent)', color: 'var(--hero-success)' } }, '可撤销')),
+                  h('td', { style: styles.td }, item.undone
+                    ? null
+                    : h('button', {
+                      style: { ...styles.button, padding: '2px 10px', fontSize: 12 },
+                      onClick: () => undoOperation(item.id),
+                    }, '撤销'))))))),
+        h('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end' } },
+          h('button', { style: styles.button, onClick: loadOperations, disabled: operationsBusy }, operationsBusy ? '刷新中…' : '刷新'),
+          h('button', { style: styles.button, onClick: () => setOperationsOpen(false) }, '关闭'))))
+
       return h('div', null,
         detailDrawer,
+        operationsModal,
         error ? h(ErrorBlock, { text: '题库接口出错：' + error, onRetry: () => load(applied, subject, auditFilter, verifyFilter) }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
@@ -499,6 +573,7 @@
           h('div', { style: { ...styles.toolbar, margin: '10px 0 0' } },
             h('button', { style: styles.button, onClick: () => exportBank('json'), disabled: importBusy }, '导出 JSON'),
             h('button', { style: styles.button, onClick: () => exportBank('csv'), disabled: importBusy }, '导出 CSV'),
+            h('button', { style: styles.button, onClick: openOperations }, '操作记录'),
             h('label', { style: { ...styles.button, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' } },
               importBusy ? '处理中…' : '导入 JSON/CSV',
               h('input', { type: 'file', accept: '.json,.csv,application/json,text/csv', style: { display: 'none' }, onChange: pickImportFile }))),

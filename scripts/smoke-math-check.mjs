@@ -157,10 +157,15 @@ if (row.lifecycle !== 'eligible') throw new Error('提示级不应阻断 eligibl
 const checked = await service.checkQuestionQuality({ id: goodId })
 if (!checked.math || checked.math.passed !== 3 || checked.math.samples !== 3) throw new Error('质量接口应返回 math 抽样统计：' + JSON.stringify(checked))
 
-// 10. 试卷预览打印推导步骤
-const paper = await service.generateExamPaper({ subjects: ['math'] })
-const previewHtml = await service.paperPreview({ id: paper.paper.id })
-if (!previewHtml.includes('推导步骤：1) x^2-1=(x-1)(x+1)')) throw new Error('试卷预览缺少推导步骤：' + previewHtml.slice(0, 300))
+// 10. 试卷预览打印推导步骤（组卷已随机化：多试几次直到抽到该题，避免偶发漏抽导致抖动）
+let previewHtml = ''
+let hasSteps = false
+for (let attempt = 0; attempt < 30 && !hasSteps; attempt += 1) {
+  const paper = await service.generateExamPaper({ subjects: ['math'] })
+  previewHtml = await service.paperPreview({ id: paper.paper.id })
+  hasSteps = previewHtml.includes('推导步骤：1) x^2-1=(x-1)(x+1)')
+}
+if (!hasSteps) throw new Error('试卷预览缺少推导步骤（重试 30 次仍未抽到该题）：' + previewHtml.slice(0, 300))
 
 // 11. 编辑 math 元数据：生成新版本 + 审核打回；可清空
 const before = Number(row.version || 1)

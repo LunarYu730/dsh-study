@@ -116,12 +116,29 @@
       const [mistakeSelect, setMistakeSelect] = useState(false)
       const [mistakeSelected, setMistakeSelected] = useState([])
       const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      // UX13/UX18：批量删除 / 标记后可以一键撤销（服务端留操作记录）
+      const undoOperation = async (operationId) => {
+        try {
+          const result = await postJson(API + '/operations/undo', { id: operationId })
+          notify('success', result.line)
+          await load(appliedQuery, subject, statusFilter)
+        } catch (err) {
+          notify('error', '撤销失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       const batchMistakes = async (action) => {
         if (mistakeSelected.length === 0) return
         try {
           const result = await postJson(API + '/records/batch', { kind: 'mistakes', ids: mistakeSelected, action })
           if (action === 'export') downloadJson('dsh-study-错题.json', result.items)
-          notify('success', result.line)
+          if (result.operationId && action !== 'export') {
+            notify('success', result.line, {
+              duration: 9000,
+              action: { label: '撤销', onClick: () => undoOperation(result.operationId) },
+            })
+          } else {
+            notify('success', result.line)
+          }
           setMistakeSelected([])
           setMistakeSelect(false)
           await load(appliedQuery, subject, statusFilter)

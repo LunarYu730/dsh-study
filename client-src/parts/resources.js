@@ -80,12 +80,29 @@
 
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
       const toggleSelectAll = () => { setSelectedIds(resources.every(item => selectedIds.includes(item.id)) ? [] : resources.map(item => item.id)) }
+      // UX13/UX18：批量删除可撤销（服务端留操作记录）
+      const undoOperation = async (operationId) => {
+        try {
+          const result = await postJson(API + '/operations/undo', { id: operationId })
+          notify('success', result.line)
+          await load()
+        } catch (err) {
+          notify('error', '撤销失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       const batchRun = async (action) => {
         if (selectedIds.length === 0) return
         try {
           const result = await postJson(API + '/records/batch', { kind: 'resources', ids: selectedIds, action })
           if (action === 'export') downloadJson('dsh-study-资料.json', result.items)
-          notify('success', result.line)
+          if (result.operationId && action !== 'export') {
+            notify('success', result.line, {
+              duration: 9000,
+              action: { label: '撤销', onClick: () => undoOperation(result.operationId) },
+            })
+          } else {
+            notify('success', result.line)
+          }
           setSelectedIds([])
           await load()
         } catch (err) {

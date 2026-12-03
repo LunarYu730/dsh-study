@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 1.77.0 — 2026-12-04（批量撤销 + 操作记录（UX13/UX18））
+
+- **操作记录**：批量删除 / 批量标记 / 批量改生命周期成功后，把这次操作写进 `<档案目录>/operations.jsonl`：一条一个 JSON，含 `id`（`op_` + 时间戳）、`kind`、`action`、`status?`、`ids`、`at`、`before`（被操作行的完整快照）、`after`（`removed` / `changed` / `failed`）。记录写入失败只 `logger.warn`，不影响主操作
+- **一键撤销**：
+  - 题库 / 错题 / 资料「批量删除」：把 `before` 里的整行按 id 去重后追加回原 JSONL，保留原 id / version（不重算 hash）
+  - 题库「批量改生命周期」：按快照恢复 `lifecycle`（`updatedAt` 记为撤销时间）；错题「批量标记已入库」：恢复原来的 `status` / `updatedAt`；资料批量标记 / 状态（若有记录）同样按快照恢复对应字段
+  - 撤销成功后把该条记录标 `undone: true` + `undoneAt`；重复撤销报 400（`already-undone`），记录不存在报 404（`not-found`）
+- **接口**：新增 `GET /operations?limit=20`（最近 limit 条倒序，字段 id / kind / action / status / count / at / undone）与 `POST /operations/undo { id }`；`batchRecords` 返回对象新增 `operationId`（有记录时）
+- **页面**：
+  - 题库：批量删除 / 改生命周期成功后弹带「撤销」按钮的成功 toast（9 秒内可点，点了调 `/operations/undo` 并刷新列表）；工具条新增「操作记录」按钮，Modal 列出最近 20 条（时间 / 对象 / 操作 / 数量 / 已撤销标记），未撤销的每条带「撤销」按钮，撤销后刷新弹层与题库列表
+  - 错题页、资料页：批量操作成功后同样弹带「撤销」的 toast
+- **测试**：新增 `scripts/smoke-undo.mjs` 并加入 `npm test`（3 条错题批量删除 → 1 条操作记录 → 撤销后按原 id / 内容恢复 → 记录标 undone → 再撤销报 already-undone、不存在报 not-found；2 道题批量停用 → 撤销后生命周期恢复原值）；`npm test` 全绿
+- **测试稳定化**：组卷随机化后 `smoke-math-check` 偶发抽不到带推导步骤的题导致抖动，改为重试至抽到该题（最多 30 次），48 项 smoke 稳定全绿
+
 ## 1.76.0 — 2026-12-04（高数 / C 语言 / 计算机基础三科：蓝图对齐参考卷 + 题库补齐 + 三张模拟卷）
 
 - **蓝图对齐参考卷**（精英专升本内部模拟卷）：
