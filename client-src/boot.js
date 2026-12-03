@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.64.1'
+const CLIENT_VERSION = '1.65.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -155,6 +155,25 @@ const CLIENT_VERSION = '1.64.1'
       '.dsh-ui-toast__text{flex:1 1 auto;word-break:break-word}',
       '.dsh-ui-toast__action,.dsh-ui-toast__close{border:0;background:transparent;color:var(--hero-primary);cursor:pointer;font-size:12px;padding:2px 4px}',
       '.dsh-ui-toast__close{color:var(--hero-muted);font-size:16px;line-height:1}',
+      '.dsh-ui-overlay{position:fixed;inset:0;z-index:290;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,9,11,.45)}',
+      '.dsh-ui-modal{display:flex;flex-direction:column;max-height:86vh;overflow:hidden;background:var(--hero-content);color:var(--hero-text);border:1px solid var(--hero-border);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}',
+      '.dsh-ui-modal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hero-border)}',
+      '.dsh-ui-modal__body{padding:16px;overflow:auto;font-size:13px;line-height:1.7}',
+      '.dsh-ui-modal__foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--hero-border)}',
+      '.dsh-ui-modal__close{border:0;background:transparent;color:var(--hero-muted);font-size:20px;line-height:1;padding:2px 6px;cursor:pointer}',
+      '.dsh-ui-overlay--drawer{align-items:stretch;justify-content:flex-end;padding:0}',
+      '.dsh-ui-drawer{display:flex;flex-direction:column;width:min(520px,94vw);background:var(--hero-content);color:var(--hero-text);border-left:1px solid var(--hero-border);box-shadow:-18px 0 50px rgba(0,0,0,.35)}',
+      '.dsh-cmd-overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;background:rgba(9,9,11,.45)}',
+      '.dsh-cmd{display:flex;flex-direction:column;width:min(680px,96vw);max-height:70vh;overflow:hidden;background:var(--hero-content);color:var(--hero-text);border:1px solid var(--hero-border);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.4)}',
+      '.dsh-cmd__input{border:0;border-bottom:1px solid var(--hero-border);background:transparent;color:inherit;font-size:15px;padding:14px 16px;outline:none}',
+      '.dsh-cmd__list{overflow:auto;padding:6px}',
+      '.dsh-cmd__group{padding:8px 10px 4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--hero-muted)}',
+      '.dsh-cmd__item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13px}',
+      '.dsh-cmd__item--active{background:var(--hero-surface)}',
+      '.dsh-cmd__meta{margin-left:auto;font-size:11px;color:var(--hero-muted);white-space:nowrap}',
+      '.dsh-cmd__empty{padding:18px 12px;font-size:12.5px;color:var(--hero-muted)}',
+      '.dsh-cmd__foot{display:flex;gap:14px;align-items:center;border-top:1px solid var(--hero-border);padding:8px 12px;font-size:11px;color:var(--hero-muted)}',
+      '.dsh-cmd__kbd{border:1px solid var(--hero-border);border-radius:6px;padding:1px 6px;font-size:10.5px}',
       '@media (prefers-reduced-motion: reduce){.dsh-study-root *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}',
     ].join('')
 
@@ -354,6 +373,50 @@ const CLIENT_VERSION = '1.64.1'
           h('button', { className: 'dsh-ui-toast__close', 'aria-label': '关闭通知', onClick: () => dismissToast(item.id) }, '×'))))
     }
 
+    // ── Modal / Drawer（v1.65，自研；Esc 关闭、点遮罩关闭、标题栏可读）──
+    function Modal (props) {
+      const open = props.open === true
+      useEffect(() => {
+        if (!open) return undefined
+        const onKey = (event) => { if (event.key === 'Escape' && typeof props.onClose === 'function') { event.preventDefault(); props.onClose() } }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [open, props.onClose])
+      if (!open) return null
+      return h('div', { className: 'dsh-ui-overlay', onClick: typeof props.onClose === 'function' ? props.onClose : undefined, role: 'presentation' },
+        h('div', {
+          className: 'dsh-ui-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': props.title || '对话框',
+          style: { width: 'min(' + (Number(props.width) || 720) + 'px, 94vw)' },
+          onClick: (event) => event.stopPropagation(),
+        },
+        h('div', { className: 'dsh-ui-modal__head' },
+          h('strong', null, props.title || ''),
+          h('button', { className: 'dsh-ui-modal__close', 'aria-label': '关闭', onClick: props.onClose }, '×')),
+        h('div', { className: 'dsh-ui-modal__body' }, props.children),
+        props.footer ? h('div', { className: 'dsh-ui-modal__foot' }, props.footer) : null))
+    }
+
+    function Drawer (props) {
+      const open = props.open === true
+      useEffect(() => {
+        if (!open) return undefined
+        const onKey = (event) => { if (event.key === 'Escape' && typeof props.onClose === 'function') { event.preventDefault(); props.onClose() } }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [open, props.onClose])
+      if (!open) return null
+      return h('div', { className: 'dsh-ui-overlay dsh-ui-overlay--drawer', onClick: typeof props.onClose === 'function' ? props.onClose : undefined, role: 'presentation' },
+        h('div', {
+          className: 'dsh-ui-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': props.title || '详情',
+          onClick: (event) => event.stopPropagation(),
+        },
+        h('div', { className: 'dsh-ui-modal__head' },
+          h('strong', null, props.title || ''),
+          h('button', { className: 'dsh-ui-modal__close', 'aria-label': '关闭', onClick: props.onClose }, '×')),
+        h('div', { className: 'dsh-ui-modal__body' }, props.children),
+        props.footer ? h('div', { className: 'dsh-ui-modal__foot' }, props.footer) : null))
+    }
+
     /** 测评：录分 → 达成率/门槛/趋势。 */
     function subjectLabel (subjects, key) {
       const hit = (subjects || []).find(item => item.key === key)
@@ -453,5 +516,6 @@ const CLIENT_VERSION = '1.64.1'
     /** 顶栏：档案切换 + 新建档案 + 刷新。 */
     // [[PART:profile-bar]]
     // [[PART:settings]]
+    // [[PART:command-palette]]
     // [[PART:study-page]]
     // [[PART:panel-icon]]

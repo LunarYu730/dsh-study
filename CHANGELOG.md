@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.65.0 — 2026-12-03（Phase 1B-1：命令面板 + 全局搜索 + Modal/Drawer）
+
+- **命令面板（C-01）**：`Ctrl/⌘+K` 或顶栏「⌘K 命令」打开；动作注册表（13 个页签 + 开始练习/添加错题/导入资料/记录测评/快捷键帮助）；最近使用存 localStorage；↑↓ 选择、Enter 执行、Esc 关闭；`isComposing` 期间不拦键（中文输入法回车不误触）；关闭后焦点回到原处
+- **全局搜索（C-02）**：服务端新增 `GET /dsh-study/api/search?q=&types=&limit=`，聚合错题/题库/资料/知识点/试卷/单词，每类默认 5 条、上限 10，只回标题+摘要；单类失败不影响其它类；前端 250ms 防抖，组内显示搜索耗时
+- **Modal / Drawer（C-04 基础件）**：`client-src/boot.js` 新增自研 `Modal`、`Drawer`（Esc 关闭、点遮罩关闭、role=dialog/aria-modal），供本阶段与后续题库抽屉复用；命令面板附「键盘快捷键」帮助弹层
+- **验证**：`npm test` 40 项 0 failed（新增 `smoke 全局搜索聚合（1B）`：多类型合并/types 过滤/空查询/limit/无结果）；桌面实测：按钮与 Ctrl+K 均可打开，搜「计算机」返回错题 2 + 题库 5 + 资料 1（64ms），Enter 直达错题页并带搜索；截图 `doc/screenshots/phase1b-command-palette.png`
+- 宿主已重载 **v1.65.0**（build `v1.65.0-2026-12-03`）
+- 未完：题库精简列 + 详情抽屉（下一批）
+
 ## 1.64.1 — 2026-12-03（暗色模式对比度修复：白底白字 / 说明文字过暗）
 
 - 修复 **主按钮白底白字**：宿主暗色下 `--dsw-alias-brand-primary` 是白色，`buttonPrimary` / `.dsh-ui-btn--primary` 写死 `#fff` 文字 → 新增 `--hero-on-primary`（取 `--dsw-alias-bg-base`），白底按钮自动变深色文字，浅色主题仍是白字

@@ -3,14 +3,14 @@
 > 用途：新会话直接输入「继续 dsh-study」时，先读本文件 + 总方案，即可无缝接上。
 > 时间：2026-12-03 15:20（Asia/Shanghai）
 > 项目：`C:\Users\a3093\Desktop\edu\dsh-study`（DSH bundle 插件）
-> 当前版本：**v1.64.0**（宿主已重载）；宿主：`http://127.0.0.1:55319`
+> 当前版本：**v1.65.0**（宿主已重载）；宿主：`http://127.0.0.1:55319`
 > 档案：`author`（真实档案，163 题，**禁止破坏性测试**）
 
 ---
 
 ## 一、一句话状态
 
-**Phase 1A-1 + 1A-2 已全部完成**：设计底座（Token/暗色、Button/Input/Toast、导航分组、设置试点）构建通过、`npm test` 39 项 0 failed、宿主已重载 v1.64.0、暗色桌面实测通过并已提交。**下一步：Phase 1B**（命令面板 / `/search` / Modal / 题库精简列）。
+**Phase 1A 已全部完成**（v1.64.x：Token/暗色、Button/Input/Toast、导航分组、设置试点、暗色对比度修复）。**Phase 1B-1 已完成（v1.65.0）**：命令面板（Ctrl/⌘+K）、`/search` 聚合（6 类）、Modal/Drawer 基础件；`npm test` 40 项 0 failed、桌面实测通过。**下一步：Phase 1B 剩余项——题库精简列 + 详情抽屉（复用 `Drawer`）。**
 
 ---
 
@@ -86,7 +86,7 @@
 |---|---|---|---|
 | 0 | 基线 | 5 任务步骤实测、试点确认 | 静态基线已完成，实测待补 |
 | 1A | 设计底座 | Token/暗色、Button/Input/Toast、导航分组、设置分组 | ✅ 完成（v1.64.0） |
-| 1B | 全局效率 | 命令面板、`/search`、Modal/Drawer、题库精简列/抽屉 | **下一步** |
+| 1B | 全局效率 | 命令面板、`/search`、Modal/Drawer、题库精简列/抽屉 | 🟡 命令面板/`/search`/Modal 已完成（v1.65.0）；题库列/抽屉待做 |
 | 2 | 今天工作台 | `/today`、今天页、快捷动作、渐进表单（测评/资料/错题） | 未开始 |
 | 3 | 导入中心 + 闭环 | 4 类导入、失败重试；测评补救；错题复测；资料→练习 | 未开始 |
 | 4 | 批量/专注/响应式 | 题库/错题/资料批量；专注模式；1024/768 | 未开始 |
@@ -114,7 +114,7 @@ npm run privacy:check
 npm run bench
 
 # 重载宿主（当前端口 55319；build 字符串按实际版本改）
-DSH_WEB_URL=http://127.0.0.1:55319 node scripts/reload.mjs "$USERPROFILE/.dsh/profiles/desktop" v1.64.0-2026-12-03
+DSH_WEB_URL=http://127.0.0.1:55319 node scripts/reload.mjs "$USERPROFILE/.dsh/profiles/desktop" v1.65.0-2026-12-03
 
 # 健康检查
 curl -s http://127.0.0.1:55319/dsh-study/api/health
@@ -145,7 +145,7 @@ curl -s http://127.0.0.1:55319/dsh-study/api/health
 
 1. 读本文件 + 总方案「零、已确认决策」。
 2. `cd` 到项目，`git status` 确认 WIP；`npm run build:client && npm test` 确认基线。
-3. 从 **Phase 1B** 继续：命令面板（Ctrl/⌘+K）、`/search`、Modal/Drawer、题库精简列/抽屉；先读总方案第 1B 节口径。
+3. 从 **Phase 1B 剩余项**继续：题库精简列 + 详情抽屉（用已就绪的 `Drawer` 组件）；命令面板/`/search`/Modal 已完成，勿重做。
 4. 每阶段完成给用户：改动文件、截图、测试结果、遗留问题；确认后再进下一阶段。
 
 ---

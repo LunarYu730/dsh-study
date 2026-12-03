@@ -61,6 +61,18 @@
         load(query, subject)
       }
 
+      // 命令面板跳转：切页签；带 query 时顺手在当前查询框里搜一次（错题/题库可复用）
+      const goTab = useCallback((nextTab, payload) => {
+        if (!nextTab) return
+        setTab(nextTab)
+        if (payload && payload.query) {
+          setQuery(payload.query)
+          setAppliedQuery(payload.query)
+          setNotice('搜索：' + payload.query)
+          load(payload.query)
+        }
+      }, [load])
+
       const changeSubject = (value) => {
         setSubject(value)
         load(appliedQuery, value)
@@ -258,6 +270,11 @@
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
             h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
               h(ProfileBar, { busy, onRefresh: () => load() }),
+              h('button', {
+                style: { ...styles.button, padding: '4px 12px', fontSize: 12 },
+                title: '打开命令面板（Ctrl/⌘+K）',
+                onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:command')) },
+              }, '⌘K 命令'),
               h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
                 [['zh', '中文'], ['en', 'English']].map(pair => h('button', {
                   key: pair[0],
@@ -413,6 +430,7 @@
         tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
         tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
         h(ToastHost),
+        h(CommandPalette, { onNavigate: goTab }),
         selected
           ? h('div', {
             style: {

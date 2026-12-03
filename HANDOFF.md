@@ -5,4 +5,4 @@
 1. `doc/交接-继续dsh-study.md`（当前状态、WIP、下一步）
 2. `doc/dsh-study-全面升级实施总方案.md`（已确认决策、分类、路线、验收）
 
-当前：**v1.64.0**；Phase 1A-1 + 1A-2 已完成（Token/暗色、Button/Input/Toast、设置试点、导航分组），`npm test` 39 项 0 failed，宿主已重载并完成暗色桌面验证，已提交。下一步：**Phase 1B**（命令面板 / `/search` / Modal / 题库精简列）。
+当前：**v1.65.0**；Phase 1A 已完成，Phase 1B-1 已完成（命令面板 Ctrl/⌘+K、`/search` 聚合、Modal/Drawer），`npm test` 40 项 0 failed，宿主已重载并桌面实测。下一步：**Phase 1B 剩余项**——题库精简列 + 详情抽屉（复用 `Drawer`）。
