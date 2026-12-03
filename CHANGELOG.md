@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.80.0 — 2026-12-04（模考严格模式，ROI-5 上半）
+
+- **服务端**：新增 `POST /mock/start`（按试卷快照拍平题目，**不下发答案**，倒计时默认试卷时长或 120 分钟）、`POST /mock/submit`（客观题自动判分：choice 字母↔选项文本、judge 正确/错误/√×、fill/cloze 归一化与多答案任一对、read 文本比对；calc/proof/program/translation/writing/short 记「待人工」不计自动分）、`POST /mock/abandon`、`GET /mocks`（历史摘要）；会话写入 `mocks.jsonl`，重复交卷 409 `mock-closed`
+- **客户端**：试卷页每行新增「模考」按钮；`MockExam` 全屏浮层——倒计时 mm:ss（到 0 自动交卷并锁定输入）、分组题面、choice/judge 单选、fill/cloze 输入、主观题 textarea；交卷后结果面板显示自动分/满分、对错数、错题（含正确答案与解析）、待人工清单，可「再考一次」或关闭；Esc/遮罩关闭会确认作废
+- **测试**：新增 `scripts/smoke-mock.mjs`（答案不下发、满分/题量、全角容错、重复交卷 409、abandon、历史摘要、404/400 错误），`npm test` 50 项全绿
+- **推送**：本机 DNS 污染导致 github.com 不可达，HANDOFF 记录临时解析方案（`http.sslBackend=schannel` + `http.curloptResolve=github.com:443:140.82.114.3`），本次推送已用该方式成功
+- 宿主已重载 **v1.80.0**（build v1.80.0-2026-12-04）
+
 ## 1.79.0 — 2026-12-04（统一收件箱 P1 轻量版）
 
 - **收件箱聚合接口**：新增 `GET /inbox`，只读聚合 5 类待处理：待确认错题、到期错题、今日词包、逾期计划任务、最近 7 天新增资料、未通过门槛（`status === '未达'`）；0 计数类别不返回，`samples` 各带最多 3 条摘要，返回 `total / empty / line`

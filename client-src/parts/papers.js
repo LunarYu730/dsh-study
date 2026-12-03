@@ -11,6 +11,7 @@
       const [preview, setPreview] = useState('')
       const [genSubject, setGenSubject] = useState('all')
       const [genStrict, setGenStrict] = useState(false)
+      const [mockPaperId, setMockPaperId] = useState('')
 
       const load = useCallback(async () => {
         try {
@@ -87,6 +88,7 @@
       }
 
       return h('div', null,
+        mockPaperId ? h(MockExam, { paperId: mockPaperId, onClose: () => setMockPaperId('') }) : null,
         preview
           ? h('div', { style: { position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(17,17,17,.45)', display: 'flex', padding: 24 } },
             h('div', { style: { flex: '1 1 auto', background: 'var(--hero-content, #fff)', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
@@ -165,6 +167,7 @@
                   paper.file
                     ? h('a', { href: API + '/media?path=' + encodeURIComponent(paper.file), download: '', style: { ...styles.button, textDecoration: 'none', marginLeft: 6, padding: '2px 8px', fontSize: 12 } }, 'Word')
                     : null,
+                  h('button', { style: { ...styles.button, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => setMockPaperId(paper.id) }, '模考'),
                   h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这张试卷？', () => removePaper(paper.id)) }, '删除'))))))))
     }
 
