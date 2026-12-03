@@ -46,11 +46,13 @@ const cases = [
   ['smoke 上下文查词/词汇回收（P2-6）', ['scripts/smoke-lexicon.mjs', path.join(work, 'lib30')]],
   ['smoke 题目/试卷导入导出（P3-2）', ['scripts/smoke-transfer.mjs', path.join(work, 'lib31')]],
   ['smoke 事件命名与指标（P3-4）', ['scripts/smoke-metrics.mjs', path.join(work, 'lib32')]],
+  ['smoke 隐私/离线模式（P3-5）', ['scripts/smoke-privacy.mjs', path.join(work, 'lib33')]],
   ['smoke 蓝图算术/来源校验（R2-04）', ['scripts/smoke-blueprint.mjs']],
   ['工具 schema 合法（JSON Schema）', ['scripts/check-schema.mjs']],
   ['client.js 可解析（node --check）', ['scripts/check-client.mjs']],
   ['client.js 与 client-src 一致（P3-1）', ['scripts/check-client-build.mjs']],
   ['蓝图配置合法（年份/考纲/来源）', ['scripts/check-blueprints.mjs']],
+  ['隐私静态审查（P3-5）', ['scripts/privacy-check.mjs']],
 ]
 // selftest 会通过 HTTP 调用真实运行中的宿主并在真实 home 建临时档案；默认跳过，显式授权才跑
 if (process.env.DSH_STUDY_LIVE_SELFTEST === '1') {

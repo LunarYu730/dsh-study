@@ -9,6 +9,7 @@ import { API_PREFIX, createApiHandler } from './lib/http.js'
 import { createStudyService } from './lib/service.js'
 import { createStudyTools } from './lib/tools.js'
 import { createSessionImporter } from './lib/session.js'
+import { redactError, redactPath } from './lib/log.js'
 
 export const name = 'dsh-study'
 export const inject = ['webServer', 'tools', 'workingDirectory']
@@ -67,7 +68,7 @@ export function apply (ctx, config = {}) {
       } catch (error) {
         const message = error?.message ?? String(error)
         service.recordToolReport({ name: tool.name, ok: false, error: message })
-        logger.warn?.('[dsh-study] tool registration failed · ' + tool.name + ' · ' + message)
+        logger.warn?.('[dsh-study] tool registration failed · ' + tool.name + ' · ' + redactError(error))
       }
     }
     return () => {
@@ -78,6 +79,6 @@ export function apply (ctx, config = {}) {
   }, 'dsh-study: study_* tools')
 
   void service.health()
-    .then(health => logger.info?.('[dsh-study] mounted ' + API_PREFIX + ' · profile=' + health.profileId + ' · library=' + health.libraryRoot))
-    .catch(error => logger.warn?.('[dsh-study] startup check failed: ' + (error?.message ?? error)))
+    .then(health => logger.info?.('[dsh-study] mounted ' + API_PREFIX + ' · profile=' + health.profileId + ' · library=' + redactPath(health.libraryRoot)))
+    .catch(error => logger.warn?.('[dsh-study] startup check failed: ' + redactError(error)))
 }

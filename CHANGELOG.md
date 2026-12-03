@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.60.0 — 2026-12-03（P3-5 性能基准 / 日志脱敏 / 隐私审查）
+
+- 新增 `lib/log.js`：日志路径脱敏（Windows/POSIX 用户目录 → `…/文件名`）、错误堆栈截断 300 字；service/index/http 的 info/warn 全部接入
+- 新增**离线模式**：设置页「隐私与联网」开关（`settings.network=false`）或环境变量 `DSH_STUDY_OFFLINE=1`；开启后快讯返回空、文章摘要只留标题、词表链接/公开页抓取直接报 `offline`；`health` 返回 `network` 状态
+- 新增 `PRIVACY.md`：数据位置、联网点、离线模式、日志口径、检查命令
+- 新增 `scripts/privacy-check.mjs`：静态扫描本机路径/遥测 SDK/意外外联/库代码 `console`/`.testdata` 忽略规则；`npm run privacy:check`
+- 新增 `scripts/bench.mjs`：造 300 题/300 词/600 事件，测 listQuestions/eventSummary/listEvents/metricsSnapshot/listWords/overview；`npm run bench`，本次 233ms（单次最慢 132ms）
+- 新增 `scripts/smoke-privacy.mjs`：脱敏、离线拒绝、联网设置、health.network 断言
+- 测试：`npm test` **39 项**（35 执行 + 4 图片跳过）全绿；隐私静态审查 `ok: true`
+- 宿主 v1.60.0 已重载
+
 ## 1.59.0 — 2026-12-03（P3-4 事件命名与运行指标）
 
 - 新增 `lib/events.js`：事件目录 `EVENT_CATALOG`（17 个标准动作 + 分类/中文名）、`domain.verb` 命名校验、别名归一（review → review.complete、practice.finish → practice.complete 等）

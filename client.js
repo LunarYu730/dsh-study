@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.59.0'
+const CLIENT_VERSION = '1.60.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -3632,6 +3632,7 @@ const CLIENT_VERSION = '1.59.0'
       const [wizardFolder, setWizardFolder] = useState('')
       const [wizardBusy, setWizardBusy] = useState(false)
       const [metrics, setMetrics] = useState(null)
+      const [network, setNetwork] = useState(true)
 
       const load = useCallback(async () => {
         try {
@@ -3643,6 +3644,7 @@ const CLIENT_VERSION = '1.59.0'
             getJson(API + '/metrics'),
           ])
           setMetrics(metricsData)
+          setNetwork(healthData.network !== false)
           setPlan(planData)
           if (wordData && wordData.config) setConfig(wordData.config)
           const currentFolder = (folderData && (folderData.folder || folderData.dir)) || ''
@@ -3657,6 +3659,16 @@ const CLIENT_VERSION = '1.59.0'
         }
       }, [])
       useEffect(() => { load() }, [load, props.refreshKey])
+
+      const saveNetwork = async () => {
+        try {
+          const result = await postJson(API + '/settings/network', { enabled: network })
+          setNotice(result.line)
+          setError(null)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
 
       const saveWords = async () => {
         setSaving(true)
@@ -3788,6 +3800,13 @@ const CLIENT_VERSION = '1.59.0'
           h(SectionTitle, null, '学习文件夹'),
           h('div', { style: { fontSize: 13, lineHeight: 1.7 } }, folder || '未设置（资料与词表默认从库根读取）'),
           h('div', { style: styles.legend }, '你自己把下载的资料/词表移进这个文件夹，插件只读不搬。')),
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '隐私与联网'),
+          h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 } },
+            h('input', { type: 'checkbox', checked: network, onChange: event => setNetwork(event.target.checked) }),
+            '允许联网抓取（快讯 / 文章摘要 / 词表链接）'),
+          h('div', { style: styles.legend }, '关闭后只读本地数据；也可设环境变量 DSH_STUDY_OFFLINE=1 全局禁用。公开页导入/词表链接会直接拒绝。'),
+          h('div', { style: { marginTop: 8 } }, h('button', { style: styles.buttonPrimary, onClick: saveNetwork }, '保存联网设置'))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '运行指标'),
           metrics
