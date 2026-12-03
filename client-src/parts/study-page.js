@@ -290,7 +290,7 @@
             h('div', { style: { height: 10 } }),
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
-        tab === 'today' ? h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab })) : null,
+        tab === 'today' ? h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] })) : null,
         tab === 'overview' ? h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })) : null,
         tab === 'feed' ? h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })) : null,

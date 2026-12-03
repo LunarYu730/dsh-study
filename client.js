@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.67.0'
+const CLIENT_VERSION = '1.68.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -3838,6 +3838,12 @@ const CLIENT_VERSION = '1.67.0'
       }, [])
 
       useEffect(() => { load() }, [load])
+      // 宿主重载后服务可能还没起来：失败后自动重试一次，避免红条长期残留
+      useEffect(() => {
+        if (!error) return undefined
+        const timer = setTimeout(() => { load() }, 4000)
+        return () => clearTimeout(timer)
+      }, [error, load])
 
       const switchTo = async (id) => {
         if (!id || !profiles || id === profiles.active) return
@@ -4347,6 +4353,7 @@ const CLIENT_VERSION = '1.67.0'
       const [data, setData] = useState(null)
       const [error, setError] = useState(null)
       const [busy, setBusy] = useState(false)
+      const [dialog, setDialog] = useState(null)
 
       const load = useCallback(async () => {
         setBusy(true)
@@ -4364,6 +4371,24 @@ const CLIENT_VERSION = '1.67.0'
       useEffect(() => { load() }, [load])
 
       const go = (tab) => { if (typeof props.onGoTab === 'function' && tab) props.onGoTab(tab) }
+
+      const defer = async (task, mode, reason) => {
+        if (!task) return
+        try {
+          const result = await postJson(API + '/today/feedback', { id: task.id, mode, reason, subject: task.subject })
+          notify('success', result.line)
+          setDialog(null)
+          await load()
+        } catch (err) {
+          notify('error', '操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
+      const openQuick = (action) => {
+        if (!action) return
+        if (action.id === 'practice') { go(action.tab); return }
+        setDialog({ mode: action.id === 'assessments' ? 'assessment' : (action.id === 'resources' ? 'resource' : 'mistake') })
+      }
 
       if (error) return h(ErrorBlock, { text: '今天接口出错：' + error, onRetry: load })
       if (!data) return h(LoadingBlock, { label: '正在准备今天的安排…' })
@@ -4387,9 +4412,9 @@ const CLIENT_VERSION = '1.67.0'
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0)),
             h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '待办 ' + tasks.length),
+            (data.progress && data.progress.skippedToday) ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' } }, '已跳过 ' + data.progress.skippedToday) : null,
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
 
-        // 下一步建议
         data.suggestion
           ? h('div', {
             style: {
@@ -4405,7 +4430,6 @@ const CLIENT_VERSION = '1.67.0'
           h('button', { style: styles.buttonPrimary, onClick: () => go(data.suggestion.tab) }, '开始'))
           : null,
 
-        // 任务卡
         tasks.length === 0
           ? h('div', { style: styles.empty }, '今天没有硬任务。可以按计划推进，或做一组错题复习保持手感。')
           : h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },
@@ -4416,14 +4440,14 @@ const CLIENT_VERSION = '1.67.0'
               h('div', { style: { ...styles.muted, marginTop: 6 } }, task.reason || ''),
               task.detail ? h('div', { style: { fontSize: 12.5, marginTop: 4, opacity: 0.9 } }, task.detail) : null,
               task.finish ? h('div', { style: { ...styles.muted, marginTop: 6 } }, '完成标准：' + task.finish) : null,
-              h('div', { style: { marginTop: 10, display: 'flex', gap: 8 } },
+              h('div', { style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                 h('button', { style: { ...styles.buttonPrimary, padding: '4px 12px', fontSize: 12 }, onClick: () => go(task.tab) }, '开始'),
-                h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => go('plan') }, '稍后'))))),
+                h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => defer(task, 'later') }, '稍后'),
+                h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => setDialog({ kind: 'skip', task }) }, '跳过'))))),
         h('div', { style: { height: 14 } }),
 
-        // 待复习 + 计划提醒
         h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },
-          h('div', { style: styles.section, flex: '1 1 320px', marginTop: 0 },
+          h('div', { style: { ...styles.section, flex: '1 1 320px', marginTop: 0 } },
             h(SectionTitle, null, '待复习'),
             h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
               h('div', { style: { flex: '1 1 140px' } },
@@ -4434,7 +4458,7 @@ const CLIENT_VERSION = '1.67.0'
                 h('div', { style: { fontSize: 20, fontWeight: 720 } }, String((data.due && data.due.words) || 0)),
                 h('div', { style: styles.muted }, '到期单词'),
                 h('button', { style: { ...styles.button, marginTop: 6, padding: '3px 10px', fontSize: 12 }, onClick: () => go('words') }, '去听写')))),
-          h('div', { style: styles.section, flex: '1 1 320px', marginTop: 0 },
+          h('div', { style: { ...styles.section, flex: '1 1 320px', marginTop: 0 } },
             h(SectionTitle, null, '计划提醒'),
             planTasks.length === 0
               ? h('div', { style: styles.muted }, '没有今天或过期的计划任务。')
@@ -4444,7 +4468,6 @@ const CLIENT_VERSION = '1.67.0'
                   h('span', { style: { ...styles.muted, color: task.overdue ? 'var(--hero-warn)' : undefined } }, task.overdue ? '已过期' : '今天')))),
             h('button', { style: { ...styles.button, marginTop: 8, padding: '3px 10px', fontSize: 12 }, onClick: () => go('plan') }, '打开计划'))),
 
-        // 最近记录
         h('div', { style: styles.section },
           h(SectionTitle, null, '最近记录'),
           recent.length === 0
@@ -4454,13 +4477,148 @@ const CLIENT_VERSION = '1.67.0'
                 h('span', { style: { ...styles.muted, minWidth: 120 } }, String(item.at || '').slice(5, 16).replace('T', ' ')),
                 h('span', null, item.text || item.action || ''))))),
 
-        // 快捷动作
         h('div', { style: styles.section },
           h(SectionTitle, null, '快捷操作'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            quick.map(action => h('button', { key: action.id, style: styles.button, onClick: () => go(action.tab) }, action.label)))))
+            quick.map(action => h('button', { key: action.id, style: styles.button, onClick: () => openQuick(action) }, action.label)))),
+        h(SkipDialog, {
+          open: Boolean(dialog && dialog.kind === 'skip'),
+          task: dialog ? dialog.task : null,
+          onClose: () => setDialog(null),
+          onPick: reason => defer(dialog ? dialog.task : null, 'skip', reason),
+        }),
+        h(QuickForm, {
+          open: Boolean(dialog && dialog.mode),
+          mode: dialog ? dialog.mode : null,
+          subjects: props.subjects || [],
+          onClose: () => setDialog(null),
+          onDone: () => { setDialog(null); load() },
+        }))
     }
 
+    // 跳过原因：写回计划调整，今天不再提示
+    function SkipDialog (props) {
+      const reasons = [['没时间', '时间不够，顺延'], ['不会', '卡住了，需要补基础'], ['不相关', '今天优先级低']]
+      return h(Modal, { open: props.open === true, title: '跳过这项任务', width: 460, onClose: props.onClose },
+        h('div', { style: { display: 'grid', gap: 8 } },
+          h('div', { style: styles.muted }, props.task ? props.task.title : ''),
+          reasons.map(pair => h('button', { key: pair[0], style: { ...styles.button, textAlign: 'left' }, onClick: () => props.onPick(pair[0]) },
+            pair[0] + ' · ' + pair[1])),
+          h('div', { style: styles.muted }, '跳过会记入计划调整（含原因），今天不再提示。')))
+    }
+
+    // 渐进式表单：测评 / 资料 / 错题，两步完成
+    function QuickForm (props) {
+      const mode = props.mode
+      const subjects = props.subjects || []
+      const [step, setStep] = useState(0)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const [form, setForm] = useState(null)
+
+      useEffect(() => {
+        if (!props.open) return
+        setStep(0)
+        setBusy(false)
+        setError('')
+        const first = subjects[0] ? subjects[0].key : 'cs'
+        if (mode === 'assessment') setForm({ subject: first, kind: 'mini', date: new Date().toISOString().slice(0, 10), choice: '', choiceFull: '', fill: '', fillFull: '', calc: '', calcFull: '', note: '' })
+        else if (mode === 'resource') setForm({ subject: first, title: '', summary: '', points: '', chapter: '' })
+        else setForm({ subject: first, paths: '', point: '' })
+      }, [props.open, mode])
+
+      if (!props.open || !form) return null
+      const set = (key, value) => setForm(prev => ({ ...prev, [key]: value }))
+      const num = (value) => { const parsed = Number(value); return Number.isFinite(parsed) ? parsed : 0 }
+      const canNext = () => {
+        if (mode === 'assessment') return true
+        if (mode === 'resource') return String(form.title).trim() !== ''
+        return String(form.paths).trim() !== ''
+      }
+      const submit = async () => {
+        setBusy(true)
+        setError('')
+        try {
+          if (mode === 'assessment') {
+            const items = [
+              (form.choice !== '' || form.choiceFull !== '') ? { type: 'choice', score: num(form.choice), full: num(form.choiceFull) } : null,
+              (form.fill !== '' || form.fillFull !== '') ? { type: 'fill', score: num(form.fill), full: num(form.fillFull) } : null,
+              (form.calc !== '' || form.calcFull !== '') ? { type: 'calc', score: num(form.calc), full: num(form.calcFull) } : null,
+            ].filter(Boolean)
+            await postJson(API + '/assessments', { subject: form.subject, kind: form.kind, date: form.date, items, note: form.note })
+          } else if (mode === 'resource') {
+            await postJson(API + '/resources', {
+              subject: form.subject, title: form.title, summary: form.summary, chapter: form.chapter,
+              points: String(form.points).split(/[,，\n]/).map(item => item.trim()).filter(Boolean),
+            })
+          } else {
+            const images = String(form.paths).split(/\n/).map(item => item.trim()).filter(Boolean).map(item => ({ path: item }))
+            if (images.length === 0) throw new Error('至少填一个图片路径')
+            await postJson(API + '/mistakes/import', { subject: form.subject, images, point: form.point })
+          }
+          notify('success', '已保存')
+          props.onDone()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const titles = { assessment: '记录测评', resource: '导入资料', mistake: '添加错题' }
+      const subjectSelect = h('select', { style: styles.select, value: form.subject, onChange: event => set('subject', event.target.value) },
+        subjects.map(item => h('option', { key: item.key, value: item.key }, item.name)))
+
+      const first = mode === 'assessment'
+        ? h('div', { style: { display: 'grid', gap: 8 } },
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            subjectSelect,
+            h('select', { style: styles.select, value: form.kind, onChange: event => set('kind', event.target.value) },
+              [['mini', '小测'], ['weekly', '周测'], ['phase', '阶段测'], ['mock', '模考'], ['diagnostic', '诊断']].map(pair => h('option', { key: pair[0], value: pair[0] }, pair[1]))),
+            h(Input, { type: 'date', value: form.date, onChange: event => set('date', event.target.value) })),
+          h('div', { style: styles.muted }, '只填有把握的题型，留空不参与统计。'),
+          [['choice', '选择/判断'], ['fill', '填空'], ['calc', '计算']].map(pair => h('div', { key: pair[0], style: { display: 'flex', gap: 8, alignItems: 'center' } },
+            h('span', { style: { minWidth: 76, fontSize: 12.5 } }, pair[1]),
+            h(Input, { placeholder: '得分', value: form[pair[0]], onChange: event => set(pair[0], event.target.value), style: { width: 84 } }),
+            h('span', { style: styles.muted }, '/'),
+            h(Input, { placeholder: '满分', value: form[pair[0] + 'Full'], onChange: event => set(pair[0] + 'Full', event.target.value), style: { width: 84 } }))),
+          h(Input, { placeholder: '备注（可选）', value: form.note, onChange: event => set('note', event.target.value) }))
+        : mode === 'resource'
+          ? h('div', { style: { display: 'grid', gap: 8 } },
+            h(Input, { placeholder: '资料标题（必填）', value: form.title, onChange: event => set('title', event.target.value) }),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, subjectSelect,
+              h(Input, { placeholder: '章节（可选）', value: form.chapter, onChange: event => set('chapter', event.target.value) })),
+            h('textarea', { style: { ...styles.input, width: '100%', minHeight: 72 }, placeholder: '摘要（可选）：这本书/讲义讲什么', value: form.summary, onChange: event => set('summary', event.target.value) }),
+            h(Input, { placeholder: '关联知识点（逗号分隔，可选）', value: form.points, onChange: event => set('points', event.target.value) }))
+          : h('div', { style: { display: 'grid', gap: 8 } },
+            subjectSelect,
+            h('textarea', { style: { ...styles.input, width: '100%', minHeight: 96 }, placeholder: '图片绝对路径，一行一个（会话里归档过的图片也可以）', value: form.paths, onChange: event => set('paths', event.target.value) }),
+            h(Input, { placeholder: '知识点（可选）', value: form.point, onChange: event => set('point', event.target.value) }))
+
+      const confirm = h('div', { style: { display: 'grid', gap: 6 } },
+        h('div', null, '确认后写入本地库；失败会保留输入。'),
+        h('div', { style: styles.muted }, mode === 'assessment'
+          ? '测评：' + form.subject + ' · ' + form.kind + ' · ' + form.date
+          : mode === 'resource'
+            ? '资料：' + form.title
+            : '错题：' + String(form.paths).split(/\n/).filter(item => item.trim() !== '').length + ' 张图片'),
+        error ? h('div', { style: styles.error }, error) : null)
+
+      return h(Modal, { open: true, title: titles[mode] || '快速新建', width: 620, onClose: props.onClose },
+        h('div', { style: { display: 'grid', gap: 10 } },
+          h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
+            [0, 1].map(index => h('span', {
+              key: index,
+              style: { ...styles.pill, borderColor: index === step ? 'var(--hero-primary, #006FEE)' : 'var(--hero-border)', color: index === step ? 'var(--hero-primary, #006FEE)' : 'var(--hero-muted)' },
+            }, index === 0 ? '1 填写' : '2 确认'))),
+          step === 0 ? first : confirm,
+          h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 } },
+            step === 0
+              ? [h('button', { key: 'cancel', style: styles.button, onClick: props.onClose }, '取消'),
+                h('button', { key: 'next', style: styles.buttonPrimary, disabled: !canNext(), onClick: () => setStep(1) }, '下一步')]
+              : [h('button', { key: 'back', style: styles.button, onClick: () => setStep(0) }, '上一步'),
+                h('button', { key: 'save', style: styles.buttonPrimary, disabled: busy, onClick: submit }, busy ? '保存中…' : '保存')])))
+    }
     function StudyPage () {
       const [health, setHealth] = useState(null)
       const [list, setList] = useState(null)
@@ -4753,7 +4911,7 @@ const CLIENT_VERSION = '1.67.0'
             h('div', { style: { height: 10 } }),
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
-        tab === 'today' ? h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab })) : null,
+        tab === 'today' ? h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] })) : null,
         tab === 'overview' ? h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
           h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })) : null,
         tab === 'feed' ? h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })) : null,

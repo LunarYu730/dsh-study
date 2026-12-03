@@ -15,6 +15,12 @@
       }, [])
 
       useEffect(() => { load() }, [load])
+      // 宿主重载后服务可能还没起来：失败后自动重试一次，避免红条长期残留
+      useEffect(() => {
+        if (!error) return undefined
+        const timer = setTimeout(() => { load() }, 4000)
+        return () => clearTimeout(timer)
+      }, [error, load])
 
       const switchTo = async (id) => {
         if (!id || !profiles || id === profiles.active) return
