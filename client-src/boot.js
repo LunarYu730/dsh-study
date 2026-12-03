@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.70.0'
+const CLIENT_VERSION = '1.72.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -86,6 +86,24 @@ const CLIENT_VERSION = '1.70.0'
         throw new Error(detail)
       }
       return body
+    }
+
+    // 批量导出：把 JSON 直接下载到本机（离线可用，不依赖服务端写文件）
+    function downloadJson (filename, data) {
+      try {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+        return true
+      } catch (error) {
+        return false
+      }
     }
 
     const STATUS_TEXT = { pending: '待识别', done: '已识别', 'needs-check': '待校对' }

@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.71.0'
+const CLIENT_VERSION = '1.72.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -86,6 +86,24 @@ const CLIENT_VERSION = '1.71.0'
         throw new Error(detail)
       }
       return body
+    }
+
+    // 批量导出：把 JSON 直接下载到本机（离线可用，不依赖服务端写文件）
+    function downloadJson (filename, data) {
+      try {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+        return true
+      } catch (error) {
+        return false
+      }
     }
 
     const STATUS_TEXT = { pending: '待识别', done: '已识别', 'needs-check': '待校对' }
@@ -2891,6 +2909,7 @@ const CLIENT_VERSION = '1.71.0'
       const [editBusy, setEditBusy] = useState(false)
       const [transferPreview, setTransferPreview] = useState(null)
       const [viewMode, setViewMode] = useState('compact')
+      const [selectedIds, setSelectedIds] = useState([])
       const [detailId, setDetailId] = useState(null)
       const sortRef = useRef('')
 
@@ -3188,6 +3207,21 @@ const CLIENT_VERSION = '1.71.0'
       }
 
       const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
+      const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      const allVisibleSelected = items.length > 0 && items.every(item => selectedIds.includes(item.id))
+      const toggleSelectAll = () => { setSelectedIds(allVisibleSelected ? [] : items.map(item => item.id)) }
+      const batchRun = async (action, status) => {
+        if (selectedIds.length === 0) return
+        try {
+          const result = await postJson(API + '/records/batch', { kind: 'questions', ids: selectedIds, action, status })
+          if (action === 'export') downloadJson('dsh-study-题库.json', result.items)
+          notify('success', result.line)
+          setSelectedIds([])
+          await load(applied, subject, auditFilter, verifyFilter)
+        } catch (err) {
+          notify('error', '批量操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
       const qualitySummary = (item) => {
         if (!item.quality || !item.quality.checked) return '未校验'
         const issues = (item.quality.issues || []).length
@@ -3200,12 +3234,16 @@ const CLIENT_VERSION = '1.71.0'
       const compactTable = h('div', { style: { overflowX: 'auto', marginTop: 10 } },
         h('table', { style: { ...styles.table, minWidth: 560 } },
           h('thead', null, h('tr', null,
+            h('th', { style: { ...styles.th, width: 34 } },
+              h('input', { type: 'checkbox', checked: allVisibleSelected, onChange: toggleSelectAll, title: '全选当前页' })),
             h('th', { style: styles.th }, '题干'),
             h('th', { style: styles.th }, '科目 / 知识点'),
             h('th', { style: styles.th }, '状态'),
             h('th', { style: styles.th }, '更新'),
             h('th', { style: styles.th }, '操作'))),
           h('tbody', null, items.map(item => h('tr', { key: item.id },
+            h('td', { style: { ...styles.td, width: 34 } },
+              h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
             h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id) },
               String(item.stem || '').slice(0, 70),
               item.version
@@ -3425,6 +3463,22 @@ const CLIENT_VERSION = '1.71.0'
                 h('button', { style: styles.buttonPrimary, onClick: submitEdit, disabled: editBusy }, editBusy ? '保存中…' : '保存为新版本'),
                 h('button', { style: styles.button, onClick: () => { setEditTarget(null); setEditForm(null) } }, '取消')))
             : null,
+          selectedIds.length > 0
+            ? h('div', {
+              style: {
+                display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
+                position: 'sticky', top: 0, zIndex: 6, padding: '6px 10px', borderRadius: 10,
+                background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border)',
+                boxShadow: '0 2px 10px rgba(0,0,0,.08)',
+              },
+            },
+            h('span', { style: { ...styles.muted, marginRight: 4 } }, '已选 ' + selectedIds.length + ' 题'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => batchRun('status', 'practice') }, '标记可练习'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => batchRun('status', 'disabled') }, '标记停用'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => batchRun('export') }, '导出选中'),
+            h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: confirmThen('确定删除选中的 ' + selectedIds.length + ' 道题？删除前会自动备份题库。', () => batchRun('delete')) }, '删除选中'),
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setSelectedIds([]) }, '取消选择'))
+            : null,
           items.length === 0
             ? h(EmptyBlock, { text: '题库还是空的', hint: '把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。' })
             : h('div', { style: { overflowX: 'auto', marginTop: 10 } },
@@ -3643,6 +3697,23 @@ const CLIENT_VERSION = '1.71.0'
         }
       }
 
+      const [selectedIds, setSelectedIds] = useState([])
+
+      const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      const toggleSelectAll = () => { setSelectedIds(resources.every(item => selectedIds.includes(item.id)) ? [] : resources.map(item => item.id)) }
+      const batchRun = async (action) => {
+        if (selectedIds.length === 0) return
+        try {
+          const result = await postJson(API + '/records/batch', { kind: 'resources', ids: selectedIds, action })
+          if (action === 'export') downloadJson('dsh-study-资料.json', result.items)
+          notify('success', result.line)
+          setSelectedIds([])
+          await load()
+        } catch (err) {
+          notify('error', '批量操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
       const practiceFrom = async (item) => {
         try {
           const result = await postJson(API + '/resources/practice', { id: item.id })
@@ -3726,16 +3797,27 @@ const CLIENT_VERSION = '1.71.0'
               ? h('div', { style: { ...styles.muted, marginTop: 6, ...styles.mono } }, studyFolder.dir)
               : null),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null,
+          selectedIds.length > 0
+            ? h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 } },
+              h('span', { style: styles.muted }, '已选 ' + selectedIds.length + ' 条'),
+              h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => batchRun('export') }, '导出选中'),
+              h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: confirmThen('确定删除选中的 ' + selectedIds.length + ' 条资料？', () => batchRun('delete')) }, '删除选中'),
+              h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setSelectedIds([]) }, '取消选择'))
+            : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
             : h('table', { style: { ...styles.table, marginTop: 10 } },
               h('thead', null, h('tr', null,
+                h('th', { style: { ...styles.th, width: 34 } },
+                  h('input', { type: 'checkbox', checked: resources.length > 0 && resources.every(item => selectedIds.includes(item.id)), onChange: toggleSelectAll, title: '全选' })),
                 h('th', { style: styles.th }, '标题'),
                 h('th', { style: styles.th }, '知识点 / 章节'),
                 h('th', { style: styles.th }, '文件'),
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resources.map(item => h('tr', { key: item.id },
+                h('td', { style: { ...styles.td, width: 34 } },
+                  h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
                 h('td', { style: styles.td }, item.title),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)

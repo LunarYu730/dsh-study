@@ -76,6 +76,23 @@
         }
       }
 
+      const [selectedIds, setSelectedIds] = useState([])
+
+      const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      const toggleSelectAll = () => { setSelectedIds(resources.every(item => selectedIds.includes(item.id)) ? [] : resources.map(item => item.id)) }
+      const batchRun = async (action) => {
+        if (selectedIds.length === 0) return
+        try {
+          const result = await postJson(API + '/records/batch', { kind: 'resources', ids: selectedIds, action })
+          if (action === 'export') downloadJson('dsh-study-资料.json', result.items)
+          notify('success', result.line)
+          setSelectedIds([])
+          await load()
+        } catch (err) {
+          notify('error', '批量操作失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
       const practiceFrom = async (item) => {
         try {
           const result = await postJson(API + '/resources/practice', { id: item.id })
@@ -159,16 +176,27 @@
               ? h('div', { style: { ...styles.muted, marginTop: 6, ...styles.mono } }, studyFolder.dir)
               : null),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null,
+          selectedIds.length > 0
+            ? h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 } },
+              h('span', { style: styles.muted }, '已选 ' + selectedIds.length + ' 条'),
+              h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => batchRun('export') }, '导出选中'),
+              h('button', { style: { ...styles.danger, padding: '2px 10px', fontSize: 12 }, onClick: confirmThen('确定删除选中的 ' + selectedIds.length + ' 条资料？', () => batchRun('delete')) }, '删除选中'),
+              h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setSelectedIds([]) }, '取消选择'))
+            : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
             : h('table', { style: { ...styles.table, marginTop: 10 } },
               h('thead', null, h('tr', null,
+                h('th', { style: { ...styles.th, width: 34 } },
+                  h('input', { type: 'checkbox', checked: resources.length > 0 && resources.every(item => selectedIds.includes(item.id)), onChange: toggleSelectAll, title: '全选' })),
                 h('th', { style: styles.th }, '标题'),
                 h('th', { style: styles.th }, '知识点 / 章节'),
                 h('th', { style: styles.th }, '文件'),
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resources.map(item => h('tr', { key: item.id },
+                h('td', { style: { ...styles.td, width: 34 } },
+                  h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
                 h('td', { style: styles.td }, item.title),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)
