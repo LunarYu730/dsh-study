@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.78.0 — 2026-12-04（导航折叠 + 页面切换状态保持，UI P0）
+
+- **导航折叠**（仅宽屏 >980px 生效）：侧栏头部新增「收起/展开」按钮，折叠后侧栏 178px → 64px，页签变为首字徽标（今/总/推/冲/计/单/练/打/错/题/资/测/卷/设），保留 `title` 与 `aria-label` 完整名称；折叠状态写 `localStorage['dsh-study-nav-collapsed']`，刷新后保持；≤980px 顶部横向页签布局不受影响，折叠按钮自动隐藏
+- **页面切换状态保持**：已访问的页签改为 keep-alive 挂载（外层 `display:none` 隐藏，最多保留 10 个、LRU 淘汰最久未用），子页面筛选/搜索/滚动位置在切走再切回后不再丢失；未访问的页签仍按需渲染（不预加载、不额外发请求）
+- **滚动记忆**：每个页签切走时记录 `window.scrollY`（及布局容器 scrollTop），切回时双 `requestAnimationFrame` 恢复
+- **无回归**：命令面板、详情浮层、导入中心、批量撤销 toast、窄屏响应式均保留原行为
+- 验证：`npm run build:client` + `check-client-build` + `node --check client.js` 通过；48 项 smoke 全绿；桌面实测折叠/展开与页签切换（截图 `doc/screenshots/v1.78-nav-collapsed.png`）
+
 ## 1.77.0 — 2026-12-04（批量撤销 + 操作记录（UX13/UX18））
 
 - **操作记录**：批量删除 / 批量标记 / 批量改生命周期成功后，把这次操作写进 `<档案目录>/operations.jsonl`：一条一个 JSON，含 `id`（`op_` + 时间戳）、`kind`、`action`、`status?`、`ids`、`at`、`before`（被操作行的完整快照）、`after`（`removed` / `changed` / `failed`）。记录写入失败只 `logger.warn`，不影响主操作

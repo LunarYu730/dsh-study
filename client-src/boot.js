@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.75.0'
+const CLIENT_VERSION = '1.78.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -206,6 +206,23 @@ const CLIENT_VERSION = '1.75.0'
       '.dsh-cmd__empty{padding:18px 12px;font-size:12.5px;color:var(--hero-muted)}',
       '.dsh-cmd__foot{display:flex;gap:14px;align-items:center;border-top:1px solid var(--hero-border);padding:8px 12px;font-size:11px;color:var(--hero-muted)}',
       '.dsh-cmd__kbd{border:1px solid var(--hero-border);border-radius:6px;padding:1px 6px;font-size:10.5px}',
+      // ROI 3：侧栏折叠（仅 >980px 生效；≤980px 是顶部横向页签条，按钮隐藏、折叠态不改变布局）
+      '.dsh-study-nav__head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}',
+      '.dsh-study-nav__toggle{flex:0 0 auto;white-space:nowrap}',
+      '.dsh-study-nav__badge{display:none}',
+      '@media (max-width:980px){.dsh-study-nav__toggle{display:none!important}}',
+      '@media (min-width:981px){',
+      '.dsh-study-nav--collapsed{flex-basis:64px!important;width:64px!important;padding:10px 6px!important;gap:4px!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__head{justify-content:center!important;padding:0 0 6px!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__brand{display:none!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__group-title{display:none!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__toggle{padding:2px 4px!important;font-size:11px!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__label{display:none!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__badge{display:inline-flex!important;align-items:center;justify-content:center;width:100%;font-size:12.5px;font-weight:650;line-height:1}',
+      '.dsh-study-nav--collapsed [role="tab"]{padding:7px 0!important;justify-content:center!important;text-align:center!important}',
+      '.dsh-study-nav--collapsed [role="tablist"]{gap:3px!important}',
+      '.dsh-study-nav--collapsed [role="tablist"]>div+div{margin-top:6px!important;padding-top:6px;border-top:1px solid var(--hero-border, rgba(17,17,17,.08))}',
+      '}',
       '@media (prefers-reduced-motion: reduce){.dsh-study-root *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}',
     ].join('')
 

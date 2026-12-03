@@ -12,6 +12,75 @@
       const [selected, setSelected] = useState(null)
       const [notice, setNotice] = useState('')
       const [tab, setTab] = useState('today')
+      // ROI 3：折叠状态持久化（宽屏 >980px 生效；≤980px 按钮由 CSS 隐藏）
+      const [navCollapsed, setNavCollapsed] = useState(() => {
+        try { return localStorage.getItem('dsh-study-nav-collapsed') === '1' } catch { return false }
+      })
+      // ROI 3：已访问过的页签保持挂载（切走只 display:none，不卸载）；LRU 上限 10 个
+      const [visited, setVisited] = useState(['today'])
+      // ROI 3：按页签记滚动位置（window 整页滚动 + .dsh-study-layout 内部滚动都兼容）
+      const scrollMemory = useRef({})
+      const lastTabRef = useRef('today')
+      const readScroll = (key) => {
+        const entry = scrollMemory.current[key] || { window: 0, layout: 0 }
+        try {
+          const layout = typeof document === 'undefined' ? null : document.querySelector('.dsh-study-layout')
+          entry.window = typeof window === 'undefined' ? 0 : (window.scrollY || 0)
+          entry.layout = layout ? layout.scrollTop : 0
+        } catch { /* 读不到滚动位置就记 0 */ }
+        scrollMemory.current[key] = entry
+      }
+      const writeScroll = (key) => {
+        const entry = scrollMemory.current[key]
+        if (!entry) return
+        try { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, entry.window || 0) } catch { /* 忽略 */ }
+        try {
+          const layout = typeof document === 'undefined' ? null : document.querySelector('.dsh-study-layout')
+          if (layout) layout.scrollTop = entry.layout || 0
+        } catch { /* 忽略 */ }
+      }
+      useEffect(() => {
+        setVisited(prev => {
+          const next = prev.filter(key => key !== tab).concat(tab)
+          while (next.length > 10) {
+            const index = next.findIndex(key => key !== tab)
+            if (index < 0) break
+            next.splice(index, 1)
+          }
+          if (next.length === prev.length && next.every((key, index) => key === prev[index])) return prev
+          return next
+        })
+      }, [tab])
+      useEffect(() => {
+        const previous = lastTabRef.current
+        readScroll(previous)
+        lastTabRef.current = tab
+        const restore = () => writeScroll(tab)
+        let frame = 0
+        let inner = 0
+        try {
+          if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+            frame = window.requestAnimationFrame(() => { inner = window.requestAnimationFrame(restore) })
+          } else {
+            restore()
+          }
+        } catch { restore() }
+        return () => {
+          try {
+            if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+              if (frame) window.cancelAnimationFrame(frame)
+              if (inner) window.cancelAnimationFrame(inner)
+            }
+          } catch { /* 忽略 */ }
+        }
+      }, [tab])
+      const toggleNav = useCallback(() => {
+        setNavCollapsed(prev => {
+          const next = !prev
+          try { localStorage.setItem('dsh-study-nav-collapsed', next ? '1' : '0') } catch { /* 隐私模式忽略 */ }
+          return next
+        })
+      }, [])
       const [refreshKey, setRefreshKey] = useState(0)
       const [l2Tried, setL2Tried] = useState({})
 
@@ -181,6 +250,8 @@
         role: 'tab',
         'aria-selected': tab === key,
         'aria-controls': 'dsh-study-panel-' + key,
+        title: label,
+        'aria-label': label,
         tabIndex: tab === key ? 0 : -1,
         onKeyDown: (event) => {
           const handler = {
@@ -212,7 +283,9 @@
           transition: 'background .15s ease, color .15s ease',
         },
         onClick: () => setTab(key),
-      }, label)
+      },
+        h('span', { className: 'dsh-study-nav__label' }, label),
+        h('span', { className: 'dsh-study-nav__badge', 'aria-hidden': 'true' }, Array.from(String(label))[0] || label))
 
       // 详情打开时按需生成 L2 + 缩略图（用浏览器画布编码，宿主只负责落盘）
       const ensureL2 = async (item) => {
@@ -288,16 +361,31 @@
         ['系统', [['settings', '设置']]],
       ]
       const navItems = navGroups.map(group => h('div', { key: group[0], style: { marginTop: 4 } },
-        h('div', { style: { padding: '4px 10px 2px', fontSize: 10.5, letterSpacing: .8, fontWeight: 650, color: 'var(--hero-muted, #71717a)' }, 'aria-hidden': 'true' }, group[0]),
+        h('div', { className: 'dsh-study-nav__group-title', style: { padding: '4px 10px 2px', fontSize: 10.5, letterSpacing: .8, fontWeight: 650, color: 'var(--hero-muted, #71717a)' }, 'aria-hidden': 'true' }, group[0]),
         group[1].map(tab => tabButton(tab[0], tab[1]))))
+
+      // ROI 3：切页不卸载 —— 访问过的页签保留挂载，只用 display 控制显隐；未访问的返回 null（子组件不渲染=不发请求）
+      const keepPanel = (key, node) => (visited.includes(key)
+        ? h('div', { key, className: 'dsh-study-keepalive', style: { display: tab === key ? '' : 'none' } }, node)
+        : null)
 
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
         h('div', { className: 'dsh-study-layout', style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
-        h('aside', { className: 'dsh-study-nav', style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
-          h('div', { style: { padding: '0 8px 8px' } },
-            h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
-            h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
+        h('aside', { className: 'dsh-study-nav' + (navCollapsed ? ' dsh-study-nav--collapsed' : ''), style: { flex: navCollapsed ? '0 0 64px' : '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+          h('div', { className: 'dsh-study-nav__head', style: { padding: '0 4px 8px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 } },
+            h('div', { className: 'dsh-study-nav__brand', style: { minWidth: 0 } },
+              h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
+              h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
+            h('button', {
+              className: 'dsh-study-nav__toggle',
+              type: 'button',
+              title: navCollapsed ? '展开页签栏（显示文字）' : '收起页签栏（只保留首字徽标）',
+              'aria-label': navCollapsed ? '展开页签栏' : '收起页签栏',
+              'aria-expanded': !navCollapsed,
+              onClick: toggleNav,
+              style: { ...styles.button, padding: '2px 8px', fontSize: 11.5, lineHeight: 1.4, flex: '0 0 auto', whiteSpace: 'nowrap' },
+            }, navCollapsed ? '展开 ›' : '收起 ‹')),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
           h('div', { className: 'dsh-study-content', style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
@@ -328,11 +416,11 @@
             h('div', { style: { height: 10 } }),
             !health && !error ? h(LoadingBlock, { label: '正在连接宿主…' }) : null,
             error ? h(ErrorBlock, { text: 'API 不可用：' + error, onRetry: () => load() }) : null,
-        tab === 'today' ? h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] })) : null,
-        tab === 'overview' ? h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
-          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t })) : null,
-        tab === 'feed' ? h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) })) : null,
-        tab === 'sprint' ? h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint' }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) })) : null,
+        keepPanel('today', h('div', { id: 'dsh-study-panel-today', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-today' }, h(TodayTab, { onGoTab: setTab, subjects: (health && health.subjects) || [] }))),
+        keepPanel('overview', h('div', { id: 'dsh-study-panel-overview', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-overview' },
+          h(OverviewSection, { refreshKey, onOpenMistakes: () => setTab('mistakes'), onGoTab: (key) => setTab(key), t }))),
+        keepPanel('feed', h('div', { id: 'dsh-study-panel-feed', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-feed' }, h(FeedTab, { refreshKey, t, onGoTab: (key) => setTab(key) }))),
+        keepPanel('sprint', h('div', { id: 'dsh-study-panel-sprint', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-sprint' }, h(SprintTab, { refreshKey, onGoTab: (key) => setTab(key) }))),
         tab === 'mistakes' ? h('div', { id: 'dsh-study-panel-mistakes', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-mistakes' },
         h('div', { style: styles.row },
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
@@ -479,15 +567,15 @@
         health && health.hostsSeen && health.hostsSeen.length > 0
           ? h('div', { style: { ...styles.muted, marginTop: 18 } }, '见过的 Host：' + health.hostsSeen.join(' , '))
           : null) : null,
-        tab === 'assessments' ? h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments' }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] })) : null,
-        tab === 'papers' ? h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
-        tab === 'plan' ? h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey })) : null,
-        tab === 'words' ? h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {})) : null,
-        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey, onGoTab: setTab })) : null,
-        tab === 'bank' ? h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
-        tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
-        tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
-        tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
+        keepPanel('assessments', h('div', { id: 'dsh-study-panel-assessments', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-assessments' }, h(AssessmentsTab, { subjects: (health && health.subjects) || [] }))),
+        keepPanel('papers', h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey }))),
+        keepPanel('plan', h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey }))),
+        keepPanel('words', h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {}))),
+        keepPanel('resources', h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey, onGoTab: setTab }))),
+        keepPanel('bank', h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey }))),
+        keepPanel('practice', h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey }))),
+        keepPanel('typing', h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t }))),
+        keepPanel('settings', h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey }))),
         h(ToastHost),
         h(CommandPalette, { onNavigate: goTab }),
         h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
