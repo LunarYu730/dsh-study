@@ -8,6 +8,8 @@
       const [date, setDate] = useState(todayStr())
       const [scores, setScores] = useState({ choice: ['', ''], fill: ['', ''], calc: ['', ''] })
       const [saving, setSaving] = useState(false)
+      const [remediateBusy, setRemediateBusy] = useState(false)
+      const [remediateNote, setRemediateNote] = useState('')
 
       const load = useCallback(async () => {
         try {
@@ -24,6 +26,22 @@
       }, [])
 
       useEffect(() => { load() }, [load])
+
+      const remediate = async () => {
+        setRemediateBusy(true)
+        setRemediateNote('')
+        try {
+          const result = await postJson(API + '/assessments/remediate', { subject: subject || undefined })
+          setRemediateNote(result.line)
+          notify('success', result.line)
+        } catch (err) {
+          const message = err && err.message ? err.message : String(err)
+          setRemediateNote(message)
+          notify('error', '补救生成失败：' + message)
+        } finally {
+          setRemediateBusy(false)
+        }
+      }
 
       const submit = async () => {
         setSaving(true)
@@ -77,6 +95,9 @@
         h('div', { style: styles.section },
           h(SectionTitle, null, '达成率与门槛'),
           h('div', { style: styles.legend }, '达成率只取总结性测评（诊断/阶段/模考）；形成性（小测/周测）只记录过程与错因，不参与门槛。'),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 } },
+            h('button', { style: styles.button, onClick: remediate, disabled: remediateBusy }, remediateBusy ? '生成中…' : '按最薄弱点生成补救任务'),
+            remediateNote ? h('span', { style: styles.muted }, remediateNote) : null),
           report && report.categories
             ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, '已录：总结性 ' + report.categories.summative + ' 次 · 形成性 ' + report.categories.formative + ' 次')
             : null,

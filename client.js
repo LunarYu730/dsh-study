@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.69.0'
+const CLIENT_VERSION = '1.70.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1124,6 +1124,8 @@ const CLIENT_VERSION = '1.69.0'
       const [date, setDate] = useState(todayStr())
       const [scores, setScores] = useState({ choice: ['', ''], fill: ['', ''], calc: ['', ''] })
       const [saving, setSaving] = useState(false)
+      const [remediateBusy, setRemediateBusy] = useState(false)
+      const [remediateNote, setRemediateNote] = useState('')
 
       const load = useCallback(async () => {
         try {
@@ -1140,6 +1142,22 @@ const CLIENT_VERSION = '1.69.0'
       }, [])
 
       useEffect(() => { load() }, [load])
+
+      const remediate = async () => {
+        setRemediateBusy(true)
+        setRemediateNote('')
+        try {
+          const result = await postJson(API + '/assessments/remediate', { subject: subject || undefined })
+          setRemediateNote(result.line)
+          notify('success', result.line)
+        } catch (err) {
+          const message = err && err.message ? err.message : String(err)
+          setRemediateNote(message)
+          notify('error', '补救生成失败：' + message)
+        } finally {
+          setRemediateBusy(false)
+        }
+      }
 
       const submit = async () => {
         setSaving(true)
@@ -1193,6 +1211,9 @@ const CLIENT_VERSION = '1.69.0'
         h('div', { style: styles.section },
           h(SectionTitle, null, '达成率与门槛'),
           h('div', { style: styles.legend }, '达成率只取总结性测评（诊断/阶段/模考）；形成性（小测/周测）只记录过程与错因，不参与门槛。'),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 } },
+            h('button', { style: styles.button, onClick: remediate, disabled: remediateBusy }, remediateBusy ? '生成中…' : '按最薄弱点生成补救任务'),
+            remediateNote ? h('span', { style: styles.muted }, remediateNote) : null),
           report && report.categories
             ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, '已录：总结性 ' + report.categories.summative + ' 次 · 形成性 ' + report.categories.formative + ' 次')
             : null,
@@ -4467,6 +4488,123 @@ const CLIENT_VERSION = '1.69.0'
             : null))
     }
 
+    // ── 错题复测（Phase 3 闭环）：抽题 → 自写答案 → 看解析 → 自评回写 ──
+    function RetestModal (props) {
+      const [open, setOpen] = useState(false)
+      const [subject, setSubject] = useState('')
+      const [data, setData] = useState(null)
+      const [index, setIndex] = useState(0)
+      const [answer, setAnswer] = useState('')
+      const [revealed, setRevealed] = useState(false)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const [graded, setGraded] = useState([])
+      const subjects = props.subjects || []
+
+      const openPanel = useCallback(() => {
+        setOpen(true)
+        setData(null)
+        setIndex(0)
+        setAnswer('')
+        setRevealed(false)
+        setGraded([])
+        setError('')
+      }, [])
+
+      useEffect(() => {
+        const handler = () => openPanel()
+        window.addEventListener('dsh-study:retest', handler)
+        return () => window.removeEventListener('dsh-study:retest', handler)
+      }, [openPanel])
+
+      const start = async () => {
+        setBusy(true)
+        setError('')
+        try {
+          const result = await postJson(API + '/mistakes/retest/start', { subject: subject || undefined, count: 5 })
+          setData(result)
+          setIndex(0)
+          setAnswer('')
+          setRevealed(false)
+          setGraded([])
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const grade = async (correct) => {
+        const item = data && data.items ? data.items[index] : null
+        if (!item) return
+        setBusy(true)
+        try {
+          const result = await postJson(API + '/mistakes/retest/grade', { id: item.id, correct })
+          notify(correct ? 'success' : 'warn', result.line)
+          const nextGraded = graded.concat({ id: item.id, correct })
+          setGraded(nextGraded)
+          if (index + 1 < data.items.length) {
+            setIndex(index + 1)
+            setAnswer('')
+            setRevealed(false)
+          } else {
+            setIndex(data.items.length)
+            setData({ ...data, finished: true })
+          }
+          if (typeof props.onGraded === 'function') props.onGraded()
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const close = () => setOpen(false)
+      if (!open) return null
+      const item = data && data.items ? data.items[index] : null
+      const finished = Boolean(data && (data.finished || (data.items && index >= data.items.length)))
+
+      return h(Modal, { open: true, title: '错题复测', width: 640, onClose: close },
+        h('div', { style: { display: 'grid', gap: 10 } },
+          !data
+            ? h('div', { style: { display: 'grid', gap: 10 } },
+              h('div', { style: styles.muted }, '按到期优先抽 5 道已入库错题；先自己写答案，再看解析并自评。答对推进复习轮次，答错会更早再出现。'),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                h('select', { style: styles.select, value: subject, onChange: event => setSubject(event.target.value) },
+                  h('option', { value: '' }, '全部科目'),
+                  subjects.map(entry => h('option', { key: entry.key, value: entry.key }, entry.name))),
+                h('button', { style: styles.buttonPrimary, onClick: start, disabled: busy }, busy ? '抽题中…' : '开始复测')),
+              error ? h('div', { style: styles.error }, error) : null)
+            : finished
+              ? h('div', { style: { display: 'grid', gap: 8 } },
+                h('div', { style: { fontSize: 15, fontWeight: 650 } }, '本轮完成'),
+                h('div', { style: styles.muted }, '答对 ' + graded.filter(entry => entry.correct).length + ' / ' + graded.length),
+                h('div', { style: { display: 'flex', gap: 8 } },
+                  h('button', { style: styles.buttonPrimary, onClick: start }, '再来一组'),
+                  h('button', { style: styles.button, onClick: close }, '关闭')))
+              : h('div', { style: { display: 'grid', gap: 10 } },
+                h('div', { style: styles.muted }, '第 ' + (index + 1) + ' / ' + data.items.length + ' 题'
+                  + (item.subject ? ' · ' + item.subject : '') + (item.point ? ' · ' + item.point : '')),
+                h('div', { style: { fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' } }, item.stem),
+                h('textarea', {
+                  style: { ...styles.input, width: '100%', minHeight: 64 },
+                  placeholder: '先自己写答案，再看解析自评', value: answer,
+                  disabled: revealed, onChange: event => setAnswer(event.target.value),
+                }),
+                revealed
+                  ? h('div', { style: { display: 'grid', gap: 6, padding: '10px 12px', borderRadius: 10, background: 'var(--hero-surface, #f4f4f5)' } },
+                    h('div', null, h('b', null, '参考答案：'), item.answer || '—'),
+                    item.analysis ? h('div', null, h('b', null, '解析：'), item.analysis) : null)
+                  : h('div', { style: { display: 'flex', gap: 8 } },
+                    h('button', { style: styles.button, onClick: () => setRevealed(true), disabled: busy }, '看答案')),
+                revealed
+                  ? h('div', { style: { display: 'flex', gap: 8 } },
+                    h('button', { style: styles.buttonPrimary, onClick: () => grade(true), disabled: busy }, '我答对了'),
+                    h('button', { style: styles.button, onClick: () => grade(false), disabled: busy }, '没答对'))
+                  : null,
+                error ? h('div', { style: styles.error }, error) : null)))
+    }
+
     // ── 今天（Phase 2 工作台：一屏回答「现在做什么」）──────────────
     function TodayTab (props) {
       const [data, setData] = useState(null)
@@ -5081,6 +5219,7 @@ const CLIENT_VERSION = '1.69.0'
             }),
             '只看待确认'),
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
+          h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -5178,6 +5317,7 @@ const CLIENT_VERSION = '1.69.0'
         h(ToastHost),
         h(CommandPalette, { onNavigate: goTab }),
         h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
+        h(RetestModal, { subjects: (health && health.subjects) || [], onGraded: () => load() }),
         selected
           ? h('div', {
             style: {

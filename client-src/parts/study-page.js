@@ -341,6 +341,7 @@
             }),
             '只看待确认'),
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
+          h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -438,6 +439,7 @@
         h(ToastHost),
         h(CommandPalette, { onNavigate: goTab }),
         h(ImportCenter, { subjects: (health && health.subjects) || [], onImported: () => { setRefreshKey(key => key + 1); load() } }),
+        h(RetestModal, { subjects: (health && health.subjects) || [], onGraded: () => load() }),
         selected
           ? h('div', {
             style: {
