@@ -8,6 +8,7 @@
       const load = useCallback(async () => {
         try {
           setProfiles(await getJson(API + '/profiles'))
+          setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }

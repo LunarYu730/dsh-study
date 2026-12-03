@@ -54,6 +54,7 @@ const cases = [
   ['蓝图配置合法（年份/考纲/来源）', ['scripts/check-blueprints.mjs']],
   ['隐私静态审查（P3-5）', ['scripts/privacy-check.mjs']],
   ['smoke 全局搜索聚合（1B）', ['scripts/smoke-search.mjs', path.join(work, 'lib40')]],
+  ['smoke 今天聚合（Phase 2）', ['scripts/smoke-today.mjs', path.join(work, 'lib41')]],
 ]
 // selftest 会通过 HTTP 调用真实运行中的宿主并在真实 home 建临时档案；默认跳过，显式授权才跑
 if (process.env.DSH_STUDY_LIVE_SELFTEST === '1') {
