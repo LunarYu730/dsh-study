@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.80.0'
+const CLIENT_VERSION = '1.81.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2591,6 +2591,12 @@ const CLIENT_VERSION = '1.80.0'
       const [subject, setSubject] = useState('')
       const [count, setCount] = useState('10')
       const [paperId, setPaperId] = useState('')
+      const [onlyAudited, setOnlyAudited] = useState(false)
+      const [settingsDraft, setSettingsDraft] = useState({ kinds: ['fill', 'reading'], count: 10, subjects: [], onlyAudited: false })
+      const [settingsOpen, setSettingsOpen] = useState(false)
+      const [settingsBusy, setSettingsBusy] = useState(false)
+      const [settingsError, setSettingsError] = useState(null)
+      const settingsLoaded = useRef(false)
       const [error, setError] = useState(null)
       const [notice, setNotice] = useState('')
       const [busy, setBusy] = useState(false)
@@ -2611,13 +2617,75 @@ const CLIENT_VERSION = '1.80.0'
 
       useEffect(() => { load() }, [load, props.refreshKey])
 
+      // ROI-5 练习设置：挂载时读一次（只初始化一次），把默认题型/题量/科目/是否只抽已审核题带到工具条
+      useEffect(() => {
+        if (settingsLoaded.current) return
+        settingsLoaded.current = true
+        let cancelled = false
+        ;(async () => {
+          try {
+            const data = await getJson(API + '/practice/settings')
+            if (cancelled || !data || !data.settings) return
+            applySettings(data.settings)
+          } catch (err) {
+            if (!cancelled) setSettingsError(err && err.message ? err.message : String(err))
+          }
+        })()
+        return () => { cancelled = true }
+      }, [])
+
+      const applySettings = (settings) => {
+        if (!settings) return
+        const nextKinds = Array.isArray(settings.kinds) && settings.kinds.length > 0 ? settings.kinds : ['fill', 'reading']
+        const nextSubjects = Array.isArray(settings.subjects) ? settings.subjects : []
+        setSettingsDraft({ kinds: nextKinds, count: settings.count || 10, subjects: nextSubjects, onlyAudited: settings.onlyAudited === true })
+        setOnlyAudited(settings.onlyAudited === true)
+        setKind(current => (nextKinds.includes(current) ? current : nextKinds[0]))
+        setCount(String(settings.count || 10))
+        setSubject(nextSubjects.length === 1 ? nextSubjects[0] : '')
+      }
+
+      const toggleDraftKind = (value) => {
+        setSettingsDraft(current => ({
+          ...current,
+          kinds: current.kinds.includes(value) ? current.kinds.filter(item => item !== value) : [...current.kinds, value],
+        }))
+      }
+
+      const toggleDraftSubject = (value) => {
+        setSettingsDraft(current => ({
+          ...current,
+          subjects: current.subjects.includes(value) ? current.subjects.filter(item => item !== value) : [...current.subjects, value],
+        }))
+      }
+
+      const saveSettings = async () => {
+        setSettingsBusy(true)
+        setSettingsError(null)
+        try {
+          const result = await postJson(API + '/practice/settings', {
+            kinds: settingsDraft.kinds,
+            count: Number(settingsDraft.count) || 0,
+            subjects: settingsDraft.subjects,
+            onlyAudited: settingsDraft.onlyAudited === true,
+          })
+          applySettings(result.settings)
+          setSettingsOpen(false)
+          notify('success', result.line || '练习设置已保存')
+        } catch (err) {
+          setSettingsError(err && err.message ? err.message : String(err))
+        } finally {
+          setSettingsBusy(false)
+        }
+      }
+
       const begin = async (payloadOverride) => {
         setBusy(true)
         setError(null)
         try {
           const payload = payloadOverride || (kind === 'set'
-            ? { kind: 'set', paperId: paperId || undefined }
-            : { kind, subject: subject || undefined, count: Number(count) || 10 })
+            ? { kind: 'set', paperId: paperId || undefined, onlyAudited }
+            : { kind, subject: subject || undefined, count: Number(count) || 10, onlyAudited })
           const result = await postJson(API + '/practice/start', payload)
           setSession(result.session)
           setQuestion(result.question)
@@ -2627,7 +2695,13 @@ const CLIENT_VERSION = '1.80.0'
           setNotice(result.line)
           await load()
         } catch (err) {
-          setError(err && err.message ? err.message : String(err))
+          const message = err && err.message ? err.message : String(err)
+          if (message.indexOf('只抽已审核题') >= 0 || message.indexOf('empty-practice-audited') >= 0) {
+            setError(null)
+            notify('warn', '只抽已审核题时没有可用题目：去「练习设置」里关闭「只抽已审核题」，或先在题库审核通过一些题。')
+          } else {
+            setError(message)
+          }
         } finally {
           setBusy(false)
         }
@@ -2789,7 +2863,9 @@ const CLIENT_VERSION = '1.80.0'
             ? null
             : h('input', { style: { ...styles.input, width: 80 }, type: 'number', min: 1, max: 50, value: count, onChange: event => setCount(event.target.value) }),
           h('button', { style: styles.buttonPrimary, onClick: () => begin(), disabled: busy }, busy ? '准备中…' : '开始练习'),
-          active ? h('button', { style: styles.button, onClick: resume }, '继续：' + active.title + '（' + (active.index + 1) + '/' + active.total + '）') : null))
+          active ? h('button', { style: styles.button, onClick: resume }, '继续：' + active.title + '（' + (active.index + 1) + '/' + active.total + '）') : null,
+          h('button', { style: styles.button, onClick: () => setSettingsOpen(true) }, onlyAudited ? '练习设置 · 只抽已审核' : '练习设置')),
+        !settingsOpen && settingsError ? h('div', { style: { ...styles.error, marginTop: 8 } }, '练习设置读取失败：' + settingsError) : null)
 
       const feedbackPanel = feedback
         ? h('div', { style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, background: feedback.correct ? 'color-mix(in srgb, var(--hero-success) 15%, var(--hero-content))' : 'color-mix(in srgb, var(--hero-danger) 15%, var(--hero-content))' } },
@@ -2913,7 +2989,48 @@ const CLIENT_VERSION = '1.80.0'
                 h('td', { style: styles.td },
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => recycleWord(item.word) }, '回收'))))))))
 
+      const settingsModal = h(Modal, {
+        open: settingsOpen,
+        title: '练习设置',
+        width: 660,
+        onClose: () => setSettingsOpen(false),
+        footer: h('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end' } },
+          h('button', { style: styles.button, onClick: () => setSettingsOpen(false) }, '取消'),
+          h('button', { style: styles.buttonPrimary, onClick: saveSettings, disabled: settingsBusy }, settingsBusy ? '保存中…' : '保存')),
+      },
+      h('div', { style: { display: 'grid', gap: 14 } },
+        settingsError ? h('div', { style: styles.error }, '练习设置出错：' + settingsError) : null,
+        h('div', null,
+          h('div', { style: { fontWeight: 600, marginBottom: 6 } }, '题型（可多选，至少选一个）'),
+          h('div', { style: { display: 'flex', gap: 14, flexWrap: 'wrap' } },
+            ['fill', 'reading', 'set'].map(value => h('label', { key: value, style: { display: 'inline-flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
+              h('input', { type: 'checkbox', checked: settingsDraft.kinds.includes(value), onChange: () => toggleDraftKind(value) }),
+              PRACTICE_KIND_TEXT[value])))),
+        h('div', null,
+          h('div', { style: { fontWeight: 600, marginBottom: 6 } }, '默认题量（1-50）'),
+          h('input', {
+            style: { ...styles.input, width: 120 },
+            type: 'number',
+            min: 1,
+            max: 50,
+            value: settingsDraft.count,
+            onChange: event => setSettingsDraft(current => ({ ...current, count: event.target.value })),
+          })),
+        h('div', null,
+          h('div', { style: { fontWeight: 600, marginBottom: 6 } }, '来源科目（不选 = 全部科目）'),
+          subjects.length === 0
+            ? h('div', { style: styles.muted }, '当前档案还没有科目，先在设置里建科目')
+            : h('div', { style: { display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' } },
+              subjects.map(item => h('label', { key: item.key, style: { display: 'inline-flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
+                h('input', { type: 'checkbox', checked: settingsDraft.subjects.includes(item.key), onChange: () => toggleDraftSubject(item.key) }),
+                item.name)))),
+        h('label', { style: { display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' } },
+          h('input', { type: 'checkbox', checked: settingsDraft.onlyAudited, onChange: event => setSettingsDraft(current => ({ ...current, onlyAudited: event.target.checked })) }),
+          h('span', null, '只抽已审核题（来源更稳，题会少一些）')),
+        h('div', { style: styles.muted }, '只抽已审核题时，填空/阅读理解只从「可正式组卷」的题里抽；题组只保留试卷快照里「已审核」的题。')))
+
       return h('div', null,
+        settingsModal,
         error ? h(ErrorBlock, { text: '练习接口出错：' + error, onRetry: load }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         startPanel,

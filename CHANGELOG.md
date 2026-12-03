@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.81.0 — 2026-12-04（练习设置，ROI-5 下半）
+
+- **练习设置**：新增 `GET/POST /practice/settings`，保存到 settings.json 的 `practice` 段（不覆盖 words/deck 等配置）：题型多选（填空/阅读理解/题组）、默认题量 1–50、来源科目多选、**只抽已审核题**（与正式组卷 `verified-only` 同一套闸门：审核通过 + 来源合规 + 质量通过）；非法值 400 `bad-practice-settings`
+- **接入练习**：`startPractice` 缺省值取设置（kind/count/学科/onlyAudited）；只抽已审核时过滤后为空抛 400 `empty-practice-audited`，前端提示去设置里关闭
+- **前端**：练习页工具条新增「练习设置」Modal（题型/题量/科目/只抽已审核 + 保存），挂载时读取一次默认值；开始练习自动带 `onlyAudited`
+- **测试**：新增 `scripts/smoke-practice-settings.mjs`（默认值、保存回读、非法值、words 配置不丢、onlyAudited 严格 1 题 vs 关闭 2 题），`npm test` 51 项全绿
+- 宿主已重载 **v1.81.0**（build v1.81.0-2026-12-04）
+
 ## 1.80.0 — 2026-12-04（模考严格模式，ROI-5 上半）
 
 - **服务端**：新增 `POST /mock/start`（按试卷快照拍平题目，**不下发答案**，倒计时默认试卷时长或 120 分钟）、`POST /mock/submit`（客观题自动判分：choice 字母↔选项文本、judge 正确/错误/√×、fill/cloze 归一化与多答案任一对、read 文本比对；calc/proof/program/translation/writing/short 记「待人工」不计自动分）、`POST /mock/abandon`、`GET /mocks`（历史摘要）；会话写入 `mocks.jsonl`，重复交卷 409 `mock-closed`
