@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.73.0'
+const CLIENT_VERSION = '1.74.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -144,6 +144,20 @@ const CLIENT_VERSION = '1.73.0'
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
       '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
       '.dsh-study-root ::-webkit-scrollbar-track{background:transparent}',
+      '.dsh-study-layout{display:flex;gap:18px;align-items:flex-start}',
+      '@media (max-width:1180px){.dsh-study-layout{gap:12px!important}.dsh-study-nav{flex-basis:152px!important;padding:10px 8px!important}.dsh-study-nav button{font-size:12.5px!important}}',
+      '@media (max-width:980px){',
+      '.dsh-study-layout{flex-direction:column!important}',
+      '.dsh-study-nav{flex-basis:auto!important;width:100%!important;position:static!important;flex-direction:row!important;align-items:center!important;overflow-x:auto;padding:8px!important}',
+      '.dsh-study-nav>div:first-child{min-width:96px;padding:0 8px!important}',
+      '.dsh-study-nav>div[role="tablist"]{flex-direction:row!important;gap:4px;align-items:center}',
+      '.dsh-study-nav>div[role="tablist"]>div{display:flex!important;flex-direction:row!important;gap:4px;margin-top:0!important}',
+      '.dsh-study-nav>div[role="tablist"]>div>div[aria-hidden="true"]{display:none!important}',
+      '.dsh-study-nav>div[role="tablist"] button{white-space:nowrap}',
+      '.dsh-study-content{width:100%!important}',
+      '.dsh-study-detail{left:0!important;top:0!important}',
+      '}',
+      '@media (max-width:900px){.dsh-board{grid-template-columns:1fr!important}.dsh-ui-modal{width:min(96vw,640px)!important}.dsh-ui-drawer{width:min(96vw,520px)!important}}',
       '.dsh-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
       '@media (max-width:900px){.dsh-board{grid-template-columns:1fr}}',
       '.dsh-board-card{transition:box-shadow .15s ease, transform .15s ease}',

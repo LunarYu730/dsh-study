@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.73.0'
+const CLIENT_VERSION = '1.74.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -144,6 +144,20 @@ const CLIENT_VERSION = '1.73.0'
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
       '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
       '.dsh-study-root ::-webkit-scrollbar-track{background:transparent}',
+      '.dsh-study-layout{display:flex;gap:18px;align-items:flex-start}',
+      '@media (max-width:1180px){.dsh-study-layout{gap:12px!important}.dsh-study-nav{flex-basis:152px!important;padding:10px 8px!important}.dsh-study-nav button{font-size:12.5px!important}}',
+      '@media (max-width:980px){',
+      '.dsh-study-layout{flex-direction:column!important}',
+      '.dsh-study-nav{flex-basis:auto!important;width:100%!important;position:static!important;flex-direction:row!important;align-items:center!important;overflow-x:auto;padding:8px!important}',
+      '.dsh-study-nav>div:first-child{min-width:96px;padding:0 8px!important}',
+      '.dsh-study-nav>div[role="tablist"]{flex-direction:row!important;gap:4px;align-items:center}',
+      '.dsh-study-nav>div[role="tablist"]>div{display:flex!important;flex-direction:row!important;gap:4px;margin-top:0!important}',
+      '.dsh-study-nav>div[role="tablist"]>div>div[aria-hidden="true"]{display:none!important}',
+      '.dsh-study-nav>div[role="tablist"] button{white-space:nowrap}',
+      '.dsh-study-content{width:100%!important}',
+      '.dsh-study-detail{left:0!important;top:0!important}',
+      '}',
+      '@media (max-width:900px){.dsh-board{grid-template-columns:1fr!important}.dsh-ui-modal{width:min(96vw,640px)!important}.dsh-ui-drawer{width:min(96vw,520px)!important}}',
       '.dsh-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
       '@media (max-width:900px){.dsh-board{grid-template-columns:1fr}}',
       '.dsh-board-card{transition:box-shadow .15s ease, transform .15s ease}',
@@ -5353,13 +5367,13 @@ const CLIENT_VERSION = '1.73.0'
 
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
-        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
-        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+        h('div', { className: 'dsh-study-layout', style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
+        h('aside', { className: 'dsh-study-nav', style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
-          h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
+          h('div', { className: 'dsh-study-content', style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
             h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
               h(ProfileBar, { busy, onRefresh: () => load() }),
@@ -5555,6 +5569,7 @@ const CLIENT_VERSION = '1.73.0'
         h(FocusMode),
         selected
           ? h('div', {
+            className: 'dsh-study-detail',
             style: {
               position: 'fixed', top: 56, left: 236, right: 0, bottom: 0, zIndex: 60,
               background: 'var(--dsw-alias-bg-base, #f4f5f7)', overflowY: 'auto', padding: '18px 22px 48px',
