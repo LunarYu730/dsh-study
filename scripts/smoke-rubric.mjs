@@ -42,6 +42,11 @@ if (!row || !Array.isArray(row.rubric) || row.rubric.length !== 3) throw new Err
 if (row.rubric[0].point !== '内容切题' || row.rubric[0].points !== 6 || !row.rubric[0].detail) throw new Error('rubric 字段不完整：' + JSON.stringify(row.rubric[0]))
 if (!row.quality || row.quality.checked !== true || !row.quality.ok) throw new Error('带 rubric 的写作题应通过质量校验：' + JSON.stringify(row.quality))
 if ((row.quality.warnings || []).length !== 0) throw new Error('rubric 齐全不应有提示：' + JSON.stringify(row.quality.warnings))
+// 写作 rubric 预览：此时库里只有带 rubric 的写作题（无 rubric 的题后加），组卷必抽到它
+const writingPaper = await service.generateExamPaper({ subjects: ['english'] })
+const writingPreview = await service.paperPreview({ id: writingPaper.paper.id })
+if (!writingPreview.includes('评分 rubric（合计 15 分）')) throw new Error('试卷预览缺少 rubric 合计：' + writingPreview.slice(0, 200))
+if (!writingPreview.includes('内容切题 6 分')) throw new Error('试卷预览缺少 rubric 评分点')
 
 // 1. 缺 rubric：提示级（不阻断 eligible，但会明确标出）
 const noRubric = await service.addQuestions({
@@ -109,12 +114,10 @@ if (!checked.checked || checked.rubricTotal !== 10 || checked.warnings.length ==
   throw new Error('质量接口应返回 rubric 合计与提示：' + JSON.stringify(checked))
 }
 
-// 6. 试卷预览按题打印 rubric（新档案里只有本用例的题，写作/翻译会被抽到）
-const paper = await service.generateExamPaper({ subjects: ['english'] })
-const previewHtml = await service.paperPreview({ id: paper.paper.id })
-if (!previewHtml.includes('评分 rubric（合计 15 分）')) throw new Error('试卷预览缺少 rubric 合计：' + previewHtml.slice(0, 200))
-if (!previewHtml.includes('内容切题 6 分')) throw new Error('试卷预览缺少 rubric 评分点')
-if (!previewHtml.includes('关键结构 2 分')) throw new Error('试卷预览缺少翻译 rubric')
+// 6. 试卷预览按题打印 rubric（组卷已随机化，先取翻译 rubric，再单独取写作 rubric）
+const translationPaper = await service.generateExamPaper({ subjects: ['english'] })
+const translationPreview = await service.paperPreview({ id: translationPaper.paper.id })
+if (!translationPreview.includes('关键结构 2 分')) throw new Error('试卷预览缺少翻译 rubric')
 
 // 7. 清空 rubric（显式空数组）
 const cleared = await service.editQuestion({ id: invalid.ids[0], rubric: [] })
