@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.61.0 — 2026-12-03（P3-1 收尾：transfer 纯工具拆出，模块化完成）
+
+- 新增 `lib/transfer.js`（76 行）：CSV 转义/解析（引号、逗号、换行）、题目/试卷表头、序列化、结构化字段清单
+- `lib/service.js` 5494 → **5474 行**（P3-1 起点 6602 行，累计减少约 17%）
+- P3-1 模块化收官：客户端 **20 个片段**（boot 17KB）；service 拆出 **8 个领域模块**：`schedule`（排程）、`service-files`（数据路径）、`question-quality`（质量校验）、`practice`（练习判分）、`words`（单词/查词）、`events`（事件）、`log`（脱敏）、`transfer`（导入导出 CSV 工具）；剩余为跨领域编排（组卷/资料/会话导入）
+- 测试：`npm test` 39 项（35 执行 + 4 图片跳过）全绿；client-src 一致性与隐私审查通过
+- 宿主 v1.61.0 已重载
+
 ## 1.60.0 — 2026-12-03（P3-5 性能基准 / 日志脱敏 / 隐私审查）
 
 - 新增 `lib/log.js`：日志路径脱敏（Windows/POSIX 用户目录 → `…/文件名`）、错误堆栈截断 300 字；service/index/http 的 info/warn 全部接入
