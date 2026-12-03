@@ -13,4 +13,4 @@
 > （若 140.82.114.3 失效，先用 `curl --resolve github.com:443:<ip> https://github.com` 试几个 GitHub IP，选返回 200 的。）
 > 重载：改版本后 `scripts/reload.mjs` 默认关停 2.5s 可能来不及，宿主会仍报旧 build；把关停与恢复之间的等待拉到 ≥8s（可用临时脚本先写 disabled: true、sleep 8、再写 false）再轮询 `/health`，实测可稳定切到新 build。
 
-当前：**v1.83.0**；Phase 1A/1B/2/3/4 全量完成，ROI 1–6 全部落地。v1.82 主题验收+性能基线；v1.83 **性能优化**：JSON >2KB 启用 gzip（/questions 传输 −85%）、/papers?summary=1 响应 324KB→16.7KB（−94.8%）、/questions?compact=1 −12.3%，新增 GET /papers?id=、/questions?id=；客户端列表改摘要/精简、编辑按 id 拉完整；perf-baseline 输出 bytes/gzipBytes，smoke 52 项全绿。下一步：文档收尾（v1.76–v1.83 验收汇总 + README 功能清单）。
+当前：**v1.83.0（交付终态）**；Phase 1A/1B/2/3/4 与 ROI 1–6 全部完成，验收汇总见 `doc/验收-v1.76-v1.83.md`：8 个版本批次、题库 402 题、6 张试卷、npm test 52 项 failed 0、acceptance 22/22。剩余可选事项：浅色主题逐页截图（需重启客户端）、题库字段白名单、模考主观题人工评分、数据库题源、Uiverse 视觉增强（决策 D5 暂缓）。
