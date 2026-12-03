@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.82.0 — 2026-12-04（浅色/深色主题验收 + 性能基线，ROI-6）
+
+- **主题验收**：Token 审计——`var(--hero-*)` 314 处、`var(--dsw-alias-*)` 27 处、hex 仅作 var 回退 146 处、独立语义强调色 23 处；未发现写死深色底/固定白字组件；浅色切换由宿主 `ui-theme.preference` 控制，需重启客户端生效（本次会话在宿主进程内，已还原 dark，附重启后逐页验收清单）
+- **性能基线**：新增 `scripts/perf-baseline.mjs`（只读采样 20 次），结果见 `doc/验收-主题与性能-2026-12-04.md`：常规接口 p95 17–52ms，首屏 /health 冷启动 194ms 后 6–20ms；发现 `/questions?limit=200` 252KB、`/papers` 288KB 响应偏大，列为下一轮优化项
+- 无功能变更；`npm test` 51 项全绿
+
 ## 1.81.0 — 2026-12-04（练习设置，ROI-5 下半）
 
 - **练习设置**：新增 `GET/POST /practice/settings`，保存到 settings.json 的 `practice` 段（不覆盖 words/deck 等配置）：题型多选（填空/阅读理解/题组）、默认题量 1–50、来源科目多选、**只抽已审核题**（与正式组卷 `verified-only` 同一套闸门：审核通过 + 来源合规 + 质量通过）；非法值 400 `bad-practice-settings`
