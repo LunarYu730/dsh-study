@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.65.0'
+const CLIENT_VERSION = '1.66.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -2869,6 +2869,8 @@ const CLIENT_VERSION = '1.65.0'
       const [editForm, setEditForm] = useState(null)
       const [editBusy, setEditBusy] = useState(false)
       const [transferPreview, setTransferPreview] = useState(null)
+      const [viewMode, setViewMode] = useState('compact')
+      const [detailId, setDetailId] = useState(null)
       const sortRef = useRef('')
 
       const runImport = async (apply) => {
@@ -3164,7 +3166,100 @@ const CLIENT_VERSION = '1.65.0'
         return found ? found.name : (key || '—')
       }
 
+      const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
+      const qualitySummary = (item) => {
+        if (!item.quality || !item.quality.checked) return '未校验'
+        const issues = (item.quality.issues || []).length
+        const warnings = (item.quality.warnings || []).length
+        return item.quality.ok ? (warnings > 0 ? '通过 · 待补 ' + warnings : '通过') : '待修 ' + issues
+      }
+      const auditLabel = { unreviewed: '未审', reviewed: '已审', disputed: '存疑' }
+      const verifyLabel = { unverified: '未核验', pending: '待核验', verified: '已核验', rejected: '已拒绝' }
+      const lifecycleLabel = { practice: '可练习', pending: '待审核', eligible: '可组卷', disabled: '停用' }
+      const compactTable = h('div', { style: { overflowX: 'auto', marginTop: 10 } },
+        h('table', { style: { ...styles.table, minWidth: 560 } },
+          h('thead', null, h('tr', null,
+            h('th', { style: styles.th }, '题干'),
+            h('th', { style: styles.th }, '科目 / 知识点'),
+            h('th', { style: styles.th }, '状态'),
+            h('th', { style: styles.th }, '更新'),
+            h('th', { style: styles.th }, '操作'))),
+          h('tbody', null, items.map(item => h('tr', { key: item.id },
+            h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id) },
+              String(item.stem || '').slice(0, 70),
+              item.version
+                ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' } }, 'v' + item.version)
+                : null),
+            h('td', { style: styles.td },
+              h('div', null, subjectName(item.subject)),
+              h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)' } }, item.point || '—')),
+            h('td', { style: styles.td },
+              h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
+                h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: item.audit && item.audit.status === 'reviewed' ? 'var(--hero-success)' : (item.audit && item.audit.status === 'disputed' ? 'var(--hero-warn)' : 'var(--hero-muted)') } },
+                  auditLabel[(item.audit && item.audit.status) || 'unreviewed']),
+                h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: (item.sourceVerify && item.sourceVerify.status) === 'verified' ? 'var(--hero-success)' : 'var(--hero-muted)' } },
+                  verifyLabel[(item.sourceVerify && item.sourceVerify.status) || 'unverified']),
+                h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: item.quality && item.quality.checked && !item.quality.ok ? 'var(--hero-warn)' : 'var(--hero-success)' } },
+                  qualitySummary(item)))),
+            h('td', { style: { ...styles.td, whiteSpace: 'nowrap' } }, String(item.updatedAt || '').slice(0, 10) || '—'),
+            h('td', { style: styles.td },
+              h('div', { style: { display: 'flex', gap: 6, whiteSpace: 'nowrap' } },
+                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => setDetailId(item.id) }, '详情'),
+                h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => openEditForm(item) }, '编辑'))))))))
+
+      const detailDrawer = h(Drawer, { open: detailItem !== null, title: '题目详情', onClose: () => setDetailId(null) },
+        detailItem
+          ? h('div', { style: { display: 'grid', gap: 10 } },
+            h('div', { style: { fontWeight: 600, lineHeight: 1.6, fontSize: 14 } }, detailItem.stem || '（无题干）'),
+            Array.isArray(detailItem.options) && detailItem.options.length > 0
+              ? h('ol', { style: { margin: 0, paddingLeft: 18 } }, detailItem.options.map((option, index) => h('li', { key: index }, option)))
+              : null,
+            h('div', null, h('b', null, '答案：'), detailItem.answer || '—'),
+            detailItem.analysis ? h('div', null, h('b', null, '解析：'), detailItem.analysis) : null,
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 12.5, color: 'var(--hero-muted, #71717a)' } },
+              h('div', null, '科目：' + subjectName(detailItem.subject)),
+              h('div', null, '知识点：' + (detailItem.point || '—')),
+              h('div', null, '题型：' + (detailItem.kind || '—')),
+              h('div', null, '难度：' + String(detailItem.difficulty || 3)),
+              h('div', null, '来源：' + (SOURCE_TEXT[detailItem.sourceType] || '待核实')),
+              h('div', null, '版本：v' + (detailItem.version || 1)),
+              h('div', { style: { gridColumn: '1 / -1' } }, '来源说明：' + ((detailItem.source && (detailItem.source.note || detailItem.source.paperId)) || '—')),
+              h('div', { style: { gridColumn: '1 / -1' } }, '质量：' + qualitySummary(detailItem) + ' · 生命周期：' + (lifecycleLabel[detailItem.lifecycle] || '可练习'))),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 } },
+              h('button', { style: styles.button, onClick: () => { setDetailId(null); openEditForm(detailItem) } }, '编辑'),
+              h('button', { style: styles.button, onClick: () => openVerifyForm(detailItem) }, '核验来源'),
+              h('button', { style: styles.button, onClick: () => checkQuality(detailItem.id) }, '校验质量'),
+              h('button', { style: styles.danger, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => { setDetailId(null); remove(detailItem.id) }) }, '删除')),
+            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 2 } },
+              h('span', { style: styles.muted }, '内容审核'),
+              h('select', {
+                style: styles.select, value: (detailItem.audit && detailItem.audit.status) || 'unreviewed',
+                onChange: event => review(detailItem.id, event.target.value),
+              },
+                h('option', { value: 'unreviewed' }, '未审核'),
+                h('option', { value: 'reviewed' }, '已审核'),
+                h('option', { value: 'disputed' }, '存疑')),
+              h('span', { style: styles.muted }, '生命周期'),
+              h('select', {
+                style: styles.select, value: detailItem.lifecycle === 'pending' ? 'pending' : (detailItem.lifecycle === 'disabled' ? 'disabled' : 'practice'),
+                onChange: event => setLifecycle(detailItem.id, event.target.value),
+              },
+                h('option', { value: 'practice' }, '可练习'),
+                h('option', { value: 'pending' }, '待审核'),
+                h('option', { value: 'disabled' }, '停用')),
+              h('span', { style: styles.muted }, '来源核验'),
+              h('select', {
+                style: styles.select, value: (detailItem.sourceVerify && detailItem.sourceVerify.status) || 'unverified',
+                onChange: event => { if (event.target.value === 'verified') openVerifyForm(detailItem); else verifySource(detailItem.id, { status: event.target.value }) },
+              },
+                h('option', { value: 'unverified' }, '未核验'),
+                h('option', { value: 'pending' }, '待核验'),
+                h('option', { value: 'rejected' }, '已拒绝'),
+                h('option', { value: 'verified' }, '已核验…'))))
+          : null)
+
       return h('div', null,
+        detailDrawer,
         error ? h(ErrorBlock, { text: '题库接口出错：' + error, onRetry: () => load(applied, subject, auditFilter, verifyFilter) }) : null,
         notice ? h('div', { style: { ...styles.muted, marginTop: 12 } }, notice) : null,
         h('div', { style: styles.section },
@@ -3172,6 +3267,9 @@ const CLIENT_VERSION = '1.65.0'
           h('div', { style: styles.legend }, '公开网页抓取 / 粘贴导入已按用户决策停用（第二轮整改 R2-07）：默认关闭，未经重新授权不启用、不扩展。题目入库请用会话工具 study_question_add，来源会标注为 AI 原创 / 用户上传 / 待核实；官方真题需在题库页人工核验来源。')),
         h('div', { style: styles.section },
           h(SectionTitle, null, '题库'),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: -4, marginBottom: 6, flexWrap: 'wrap' } },
+            h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setViewMode(viewMode === 'compact' ? 'full' : 'compact') }, viewMode === 'compact' ? '显示完整列' : '精简列'),
+            h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑')),
           h('div', { style: styles.legend }, '来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）与两种审核分开：「内容审核」只管答案/解析（答案+解析都审过才算已审核，单审一项显示「部分」）；「来源核验」只管来源真实性，官方真题必须人工核验并填写证据。AI 原创不会标成真题。'),
           h('div', { style: { ...styles.muted, marginTop: 4 } },
             '内容审核：未审核 ' + ((data && data.auditCounts && data.auditCounts.unreviewed) || 0)
@@ -3309,7 +3407,7 @@ const CLIENT_VERSION = '1.65.0'
           items.length === 0
             ? h(EmptyBlock, { text: '题库还是空的', hint: '把整卷图片交给会话，我按题识别后用 study_question_add 批量入库。' })
             : h('div', { style: { overflowX: 'auto', marginTop: 10 } },
-              h('table', { style: { ...styles.table, minWidth: 720 } },
+              viewMode === 'full' ? h('table', { style: { ...styles.table, minWidth: 720 } },
                 h('thead', null, h('tr', null,
                   h('th', { style: styles.th }, '题干'),
                   h('th', { style: styles.th }, '知识点'),
@@ -3442,7 +3540,7 @@ const CLIENT_VERSION = '1.65.0'
                   h('td', { style: styles.td }, (item.source && item.source.note) || (item.source && item.source.paperId) || '—'),                  h('td', { style: styles.td },
                     h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
                       h('button', { style: { ...styles.button, padding: '3px 10px', fontSize: 12 }, onClick: () => openEditForm(item) }, '编辑'),
-                      h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => remove(item.id)) }, '删除'))))))))))
+                      h('button', { style: { ...styles.danger, padding: '3px 10px', fontSize: 12 }, onClick: confirmThen('确定删除这道题？删除前会先自动备份题库。', () => remove(item.id)) }, '删除'))))))) : compactTable)))
     }
 
     /** 资料 + 知识卡。 */
