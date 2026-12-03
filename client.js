@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.63.0'
+const CLIENT_VERSION = '1.64.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -115,16 +115,16 @@ const CLIENT_VERSION = '1.63.0'
       '.dsh-study-root *{box-sizing:border-box}',
       '.dsh-study-root, .dsh-study-panel{font-family:Inter,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}',
       '.dsh-study-root table{border-collapse:collapse}',
-      '.dsh-study-root table tbody tr:hover{background:#f4f4f5}',
+      '.dsh-study-root table tbody tr:hover{background:var(--hero-surface, #f4f4f5)}',
       '.dsh-study-root button:disabled{opacity:.5;cursor:default}',
-      '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid rgba(0,111,238,.28);outline-offset:1px;border-color:#006FEE}',
-      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #006FEE;outline-offset:2px;border-radius:6px}',
+      '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid color-mix(in srgb, var(--hero-primary, #006FEE) 30%, transparent);outline-offset:1px;border-color:var(--hero-primary, #006FEE)}',
+      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--hero-primary, #006FEE);outline-offset:2px;border-radius:6px}',
       '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
       '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
       '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
-      '.dsh-study-root ::-webkit-scrollbar-thumb{background:rgba(17,17,17,.18);border-radius:999px}',
+      '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
       '.dsh-study-root ::-webkit-scrollbar-track{background:transparent}',
       '.dsh-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
       '@media (max-width:900px){.dsh-board{grid-template-columns:1fr}}',
@@ -136,6 +136,26 @@ const CLIENT_VERSION = '1.63.0'
       '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid rgba(17,17,17,.08);max-height:62vh}',
       '.dsh-study-root h1{font-size:19px}',
       '}',
+      '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}',
+      '.dsh-ui-btn:hover:not(:disabled){border-color:var(--hero-primary)}',
+      '.dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px}',
+      '.dsh-ui-btn:disabled{opacity:.5;cursor:default}',
+      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:#fff}',
+      '.dsh-ui-btn--danger{background:var(--hero-content);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 35%,transparent);color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-ui-btn--ghost{background:transparent;border-color:transparent}',
+      '.dsh-ui-spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dsh-study-spin .7s linear infinite;display:inline-block}',
+      '.dsh-ui-input{width:100%;border:1px solid var(--hero-border);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--hero-content);color:var(--hero-text);}',
+      '.dsh-ui-input:focus{outline:2px solid color-mix(in srgb,var(--hero-primary,#006FEE) 30%,transparent);outline-offset:1px;border-color:var(--hero-primary)}',
+      '.dsh-ui-input[aria-invalid="true"]{border-color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-ui-toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 36px));pointer-events:none}',
+      '.dsh-ui-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px;line-height:1.5}',
+      '.dsh-ui-toast--success{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a36a) 45%,transparent)}',
+      '.dsh-ui-toast--error{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 45%,transparent)}',
+      '.dsh-ui-toast--warn{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d98a19) 45%,transparent)}',
+      '.dsh-ui-toast__text{flex:1 1 auto;word-break:break-word}',
+      '.dsh-ui-toast__action,.dsh-ui-toast__close{border:0;background:transparent;color:var(--hero-primary);cursor:pointer;font-size:12px;padding:2px 4px}',
+      '.dsh-ui-toast__close{color:var(--hero-muted);font-size:16px;line-height:1}',
+      '@media (prefers-reduced-motion: reduce){.dsh-study-root *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}',
     ].join('')
 
     const styles = {
@@ -143,16 +163,17 @@ const CLIENT_VERSION = '1.63.0'
       // 只给 root 设 color 会让右栏继承到主题的浅色文字，白底白字看不见。
       shell: {
         display: 'flex', height: '100%', minHeight: 0,
-        background: '#f7f7f8', color: '#11181C',
+        background: 'var(--dsw-alias-bg-base, #f7f7f8)', color: 'var(--dsw-alias-label-primary, #11181C)',
+        colorScheme: 'light dark',
         font: '14px/1.6 Inter, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
-        // HeroUI 设计 token：两个半区（root / panel）都从这里继承
-        '--hero-primary': '#006FEE',
-        '--hero-primary-soft': '#e6f1fe',
-        '--hero-content': '#ffffff',
-        '--hero-surface': '#f4f4f5',
-        '--hero-border': 'rgba(17,17,17,.10)',
-        '--hero-text': '#11181C',
-        '--hero-muted': '#71717a',
+        // 设计 token：优先跟随宿主主题（浅/深自动），fallback 保持现有浅色
+        '--hero-primary': 'var(--dsw-alias-brand-primary, #006FEE)',
+        '--hero-primary-soft': 'color-mix(in srgb, var(--dsw-alias-brand-primary, #006FEE) 12%, transparent)',
+        '--hero-content': 'var(--dsw-alias-bg-layer-1, #ffffff)',
+        '--hero-surface': 'var(--dsw-alias-bg-layer-2, #f4f4f5)',
+        '--hero-border': 'var(--dsw-alias-border-l1, rgba(17,17,17,.10))',
+        '--hero-text': 'var(--dsw-alias-label-primary, #11181C)',
+        '--hero-muted': 'var(--dsw-alias-label-secondary, #71717a)',
         '--hero-radius': '14px',
         '--hero-radius-sm': '12px',
         '--hero-shadow': '0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(17,17,17,.05)',
@@ -177,8 +198,8 @@ const CLIENT_VERSION = '1.63.0'
       toolbar: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '14px 0 10px' },
       input: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 12px', fontSize: 13, minWidth: 220, background: 'var(--hero-content, #fff)', color: 'inherit' },
       select: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 10px', fontSize: 13, background: 'var(--hero-content, #fff)', color: 'inherit', cursor: 'pointer' },
-      button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: '#3f3f46', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
-      buttonPrimary: { border: '1px solid #006FEE', background: '#006FEE', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
+      button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #3f3f46)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
+      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
       section: {
         marginTop: 18, background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
         borderRadius: 'var(--hero-radius, 14px)', padding: '18px 20px', boxShadow: 'var(--hero-shadow, 0 1px 2px rgba(0,0,0,.04))',
@@ -191,13 +212,13 @@ const CLIENT_VERSION = '1.63.0'
       legend: { fontSize: 12, color: 'var(--hero-muted, #71717a)', margin: '0 0 12px', lineHeight: 1.7 },
       table: { width: '100%', borderCollapse: 'collapse' },
       th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--hero-muted, #71717a)', padding: '10px 8px', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', position: 'sticky', top: 0, zIndex: 1 },
-      td: { padding: '10px 8px', borderBottom: '1px solid #f1f3f6', verticalAlign: 'top' },
+      td: { padding: '10px 8px', borderBottom: '1px solid var(--hero-border, #f1f3f6)', verticalAlign: 'top' },
       pill: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, fontSize: 12, border: '1px solid currentColor' },
-      danger: { border: '1px solid rgba(243,36,36,.25)', background: '#fff', color: '#f31260', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
+      danger: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 32%, transparent)', background: 'var(--hero-content, #fff)', color: 'var(--dsw-alias-state-error-primary, #f31260)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
       muted: { fontSize: 12, opacity: 0.65 },
       mono: { fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12 },
-      empty: { border: '1px dashed rgba(17,17,17,.14)', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
-      error: { border: '1px solid rgba(243,18,96,.24)', background: '#fef2f6', color: '#c20e4d', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
+      empty: { border: '1px dashed var(--hero-border, rgba(17,17,17,.14))', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
+      error: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 30%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 8%, var(--hero-content, #fff))', color: 'var(--dsw-alias-state-error-primary, #c20e4d)', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
       // 详情是「在流」的右栏，不是 fixed 浮层：既不压窗口按钮，也不和表格重叠
       panel: {
         flex: '1 1 auto', width: '100%', minWidth: 0,
@@ -955,6 +976,71 @@ const CLIENT_VERSION = '1.63.0'
           : null)
     }
 
+    // ── 设计系统基础组件（v1.64）────────────────────────────
+    // Button / Input / Toast：统一 token、状态与键盘行为；页面逐步迁移。
+    function Button (props) {
+      const variant = props.variant || 'secondary'
+      const className = ['dsh-ui-btn', variant !== 'secondary' ? 'dsh-ui-btn--' + variant : '', props.className || ''].filter(Boolean).join(' ')
+      return h('button', {
+        type: props.type || 'button',
+        className,
+        disabled: props.disabled === true || props.loading === true,
+        onClick: props.onClick,
+        title: props.title,
+        'aria-busy': props.loading ? 'true' : undefined,
+        style: props.style,
+      },
+      props.loading ? h('span', { className: 'dsh-ui-spinner', 'aria-hidden': 'true' }) : null,
+      props.children)
+    }
+
+    function Input (props) {
+      const { invalid, className, ...rest } = props
+      return h('input', {
+        ...rest,
+        className: ['dsh-ui-input', className || ''].filter(Boolean).join(' '),
+        'aria-invalid': invalid === true ? 'true' : undefined,
+      })
+    }
+
+    const toastBus = { items: [], listeners: new Set(), seq: 0 }
+    function notify (kind, text, options) {
+      const item = {
+        id: ++toastBus.seq,
+        kind: kind || 'info',
+        text: String(text || ''),
+        action: options && options.action ? options.action : null,
+        duration: options && Number.isFinite(options.duration) ? options.duration : 4200,
+      }
+      toastBus.items = toastBus.items.concat(item).slice(-4)
+      toastBus.listeners.forEach(listener => listener(toastBus.items))
+      if (item.duration > 0) setTimeout(() => dismissToast(item.id), item.duration)
+      return item.id
+    }
+    function dismissToast (id) {
+      toastBus.items = toastBus.items.filter(item => item.id !== id)
+      toastBus.listeners.forEach(listener => listener(toastBus.items))
+    }
+    function ToastHost () {
+      const [items, setItems] = useState(toastBus.items)
+      useEffect(() => {
+        const listener = next => setItems(next)
+        toastBus.listeners.add(listener)
+        return () => { toastBus.listeners.delete(listener) }
+      }, [])
+      if (items.length === 0) return null
+      return h('div', { className: 'dsh-ui-toasts', role: 'status', 'aria-live': 'polite' },
+        items.map(item => h('div', { key: item.id, className: 'dsh-ui-toast dsh-ui-toast--' + item.kind },
+          h('span', { className: 'dsh-ui-toast__text' }, item.text),
+          item.action
+            ? h('button', {
+              className: 'dsh-ui-toast__action',
+              onClick: () => { try { item.action.onClick() } finally { dismissToast(item.id) } },
+            }, item.action.label)
+            : null,
+          h('button', { className: 'dsh-ui-toast__close', 'aria-label': '关闭通知', onClick: () => dismissToast(item.id) }, '×'))))
+    }
+
     /** 测评：录分 → 达成率/门槛/趋势。 */
     function subjectLabel (subjects, key) {
       const hit = (subjects || []).find(item => item.key === key)
@@ -1183,7 +1269,7 @@ const CLIENT_VERSION = '1.63.0'
       return h('div', null,
         preview
           ? h('div', { style: { position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(17,17,17,.45)', display: 'flex', padding: 24 } },
-            h('div', { style: { flex: '1 1 auto', background: '#fff', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
+            h('div', { style: { flex: '1 1 auto', background: 'var(--hero-content, #fff)', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #eee' } },
                 h('strong', null, '试卷预览'),
                 h('button', { style: styles.button, onClick: () => setPreview('') }, '关闭')),
@@ -2163,7 +2249,7 @@ const CLIENT_VERSION = '1.63.0'
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': '快讯内容',
-            style: { width: 'min(720px, 94vw)', maxHeight: '84vh', overflow: 'auto', background: '#fff', borderRadius: 16, padding: '18px 20px', boxShadow: '0 12px 40px rgba(0,0,0,.22)' },
+            style: { width: 'min(720px, 94vw)', maxHeight: '84vh', overflow: 'auto', background: 'var(--hero-content, #fff)', borderRadius: 16, padding: '18px 20px', boxShadow: '0 12px 40px rgba(0,0,0,.22)' },
             onClick: (event) => event.stopPropagation(),
           },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' } },
@@ -2521,7 +2607,7 @@ const CLIENT_VERSION = '1.63.0'
         }
       }
 
-      const renderPassage = (text) => h('div', { style: { ...styles.muted, marginTop: 8, background: '#f7f8fa', padding: '8px 10px', borderRadius: 8, lineHeight: 1.9, whiteSpace: 'pre-wrap' } },
+      const renderPassage = (text) => h('div', { style: { ...styles.muted, marginTop: 8, background: 'var(--hero-surface, #f7f8fa)', padding: '8px 10px', borderRadius: 8, lineHeight: 1.9, whiteSpace: 'pre-wrap' } },
         String(text || '').split(/(\s+)/).map((token, index) => {
           const match = /^([^A-Za-z']*)([A-Za-z][A-Za-z'-]*)([^A-Za-z']*)$/.exec(token)
           if (!match) return token
@@ -3659,7 +3745,7 @@ const CLIENT_VERSION = '1.63.0'
             h('div', { style: { fontSize: 13, color: '#f31260', whiteSpace: 'pre-wrap' } },
               String(this.state.error && this.state.error.message ? this.state.error.message : this.state.error)),
             h('button', {
-              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid #006FEE', background: '#006FEE', color: '#fff', cursor: 'pointer' },
+              style: { marginTop: 12, padding: '6px 14px', borderRadius: 999, border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', cursor: 'pointer' },
               onClick: () => this.setState({ error: null }),
             }, '重试'))
         }
@@ -3713,9 +3799,12 @@ const CLIENT_VERSION = '1.63.0'
         try {
           const result = await postJson(API + '/settings/network', { enabled: network })
           setNotice(result.line)
+          notify('success', result.line)
           setError(null)
         } catch (err) {
-          setError(err && err.message ? err.message : String(err))
+          const message = err && err.message ? err.message : String(err)
+          setError(message)
+          notify('error', '联网设置保存失败：' + message)
         }
       }
 
@@ -3784,9 +3873,13 @@ const CLIENT_VERSION = '1.63.0'
       const backup = async () => {
         try {
           const result = await postJson(API + '/export/backup', {})
-          setNotice(result.line || '已导出备份')
+          const line = result.line || '已导出备份'
+          setNotice(line)
+          notify('success', line)
         } catch (err) {
-          setError(err && err.message ? err.message : String(err))
+          const message = err && err.message ? err.message : String(err)
+          setError(message)
+          notify('error', '导出备份失败：' + message)
         }
       }
 
@@ -3797,8 +3890,8 @@ const CLIENT_VERSION = '1.63.0'
           h('div', { style: styles.legend }, '① 考试日（选好日期）② 每科 key|名称|满分|目标分 ③ 学习文件夹；点一次配好档案，还能顺手生成周计划。'),
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 } },
             h('span', { style: styles.muted }, '每天可用分钟'),
-            h('input', {
-              style: { ...styles.input, width: 100 }, type: 'number', min: 20, max: 720,
+            h(Input, {
+              style: { width: 100 }, type: 'number', min: 20, max: 720,
               value: wizardDaily, onChange: event => setWizardDaily(event.target.value),
             })),
           h('textarea', {
@@ -3835,8 +3928,8 @@ const CLIENT_VERSION = '1.63.0'
           h(SectionTitle, null, '档案'),
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
             h('span', { style: styles.muted }, '考试日'),
-            h('input', {
-              style: { ...styles.input, width: 170 }, type: 'date',
+            h(Input, {
+              style: { width: 170 }, type: 'date',
               value: (plan && plan.examDate) || '',
               onChange: event => setPlan(prev => ({ ...(prev || {}), examDate: event.target.value })),
             }),
@@ -3855,7 +3948,7 @@ const CLIENT_VERSION = '1.63.0'
             h('input', { type: 'checkbox', checked: network, onChange: event => setNetwork(event.target.checked) }),
             '允许联网抓取（快讯 / 文章摘要 / 词表链接）'),
           h('div', { style: styles.legend }, '关闭后只读本地数据；也可设环境变量 DSH_STUDY_OFFLINE=1 全局禁用。公开页导入/词表链接会直接拒绝。'),
-          h('div', { style: { marginTop: 8 } }, h('button', { style: styles.buttonPrimary, onClick: saveNetwork }, '保存联网设置'))),
+          h('div', { style: { marginTop: 8 } }, h(Button, { variant: 'primary', onClick: saveNetwork }, '保存联网设置'))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '运行指标'),
           metrics
@@ -3870,7 +3963,7 @@ const CLIENT_VERSION = '1.63.0'
         h('div', { style: styles.section },
           h(SectionTitle, null, '数据'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            h('button', { style: styles.button, onClick: backup }, '导出备份（zip）')),
+            h(Button, { onClick: backup }, '导出备份（zip）')),
           h('div', { style: styles.legend }, '备份落在库根下的「备份」目录，含全部索引与 manifest；卸载插件不会删数据。'),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null))
     }
@@ -4030,8 +4123,8 @@ const CLIENT_VERSION = '1.63.0'
         },
         style: {
           border: '1px solid transparent',
-          background: tab === key ? '#fff' : 'transparent',
-          color: tab === key ? '#11181C' : 'var(--hero-muted, #71717a)',
+          background: tab === key ? 'var(--hero-content, #fff)' : 'transparent',
+          color: tab === key ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
           borderRadius: 10,
           padding: '8px 12px',
           width: '100%',
@@ -4112,27 +4205,25 @@ const CLIENT_VERSION = '1.63.0'
         return entries.length === 0 ? '—' : entries.map(([key, value]) => key + ' ' + value).join(' · ')
       }, [counts.bySubject])
 
+      const navGroups = [
+        ['今日', [['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
+        ['学习', [['plan', t('tab.plan', '计划')], ['words', t('tab.words', '单词')], ['practice', '练习'], ['typing', t('tab.typing', '打字')]]],
+        ['题目', [['mistakes', t('tab.mistakes', '错题')], ['bank', t('tab.bank', '题库')], ['resources', t('tab.resources', '资料')]]],
+        ['测试', [['assessments', t('tab.assessments', '测评')], ['papers', t('tab.papers', '试卷')]]],
+        ['系统', [['settings', '设置']]],
+      ]
+      const navItems = navGroups.map(group => h('div', { key: group[0], style: { marginTop: 4 } },
+        h('div', { style: { padding: '4px 10px 2px', fontSize: 10.5, letterSpacing: .8, fontWeight: 650, color: 'var(--hero-muted, #71717a)' }, 'aria-hidden': 'true' }, group[0]),
+        group[1].map(tab => tabButton(tab[0], tab[1]))))
+
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
-        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, rgba(0,111,238,.10), transparent 62%), radial-gradient(900px 420px at 96% 0%, rgba(23,201,100,.10), transparent 60%), #f7f8fa', borderRadius: 20, padding: 16 } },
-        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
+        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' },
-          tabButton('overview', t('tab.overview', '总览')),
-          tabButton('feed', t('tab.feed', '推荐')),
-          tabButton('sprint', t('tab.sprint', '冲刺')),
-          tabButton('mistakes', t('tab.mistakes', '错题')),
-          tabButton('assessments', t('tab.assessments', '测评')),
-          tabButton('papers', t('tab.papers', '试卷')),
-          tabButton('plan', t('tab.plan', '计划')),
-          tabButton('words', t('tab.words', '单词')),
-          tabButton('resources', t('tab.resources', '资料')),
-          tabButton('bank', t('tab.bank', '题库')),
-          tabButton('practice', '练习'),
-            tabButton('typing', t('tab.typing', '打字')),
-            tabButton('settings', '设置'))),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
           h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
             h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
@@ -4142,8 +4233,8 @@ const CLIENT_VERSION = '1.63.0'
                   key: pair[0],
                   style: {
                     border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
-                    background: lang === pair[0] ? '#fff' : 'transparent',
-                    color: lang === pair[0] ? '#11181C' : 'var(--hero-muted, #71717a)',
+                    background: lang === pair[0] ? 'var(--hero-content, #fff)' : 'transparent',
+                    color: lang === pair[0] ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
                     fontWeight: lang === pair[0] ? 600 : 500,
                     boxShadow: lang === pair[0] ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
                   },
@@ -4185,9 +4276,9 @@ const CLIENT_VERSION = '1.63.0'
               style: {
                 appearance: 'none', WebkitAppearance: 'none', width: 15, height: 15, margin: 0,
                 borderRadius: 4, cursor: 'pointer',
-                border: '1px solid ' + (statusFilter === 'pending' ? '#1f6feb' : '#9aa4b2'),
-                background: statusFilter === 'pending' ? '#1f6feb' : '#fff',
-                boxShadow: statusFilter === 'pending' ? 'inset 0 0 0 3px #fff' : 'none',
+                border: '1px solid ' + (statusFilter === 'pending' ? 'var(--hero-primary, #1f6feb)' : 'var(--hero-border, #9aa4b2)'),
+                background: statusFilter === 'pending' ? 'var(--hero-primary, #1f6feb)' : 'var(--hero-content, #fff)',
+                boxShadow: statusFilter === 'pending' ? 'inset 0 0 0 3px var(--hero-content, #fff)' : 'none',
               },
               onChange: (event) => {
                 const value = event.target.checked ? 'pending' : ''
@@ -4202,8 +4293,8 @@ const CLIENT_VERSION = '1.63.0'
               key: kind,
               style: {
                 border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
-                background: mistakesView === kind ? '#fff' : 'transparent',
-                color: mistakesView === kind ? '#11181C' : 'var(--hero-muted, #71717a)',
+                background: mistakesView === kind ? 'var(--hero-content, #fff)' : 'transparent',
+                color: mistakesView === kind ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
                 fontWeight: mistakesView === kind ? 600 : 500,
                 boxShadow: mistakesView === kind ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
               },
@@ -4248,13 +4339,13 @@ const CLIENT_VERSION = '1.63.0'
                           className: 'dsh-board-card',
                           onClick: () => setSelected(item),
                           style: {
-                            background: '#fff', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
+                            background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
                             borderRadius: 12, padding: '10px 12px', cursor: 'pointer',
                             boxShadow: '0 1px 2px rgba(0,0,0,.04)',
                           },
                         },
                         h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
-                          h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: '#006FEE' } }, subjName(item.subject)),
+                          h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: 'var(--hero-primary, #006FEE)' } }, subjName(item.subject)),
                           h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || '#71717a' } }, VERDICT_TEXT[item.verdict] || '待确认')),
                         h('div', {
                           style: {
@@ -4291,11 +4382,12 @@ const CLIENT_VERSION = '1.63.0'
         tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
         tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
+        h(ToastHost),
         selected
           ? h('div', {
             style: {
               position: 'fixed', top: 56, left: 236, right: 0, bottom: 0, zIndex: 60,
-              background: '#f4f5f7', overflowY: 'auto', padding: '18px 22px 48px',
+              background: 'var(--dsw-alias-bg-base, #f4f5f7)', overflowY: 'auto', padding: '18px 22px 48px',
             },
           },
           h('div', {

@@ -176,7 +176,7 @@
         }
       }
 
-      const renderPassage = (text) => h('div', { style: { ...styles.muted, marginTop: 8, background: '#f7f8fa', padding: '8px 10px', borderRadius: 8, lineHeight: 1.9, whiteSpace: 'pre-wrap' } },
+      const renderPassage = (text) => h('div', { style: { ...styles.muted, marginTop: 8, background: 'var(--hero-surface, #f7f8fa)', padding: '8px 10px', borderRadius: 8, lineHeight: 1.9, whiteSpace: 'pre-wrap' } },
         String(text || '').split(/(\s+)/).map((token, index) => {
           const match = /^([^A-Za-z']*)([A-Za-z][A-Za-z'-]*)([^A-Za-z']*)$/.exec(token)
           if (!match) return token

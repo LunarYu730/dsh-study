@@ -89,7 +89,7 @@
       return h('div', null,
         preview
           ? h('div', { style: { position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(17,17,17,.45)', display: 'flex', padding: 24 } },
-            h('div', { style: { flex: '1 1 auto', background: '#fff', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
+            h('div', { style: { flex: '1 1 auto', background: 'var(--hero-content, #fff)', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #eee' } },
                 h('strong', null, '试卷预览'),
                 h('button', { style: styles.button, onClick: () => setPreview('') }, '关闭')),

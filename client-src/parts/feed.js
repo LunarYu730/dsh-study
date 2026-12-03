@@ -136,7 +136,7 @@
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': '快讯内容',
-            style: { width: 'min(720px, 94vw)', maxHeight: '84vh', overflow: 'auto', background: '#fff', borderRadius: 16, padding: '18px 20px', boxShadow: '0 12px 40px rgba(0,0,0,.22)' },
+            style: { width: 'min(720px, 94vw)', maxHeight: '84vh', overflow: 'auto', background: 'var(--hero-content, #fff)', borderRadius: 16, padding: '18px 20px', boxShadow: '0 12px 40px rgba(0,0,0,.22)' },
             onClick: (event) => event.stopPropagation(),
           },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' } },

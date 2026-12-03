@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.64.0 — 2026-12-03（Phase 1A-2：设计系统组件 + 导航分组 + 暗色跟随宿主）
+
+- **设计系统基础组件**（`client-src/boot.js`，无第三方 UI 依赖）：
+  - `Button`：secondary / primary / danger / ghost + `loading`，键盘 focus-visible 统一
+  - `Input`：统一 token、`:focus`、`aria-invalid` 错误态
+  - `Toast`：`notify` / `dismissToast` / `ToastHost`（success / error / warn，2.6s 自动消失，可手动关）
+  - 样式命名空间 `.dsh-ui-*`，`prefers-reduced-motion` 降级
+- **导航分组**：13 个页签分 5 组（今日 / 学习 / 题目 / 测试 / 系统），保留方向键与 roving tabindex
+- **设置页试点**：联网开关用 Button/Input；保存、导出备份结果同时给 Toast（成功/失败都有反馈）
+- **暗色跟随宿主 Token**：`--hero-*` 映射 `--dsw-alias-*`；页签激活态、复选框、看板卡、详情遮罩、练习材料底色、试卷预览、快讯弹层等硬编码浅色全部改 token；根容器改为 token 渐变底
+- **验证**：`npm test` 39 项 0 failed；`check-client-build` 一致；`node --check` 通过；桌面实测（暗色宿主）导航分组 / 卡片 / 表格 / 输入框无「半暗半亮」，截图 `doc/screenshots/phase1a2-dark.png`
+- 宿主已重载 **v1.64.0**（build `v1.64.0-2026-12-03`，`/dsh-study/api/health` 校验）
+
 ## 1.63.0 — 2026-12-03（错题三按钮本地化 + 快讯本地弹层 + 帧率优化）
 
 - **错题「讲透它 / 引导我 / 只出变式」不再跳 DSH 会话**，全部在本地面板展开：

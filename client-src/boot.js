@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.63.0'
+const CLIENT_VERSION = '1.64.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -115,16 +115,16 @@ const CLIENT_VERSION = '1.63.0'
       '.dsh-study-root *{box-sizing:border-box}',
       '.dsh-study-root, .dsh-study-panel{font-family:Inter,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}',
       '.dsh-study-root table{border-collapse:collapse}',
-      '.dsh-study-root table tbody tr:hover{background:#f4f4f5}',
+      '.dsh-study-root table tbody tr:hover{background:var(--hero-surface, #f4f4f5)}',
       '.dsh-study-root button:disabled{opacity:.5;cursor:default}',
-      '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid rgba(0,111,238,.28);outline-offset:1px;border-color:#006FEE}',
-      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #006FEE;outline-offset:2px;border-radius:6px}',
+      '.dsh-study-root input:focus,.dsh-study-root select:focus,.dsh-study-root textarea:focus{outline:2px solid color-mix(in srgb, var(--hero-primary, #006FEE) 30%, transparent);outline-offset:1px;border-color:var(--hero-primary, #006FEE)}',
+      '.dsh-study-root :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--hero-primary, #006FEE);outline-offset:2px;border-radius:6px}',
       '.dsh-study-root [role="tab"]:focus-visible{outline-offset:-2px}',
       '@keyframes dsh-study-spin{to{transform:rotate(360deg)}}',
       '.dsh-study-root button:hover:not(:disabled){border-color:rgba(0,111,238,.45)}',
       '.dsh-study-root button:active:not(:disabled){transform:translateY(.5px)}',
       '.dsh-study-root ::-webkit-scrollbar{width:10px;height:10px}',
-      '.dsh-study-root ::-webkit-scrollbar-thumb{background:rgba(17,17,17,.18);border-radius:999px}',
+      '.dsh-study-root ::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--hero-text, #11181C) 18%, transparent);border-radius:999px}',
       '.dsh-study-root ::-webkit-scrollbar-track{background:transparent}',
       '.dsh-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
       '@media (max-width:900px){.dsh-board{grid-template-columns:1fr}}',
@@ -136,6 +136,26 @@ const CLIENT_VERSION = '1.63.0'
       '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid rgba(17,17,17,.08);max-height:62vh}',
       '.dsh-study-root h1{font-size:19px}',
       '}',
+      '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}',
+      '.dsh-ui-btn:hover:not(:disabled){border-color:var(--hero-primary)}',
+      '.dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px}',
+      '.dsh-ui-btn:disabled{opacity:.5;cursor:default}',
+      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:#fff}',
+      '.dsh-ui-btn--danger{background:var(--hero-content);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 35%,transparent);color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-ui-btn--ghost{background:transparent;border-color:transparent}',
+      '.dsh-ui-spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dsh-study-spin .7s linear infinite;display:inline-block}',
+      '.dsh-ui-input{width:100%;border:1px solid var(--hero-border);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--hero-content);color:var(--hero-text);}',
+      '.dsh-ui-input:focus{outline:2px solid color-mix(in srgb,var(--hero-primary,#006FEE) 30%,transparent);outline-offset:1px;border-color:var(--hero-primary)}',
+      '.dsh-ui-input[aria-invalid="true"]{border-color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-ui-toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 36px));pointer-events:none}',
+      '.dsh-ui-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px;line-height:1.5}',
+      '.dsh-ui-toast--success{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a36a) 45%,transparent)}',
+      '.dsh-ui-toast--error{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 45%,transparent)}',
+      '.dsh-ui-toast--warn{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d98a19) 45%,transparent)}',
+      '.dsh-ui-toast__text{flex:1 1 auto;word-break:break-word}',
+      '.dsh-ui-toast__action,.dsh-ui-toast__close{border:0;background:transparent;color:var(--hero-primary);cursor:pointer;font-size:12px;padding:2px 4px}',
+      '.dsh-ui-toast__close{color:var(--hero-muted);font-size:16px;line-height:1}',
+      '@media (prefers-reduced-motion: reduce){.dsh-study-root *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}',
     ].join('')
 
     const styles = {
@@ -143,16 +163,17 @@ const CLIENT_VERSION = '1.63.0'
       // 只给 root 设 color 会让右栏继承到主题的浅色文字，白底白字看不见。
       shell: {
         display: 'flex', height: '100%', minHeight: 0,
-        background: '#f7f7f8', color: '#11181C',
+        background: 'var(--dsw-alias-bg-base, #f7f7f8)', color: 'var(--dsw-alias-label-primary, #11181C)',
+        colorScheme: 'light dark',
         font: '14px/1.6 Inter, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
-        // HeroUI 设计 token：两个半区（root / panel）都从这里继承
-        '--hero-primary': '#006FEE',
-        '--hero-primary-soft': '#e6f1fe',
-        '--hero-content': '#ffffff',
-        '--hero-surface': '#f4f4f5',
-        '--hero-border': 'rgba(17,17,17,.10)',
-        '--hero-text': '#11181C',
-        '--hero-muted': '#71717a',
+        // 设计 token：优先跟随宿主主题（浅/深自动），fallback 保持现有浅色
+        '--hero-primary': 'var(--dsw-alias-brand-primary, #006FEE)',
+        '--hero-primary-soft': 'color-mix(in srgb, var(--dsw-alias-brand-primary, #006FEE) 12%, transparent)',
+        '--hero-content': 'var(--dsw-alias-bg-layer-1, #ffffff)',
+        '--hero-surface': 'var(--dsw-alias-bg-layer-2, #f4f4f5)',
+        '--hero-border': 'var(--dsw-alias-border-l1, rgba(17,17,17,.10))',
+        '--hero-text': 'var(--dsw-alias-label-primary, #11181C)',
+        '--hero-muted': 'var(--dsw-alias-label-secondary, #71717a)',
         '--hero-radius': '14px',
         '--hero-radius-sm': '12px',
         '--hero-shadow': '0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(17,17,17,.05)',
@@ -177,8 +198,8 @@ const CLIENT_VERSION = '1.63.0'
       toolbar: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '14px 0 10px' },
       input: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 12px', fontSize: 13, minWidth: 220, background: 'var(--hero-content, #fff)', color: 'inherit' },
       select: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '8px 10px', fontSize: 13, background: 'var(--hero-content, #fff)', color: 'inherit', cursor: 'pointer' },
-      button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: '#3f3f46', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
-      buttonPrimary: { border: '1px solid #006FEE', background: '#006FEE', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
+      button: { border: '1px solid var(--hero-border, rgba(17,17,17,.12))', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #3f3f46)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500, transition: 'background .15s ease' },
+      buttonPrimary: { border: '1px solid var(--hero-primary, #006FEE)', background: 'var(--hero-primary, #006FEE)', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 600, transition: 'background .15s ease' },
       section: {
         marginTop: 18, background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
         borderRadius: 'var(--hero-radius, 14px)', padding: '18px 20px', boxShadow: 'var(--hero-shadow, 0 1px 2px rgba(0,0,0,.04))',
@@ -191,13 +212,13 @@ const CLIENT_VERSION = '1.63.0'
       legend: { fontSize: 12, color: 'var(--hero-muted, #71717a)', margin: '0 0 12px', lineHeight: 1.7 },
       table: { width: '100%', borderCollapse: 'collapse' },
       th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--hero-muted, #71717a)', padding: '10px 8px', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))', background: 'var(--hero-content, #fff)', position: 'sticky', top: 0, zIndex: 1 },
-      td: { padding: '10px 8px', borderBottom: '1px solid #f1f3f6', verticalAlign: 'top' },
+      td: { padding: '10px 8px', borderBottom: '1px solid var(--hero-border, #f1f3f6)', verticalAlign: 'top' },
       pill: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, fontSize: 12, border: '1px solid currentColor' },
-      danger: { border: '1px solid rgba(243,36,36,.25)', background: '#fff', color: '#f31260', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
+      danger: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 32%, transparent)', background: 'var(--hero-content, #fff)', color: 'var(--dsw-alias-state-error-primary, #f31260)', borderRadius: 999, padding: '7px 16px', fontSize: 13, cursor: 'pointer', fontWeight: 500 },
       muted: { fontSize: 12, opacity: 0.65 },
       mono: { fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12 },
-      empty: { border: '1px dashed rgba(17,17,17,.14)', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
-      error: { border: '1px solid rgba(243,18,96,.24)', background: '#fef2f6', color: '#c20e4d', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
+      empty: { border: '1px dashed var(--hero-border, rgba(17,17,17,.14))', borderRadius: 'var(--hero-radius, 14px)', padding: '28px 20px', fontSize: 13, color: 'var(--hero-muted, #71717a)', textAlign: 'center', background: 'var(--hero-surface, #f4f4f5)' },
+      error: { border: '1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 30%, transparent)', background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary, #f31260) 8%, var(--hero-content, #fff))', color: 'var(--dsw-alias-state-error-primary, #c20e4d)', borderRadius: 'var(--hero-radius-sm, 12px)', padding: '10px 12px', fontSize: 13 },
       // 详情是「在流」的右栏，不是 fixed 浮层：既不压窗口按钮，也不和表格重叠
       panel: {
         flex: '1 1 auto', width: '100%', minWidth: 0,
@@ -262,6 +283,71 @@ const CLIENT_VERSION = '1.63.0'
         props && props.onRetry
           ? h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: props.onRetry }, props.retryText || '重试')
           : null)
+    }
+
+    // ── 设计系统基础组件（v1.64）────────────────────────────
+    // Button / Input / Toast：统一 token、状态与键盘行为；页面逐步迁移。
+    function Button (props) {
+      const variant = props.variant || 'secondary'
+      const className = ['dsh-ui-btn', variant !== 'secondary' ? 'dsh-ui-btn--' + variant : '', props.className || ''].filter(Boolean).join(' ')
+      return h('button', {
+        type: props.type || 'button',
+        className,
+        disabled: props.disabled === true || props.loading === true,
+        onClick: props.onClick,
+        title: props.title,
+        'aria-busy': props.loading ? 'true' : undefined,
+        style: props.style,
+      },
+      props.loading ? h('span', { className: 'dsh-ui-spinner', 'aria-hidden': 'true' }) : null,
+      props.children)
+    }
+
+    function Input (props) {
+      const { invalid, className, ...rest } = props
+      return h('input', {
+        ...rest,
+        className: ['dsh-ui-input', className || ''].filter(Boolean).join(' '),
+        'aria-invalid': invalid === true ? 'true' : undefined,
+      })
+    }
+
+    const toastBus = { items: [], listeners: new Set(), seq: 0 }
+    function notify (kind, text, options) {
+      const item = {
+        id: ++toastBus.seq,
+        kind: kind || 'info',
+        text: String(text || ''),
+        action: options && options.action ? options.action : null,
+        duration: options && Number.isFinite(options.duration) ? options.duration : 4200,
+      }
+      toastBus.items = toastBus.items.concat(item).slice(-4)
+      toastBus.listeners.forEach(listener => listener(toastBus.items))
+      if (item.duration > 0) setTimeout(() => dismissToast(item.id), item.duration)
+      return item.id
+    }
+    function dismissToast (id) {
+      toastBus.items = toastBus.items.filter(item => item.id !== id)
+      toastBus.listeners.forEach(listener => listener(toastBus.items))
+    }
+    function ToastHost () {
+      const [items, setItems] = useState(toastBus.items)
+      useEffect(() => {
+        const listener = next => setItems(next)
+        toastBus.listeners.add(listener)
+        return () => { toastBus.listeners.delete(listener) }
+      }, [])
+      if (items.length === 0) return null
+      return h('div', { className: 'dsh-ui-toasts', role: 'status', 'aria-live': 'polite' },
+        items.map(item => h('div', { key: item.id, className: 'dsh-ui-toast dsh-ui-toast--' + item.kind },
+          h('span', { className: 'dsh-ui-toast__text' }, item.text),
+          item.action
+            ? h('button', {
+              className: 'dsh-ui-toast__action',
+              onClick: () => { try { item.action.onClick() } finally { dismissToast(item.id) } },
+            }, item.action.label)
+            : null,
+          h('button', { className: 'dsh-ui-toast__close', 'aria-label': '关闭通知', onClick: () => dismissToast(item.id) }, '×'))))
     }
 
     /** 测评：录分 → 达成率/门槛/趋势。 */

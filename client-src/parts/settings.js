@@ -42,9 +42,12 @@
         try {
           const result = await postJson(API + '/settings/network', { enabled: network })
           setNotice(result.line)
+          notify('success', result.line)
           setError(null)
         } catch (err) {
-          setError(err && err.message ? err.message : String(err))
+          const message = err && err.message ? err.message : String(err)
+          setError(message)
+          notify('error', '联网设置保存失败：' + message)
         }
       }
 
@@ -113,9 +116,13 @@
       const backup = async () => {
         try {
           const result = await postJson(API + '/export/backup', {})
-          setNotice(result.line || '已导出备份')
+          const line = result.line || '已导出备份'
+          setNotice(line)
+          notify('success', line)
         } catch (err) {
-          setError(err && err.message ? err.message : String(err))
+          const message = err && err.message ? err.message : String(err)
+          setError(message)
+          notify('error', '导出备份失败：' + message)
         }
       }
 
@@ -126,8 +133,8 @@
           h('div', { style: styles.legend }, '① 考试日（选好日期）② 每科 key|名称|满分|目标分 ③ 学习文件夹；点一次配好档案，还能顺手生成周计划。'),
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 } },
             h('span', { style: styles.muted }, '每天可用分钟'),
-            h('input', {
-              style: { ...styles.input, width: 100 }, type: 'number', min: 20, max: 720,
+            h(Input, {
+              style: { width: 100 }, type: 'number', min: 20, max: 720,
               value: wizardDaily, onChange: event => setWizardDaily(event.target.value),
             })),
           h('textarea', {
@@ -164,8 +171,8 @@
           h(SectionTitle, null, '档案'),
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
             h('span', { style: styles.muted }, '考试日'),
-            h('input', {
-              style: { ...styles.input, width: 170 }, type: 'date',
+            h(Input, {
+              style: { width: 170 }, type: 'date',
               value: (plan && plan.examDate) || '',
               onChange: event => setPlan(prev => ({ ...(prev || {}), examDate: event.target.value })),
             }),
@@ -184,7 +191,7 @@
             h('input', { type: 'checkbox', checked: network, onChange: event => setNetwork(event.target.checked) }),
             '允许联网抓取（快讯 / 文章摘要 / 词表链接）'),
           h('div', { style: styles.legend }, '关闭后只读本地数据；也可设环境变量 DSH_STUDY_OFFLINE=1 全局禁用。公开页导入/词表链接会直接拒绝。'),
-          h('div', { style: { marginTop: 8 } }, h('button', { style: styles.buttonPrimary, onClick: saveNetwork }, '保存联网设置'))),
+          h('div', { style: { marginTop: 8 } }, h(Button, { variant: 'primary', onClick: saveNetwork }, '保存联网设置'))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '运行指标'),
           metrics
@@ -199,7 +206,7 @@
         h('div', { style: styles.section },
           h(SectionTitle, null, '数据'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-            h('button', { style: styles.button, onClick: backup }, '导出备份（zip）')),
+            h(Button, { onClick: backup }, '导出备份（zip）')),
           h('div', { style: styles.legend }, '备份落在库根下的「备份」目录，含全部索引与 manifest；卸载插件不会删数据。'),
           notice ? h('div', { style: { ...styles.muted, marginTop: 8 } }, notice) : null))
     }

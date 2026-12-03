@@ -153,8 +153,8 @@
         },
         style: {
           border: '1px solid transparent',
-          background: tab === key ? '#fff' : 'transparent',
-          color: tab === key ? '#11181C' : 'var(--hero-muted, #71717a)',
+          background: tab === key ? 'var(--hero-content, #fff)' : 'transparent',
+          color: tab === key ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
           borderRadius: 10,
           padding: '8px 12px',
           width: '100%',
@@ -235,27 +235,25 @@
         return entries.length === 0 ? '—' : entries.map(([key, value]) => key + ' ' + value).join(' · ')
       }, [counts.bySubject])
 
+      const navGroups = [
+        ['今日', [['overview', t('tab.overview', '总览')], ['feed', t('tab.feed', '推荐')], ['sprint', t('tab.sprint', '冲刺')]]],
+        ['学习', [['plan', t('tab.plan', '计划')], ['words', t('tab.words', '单词')], ['practice', '练习'], ['typing', t('tab.typing', '打字')]]],
+        ['题目', [['mistakes', t('tab.mistakes', '错题')], ['bank', t('tab.bank', '题库')], ['resources', t('tab.resources', '资料')]]],
+        ['测试', [['assessments', t('tab.assessments', '测评')], ['papers', t('tab.papers', '试卷')]]],
+        ['系统', [['settings', '设置']]],
+      ]
+      const navItems = navGroups.map(group => h('div', { key: group[0], style: { marginTop: 4 } },
+        h('div', { style: { padding: '4px 10px 2px', fontSize: 10.5, letterSpacing: .8, fontWeight: 650, color: 'var(--hero-muted, #71717a)' }, 'aria-hidden': 'true' }, group[0]),
+        group[1].map(tab => tabButton(tab[0], tab[1]))))
+
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
-        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, rgba(0,111,238,.10), transparent 62%), radial-gradient(900px 420px at 96% 0%, rgba(23,201,100,.10), transparent 60%), #f7f8fa', borderRadius: 20, padding: 16 } },
-        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'rgba(255,255,255,.8)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
+        h('div', { style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
+        h('aside', { style: { flex: '0 0 178px', position: 'sticky', top: 8, display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 10px', borderRadius: 16, background: 'color-mix(in srgb, var(--hero-content) 86%, transparent)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))' } },
           h('div', { style: { padding: '0 8px 8px' } },
             h('div', { style: { fontSize: 17, fontWeight: 780, letterSpacing: -0.2 } }, t('app.name', '学习')),
             h('div', { style: { fontSize: 11, color: 'var(--hero-muted, #71717a)', marginTop: 2 } }, health ? health.profileName : '正在连接宿主…')),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' },
-          tabButton('overview', t('tab.overview', '总览')),
-          tabButton('feed', t('tab.feed', '推荐')),
-          tabButton('sprint', t('tab.sprint', '冲刺')),
-          tabButton('mistakes', t('tab.mistakes', '错题')),
-          tabButton('assessments', t('tab.assessments', '测评')),
-          tabButton('papers', t('tab.papers', '试卷')),
-          tabButton('plan', t('tab.plan', '计划')),
-          tabButton('words', t('tab.words', '单词')),
-          tabButton('resources', t('tab.resources', '资料')),
-          tabButton('bank', t('tab.bank', '题库')),
-          tabButton('practice', '练习'),
-            tabButton('typing', t('tab.typing', '打字')),
-            tabButton('settings', '设置'))),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
           h('div', { style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
             h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
@@ -265,8 +263,8 @@
                   key: pair[0],
                   style: {
                     border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
-                    background: lang === pair[0] ? '#fff' : 'transparent',
-                    color: lang === pair[0] ? '#11181C' : 'var(--hero-muted, #71717a)',
+                    background: lang === pair[0] ? 'var(--hero-content, #fff)' : 'transparent',
+                    color: lang === pair[0] ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
                     fontWeight: lang === pair[0] ? 600 : 500,
                     boxShadow: lang === pair[0] ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
                   },
@@ -308,9 +306,9 @@
               style: {
                 appearance: 'none', WebkitAppearance: 'none', width: 15, height: 15, margin: 0,
                 borderRadius: 4, cursor: 'pointer',
-                border: '1px solid ' + (statusFilter === 'pending' ? '#1f6feb' : '#9aa4b2'),
-                background: statusFilter === 'pending' ? '#1f6feb' : '#fff',
-                boxShadow: statusFilter === 'pending' ? 'inset 0 0 0 3px #fff' : 'none',
+                border: '1px solid ' + (statusFilter === 'pending' ? 'var(--hero-primary, #1f6feb)' : 'var(--hero-border, #9aa4b2)'),
+                background: statusFilter === 'pending' ? 'var(--hero-primary, #1f6feb)' : 'var(--hero-content, #fff)',
+                boxShadow: statusFilter === 'pending' ? 'inset 0 0 0 3px var(--hero-content, #fff)' : 'none',
               },
               onChange: (event) => {
                 const value = event.target.checked ? 'pending' : ''
@@ -325,8 +323,8 @@
               key: kind,
               style: {
                 border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer',
-                background: mistakesView === kind ? '#fff' : 'transparent',
-                color: mistakesView === kind ? '#11181C' : 'var(--hero-muted, #71717a)',
+                background: mistakesView === kind ? 'var(--hero-content, #fff)' : 'transparent',
+                color: mistakesView === kind ? 'var(--hero-text, #11181C)' : 'var(--hero-muted, #71717a)',
                 fontWeight: mistakesView === kind ? 600 : 500,
                 boxShadow: mistakesView === kind ? '0 1px 2px rgba(0,0,0,.08)' : 'none',
               },
@@ -371,13 +369,13 @@
                           className: 'dsh-board-card',
                           onClick: () => setSelected(item),
                           style: {
-                            background: '#fff', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
+                            background: 'var(--hero-content, #fff)', border: '1px solid var(--hero-border, rgba(17,17,17,.08))',
                             borderRadius: 12, padding: '10px 12px', cursor: 'pointer',
                             boxShadow: '0 1px 2px rgba(0,0,0,.04)',
                           },
                         },
                         h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' } },
-                          h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: '#006FEE' } }, subjName(item.subject)),
+                          h('span', { style: { fontSize: 11, fontWeight: 600, padding: '1px 8px', borderRadius: 999, background: 'var(--hero-primary-soft, #e6f1fe)', color: 'var(--hero-primary, #006FEE)' } }, subjName(item.subject)),
                           h('span', { style: { fontSize: 11, color: VERDICT_COLOR[item.verdict] || '#71717a' } }, VERDICT_TEXT[item.verdict] || '待确认')),
                         h('div', {
                           style: {
@@ -414,11 +412,12 @@
         tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
         tab === 'settings' ? h('div', { id: 'dsh-study-panel-settings', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-settings' }, h(SettingsTab, { refreshKey })) : null,
+        h(ToastHost),
         selected
           ? h('div', {
             style: {
               position: 'fixed', top: 56, left: 236, right: 0, bottom: 0, zIndex: 60,
-              background: '#f4f5f7', overflowY: 'auto', padding: '18px 22px 48px',
+              background: 'var(--dsw-alias-bg-base, #f4f5f7)', overflowY: 'auto', padding: '18px 22px 48px',
             },
           },
           h('div', {
