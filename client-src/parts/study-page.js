@@ -431,7 +431,7 @@
         tab === 'papers' ? h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'plan' ? h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey })) : null,
         tab === 'words' ? h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {})) : null,
-        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey, onGoTab: setTab })) : null,
         tab === 'bank' ? h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,

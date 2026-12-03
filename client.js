@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.70.0'
+const CLIENT_VERSION = '1.71.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -3643,6 +3643,16 @@ const CLIENT_VERSION = '1.70.0'
         }
       }
 
+      const practiceFrom = async (item) => {
+        try {
+          const result = await postJson(API + '/resources/practice', { id: item.id })
+          notify('success', result.line)
+          if (typeof props.onGoTab === 'function') props.onGoTab('practice')
+        } catch (err) {
+          notify('error', '生成练习失败：' + (err && err.message ? err.message : String(err)))
+        }
+      }
+
       const traceResource = async () => {
         try {
           if (tracePoint.trim() === '') throw new Error('先填知识点或关键词')
@@ -3735,7 +3745,8 @@ const CLIENT_VERSION = '1.70.0'
                   item.chapter ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.chapter) : null),
                 h('td', { style: { ...styles.td, ...styles.mono } }, item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—')),
                 h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
-                h('td', { style: { ...styles.td, width: 170 } },
+                h('td', { style: { ...styles.td, width: 240 } },
+                  h('button', { style: { ...styles.buttonPrimary, marginRight: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => practiceFrom(item) }, '去练习'),
                   h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
                   h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))),
         h('div', { style: styles.section },
@@ -5309,7 +5320,7 @@ const CLIENT_VERSION = '1.70.0'
         tab === 'papers' ? h('div', { id: 'dsh-study-panel-papers', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-papers' }, h(PapersTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'plan' ? h('div', { id: 'dsh-study-panel-plan', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-plan' }, h(PlanTab, { refreshKey })) : null,
         tab === 'words' ? h('div', { id: 'dsh-study-panel-words', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-words' }, h(WordsTab, {})) : null,
-        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
+        tab === 'resources' ? h('div', { id: 'dsh-study-panel-resources', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-resources' }, h(ResourcesTab, { subjects: (health && health.subjects) || [], refreshKey, onGoTab: setTab })) : null,
         tab === 'bank' ? h('div', { id: 'dsh-study-panel-bank', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-bank' }, h(QuestionsTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'practice' ? h('div', { id: 'dsh-study-panel-practice', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-practice' }, h(PracticeTab, { subjects: (health && health.subjects) || [], refreshKey })) : null,
         tab === 'typing' ? h('div', { id: 'dsh-study-panel-typing', role: 'tabpanel', 'aria-labelledby': 'dsh-study-tab-typing' }, h(TypingTab, { refreshKey, t })) : null,
