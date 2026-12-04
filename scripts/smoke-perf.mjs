@@ -17,12 +17,19 @@ import { gunzipSync } from 'node:zlib'
 import { createStudyService } from '../lib/service.js'
 import { createApiHandler } from '../lib/http.js'
 
-// 安全阀：没显式给 DSH_HOME 时用临时目录，避免把造的数据写进真实档案
-if (!process.env.DSH_HOME || process.env.DSH_HOME.trim() === '') {
+// 安全阀（T12）：没显式给 DSH_HOME，或 DSH_HOME 指向真实 ~/.dsh 时，一律改用临时目录，
+// 避免测试数据写进真实档案（此前 ROI-6 性能题就是这样污染过真实题库）。
+const realDshHome = path.join(os.homedir(), '.dsh')
+const dshHome = process.env.DSH_HOME && process.env.DSH_HOME.trim() !== '' ? path.resolve(process.env.DSH_HOME) : ''
+if (dshHome === '' || dshHome === path.resolve(realDshHome)) {
   process.env.DSH_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-study-perf-home-'))
 }
 
 const libraryRoot = process.argv[2]
+if (!libraryRoot) throw new Error('用法：node scripts/smoke-perf.mjs <临时 libraryRoot>')
+if (path.resolve(libraryRoot).startsWith(path.join(os.homedir(), '.dsh', 'dsh-study'))) {
+  throw new Error('拒绝在真实学习库上跑性能 smoke：' + libraryRoot)
+}
 if (!libraryRoot) throw new Error('缺少 libraryRoot 参数：node scripts/smoke-perf.mjs <libraryRoot>')
 const quiet = { info () {}, warn () {} }
 const service = createStudyService({ logger: quiet, config: { libraryRoot } })
@@ -150,7 +157,7 @@ try {
   for (const key of ['answer', 'analysis', 'passage', 'evidence', 'math', 'tech', 'code', 'options', 'blank', 'rubric']) {
     assert(listItem[key] === undefined, 'fields=list 不应带 ' + key)
   }
-  const listAllowed = new Set(['id', 'subject', 'point', 'kind', 'stem', 'version', 'lifecycle', 'audit', 'sourceType', 'sourceVerify', 'quality', 'hasPassage', 'points', 'updatedAt'])
+  const listAllowed = new Set(['id', 'subject', 'point', 'kind', 'chapter', 'stem', 'version', 'lifecycle', 'audit', 'sourceType', 'sourceVerify', 'validation', 'quality', 'hasPassage', 'points', 'updatedAt'])
   for (const key of Object.keys(listItem)) {
     assert(listAllowed.has(key), 'fields=list 多带了字段：' + key)
   }

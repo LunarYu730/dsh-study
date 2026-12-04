@@ -1,0 +1,2390 @@
+{
+  "summary": {
+    "elapsedMs": 26128,
+    "total": 427,
+    "audit": {
+      "total": 427,
+      "pass": 300,
+      "warn": 0,
+      "fail": 127
+    },
+    "reasons": {
+      "四级查重": 36,
+      "题干/选项/答案/解析结构": 77,
+      "内容质量闸门（阅读）": 17,
+      "内容质量闸门（完形）": 20
+    },
+    "dedupe": {
+      "total": 427,
+      "duplicated": 29,
+      "byLevel": {
+        "1": 0,
+        "2": 29,
+        "3": 0,
+        "4": 0
+      }
+    },
+    "counts": {
+      "audit": {
+        "unreviewed": 427,
+        "reviewed": 0,
+        "disputed": 0
+      },
+      "source": {
+        "user_uploaded": 2,
+        "ai_generated": 157,
+        "unknown": 115,
+        "public_practice": 153
+      },
+      "verify": {
+        "unverified": 427,
+        "pending": 0,
+        "verified": 0,
+        "rejected": 0
+      },
+      "quality": {
+        "checked": 231,
+        "ok": 214,
+        "issues": 17,
+        "warnings": 81
+      },
+      "lifecycle": {
+        "practice": 427,
+        "pending": 0,
+        "eligible": 0,
+        "disabled": 0
+      }
+    },
+    "validation": {
+      "contentChecked": 0,
+      "answerChecked": 0,
+      "sourceChecked": 0,
+      "humanReviewed": 0
+    }
+  },
+  "failItems": [
+    {
+      "id": "q_mx4bxfo1_5",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4fqo49_20 读程序写结果：int s=0; for(i=1;i<=5;i++) s+=i; printf(\"%d\",s);"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4bxfod_5",
+      "subject": "cs",
+      "point": "硬件系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4fqo3s_34 简述计算机硬件系统的五大组成部分。"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4bxfod_7",
+      "subject": "cs",
+      "point": "Office 2010",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4fqo3s_37 简述 Excel 中相对引用、绝对引用、混合引用的区别。"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fjmei_0",
+      "subject": "c",
+      "point": "",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少知识点"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fjmei_1",
+      "subject": "c",
+      "point": "",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少知识点"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqd9a_1",
+      "subject": "math",
+      "point": "函数定义域",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：[0,+∞)"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_0",
+      "subject": "cs",
+      "point": "存储单位",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_1",
+      "subject": "cs",
+      "point": "CPU",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_2",
+      "subject": "cs",
+      "point": "软件分类",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_3",
+      "subject": "cs",
+      "point": "进制转换",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_4",
+      "subject": "cs",
+      "point": "存储器",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_5",
+      "subject": "cs",
+      "point": "输入输出",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_6",
+      "subject": "cs",
+      "point": "信息安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_7",
+      "subject": "cs",
+      "point": "网络安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_8",
+      "subject": "cs",
+      "point": "IP 地址",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_9",
+      "subject": "cs",
+      "point": "域名",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_10",
+      "subject": "cs",
+      "point": "操作系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_11",
+      "subject": "cs",
+      "point": "Windows 操作",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_12",
+      "subject": "cs",
+      "point": "Word",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_13",
+      "subject": "cs",
+      "point": "Excel",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_14",
+      "subject": "cs",
+      "point": "Excel",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：A1；选项重复：A$1；选项重复：$A1；缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_15",
+      "subject": "cs",
+      "point": "PPT",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_16",
+      "subject": "cs",
+      "point": "存储单位",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_17",
+      "subject": "cs",
+      "point": "输入输出",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_18",
+      "subject": "cs",
+      "point": "程序设计语言",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_19",
+      "subject": "cs",
+      "point": "存储器",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_20",
+      "subject": "cs",
+      "point": "网络基础",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_21",
+      "subject": "cs",
+      "point": "操作系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_22",
+      "subject": "cs",
+      "point": "信息安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_23",
+      "subject": "cs",
+      "point": "存储器",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_24",
+      "subject": "cs",
+      "point": "存储单位",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_25",
+      "subject": "cs",
+      "point": "网络安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_26",
+      "subject": "cs",
+      "point": "操作系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_27",
+      "subject": "cs",
+      "point": "Excel",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_28",
+      "subject": "cs",
+      "point": "网络基础",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_29",
+      "subject": "cs",
+      "point": "存储单位",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_30",
+      "subject": "cs",
+      "point": "Word",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_31",
+      "subject": "cs",
+      "point": "信息安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_32",
+      "subject": "cs",
+      "point": "CPU",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_33",
+      "subject": "cs",
+      "point": "网络基础",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_34",
+      "subject": "cs",
+      "point": "硬件系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4bxfod_5 简述计算机硬件的五大组成部分。"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_35",
+      "subject": "cs",
+      "point": "信息安全",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_36",
+      "subject": "cs",
+      "point": "网络基础",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_37",
+      "subject": "cs",
+      "point": "Excel",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4bxfod_7 简述 Excel 中相对引用与绝对引用的区别。"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_38",
+      "subject": "cs",
+      "point": "操作系统",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_0",
+      "subject": "c",
+      "point": "标识符",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_1",
+      "subject": "c",
+      "point": "条件运算",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_2",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_3",
+      "subject": "c",
+      "point": "数据类型",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_4",
+      "subject": "c",
+      "point": "输入输出",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_5",
+      "subject": "c",
+      "point": "数组",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_6",
+      "subject": "c",
+      "point": "函数",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_7",
+      "subject": "c",
+      "point": "基本语法",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：# 注释；缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_8",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：&p；选项重复：p；缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_9",
+      "subject": "c",
+      "point": "结构体",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_10",
+      "subject": "c",
+      "point": "字符串",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_11",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_12",
+      "subject": "c",
+      "point": "运算符",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_13",
+      "subject": "c",
+      "point": "数组",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_14",
+      "subject": "c",
+      "point": "函数",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_15",
+      "subject": "c",
+      "point": "字符串",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_16",
+      "subject": "c",
+      "point": "自增",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_17",
+      "subject": "c",
+      "point": "输入输出",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_18",
+      "subject": "c",
+      "point": "运算符",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_19",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_20",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4bxfo1_5 读程序写结果：int i, s=0; for(i=1;i<=4;i++) s+=i; printf(\"%d\", s);"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_21",
+      "subject": "c",
+      "point": "算术运算",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_22",
+      "subject": "c",
+      "point": "字符运算",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_23",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_24",
+      "subject": "c",
+      "point": "数组",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_25",
+      "subject": "c",
+      "point": "基本语法",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_26",
+      "subject": "c",
+      "point": "循环",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_27",
+      "subject": "c",
+      "point": "分支",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_28",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_29",
+      "subject": "c",
+      "point": "编程",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "缺少解析"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pjikk_5 What is the main idea of the passage?；2级 q_mx7prtx2_5 What is the main idea of the passage?；2级 q_mx7qpmqi_5 What is the main idea of the passage?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pjikk_10 What does the passage mainly suggest?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：successful online learners usu"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：Without a fixed timetable, man"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：many learners find it hard to "
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_17",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：bike lanes are narrow and cars"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_18",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：safe roads come first"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wkoz7_19",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 1 段：one car carries on average onl"
+        }
+      ]
+    },
+    {
+      "id": "q_mx4wl4qk_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pjikk_0 What is the passage mainly about?；2级 q_mx7prtx2_0 What is the passage mainly about?；2级 q_mx7qpmqi_0 What is the passage mainly about?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wl4qk_0 What is the passage mainly about?；2级 q_mx7prtx2_0 What is the passage mainly about?；2级 q_mx7qpmqi_0 What is the passage mainly about?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：证据段落第 4 段不存在（文章共 3 段）"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wkoz7_0 What is the main idea of the passage?；2级 q_mx7prtx2_5 What is the main idea of the passage?；2级 q_mx7qpmqi_5 What is the main idea of the passage?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 2 段：because those dates confuse sh"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_10",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wkoz7_5 What does the passage mainly discuss?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_0",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_1",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_2",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_3",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_4",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_5",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_6",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_7",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_8",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_9",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4 "
+        }
+      ]
+    },
+    {
+      "id": "q_mx7prtx2_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wl4qk_0 What is the passage mainly about?；2级 q_mx7pjikk_0 What is the passage mainly about?；2级 q_mx7qpmqi_0 What is the passage mainly about?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7prtx2_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 2 段：They are excellent for searchi"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7prtx2_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wkoz7_0 What is the main idea of the passage?；2级 q_mx7pjikk_5 What is the main idea of the passage?；2级 q_mx7qpmqi_5 What is the main idea of the passage?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_0",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_1",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_2",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_3 选择最佳选项填入第 4"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_3",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_4",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_5",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_6",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_7",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_8",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_9",
+      "subject": "english",
+      "point": "完形填空",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（完形）",
+          "detail": "待修 1 项；问题：完形缺空：第 1、2、3、4、5、6、7、8、9、10 空还没有题"
+        },
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx7pkl9a_0 选择最佳选项填入第 1 空。；2级 q_mx7pkl9a_1 选择最佳选项填入第 2 空。；2级 q_mx7pkl9a_2 选择最佳选项填入第 3 空。；2级 q_mx7pkl9a_3 选择最佳选项填入第 4 空。；2级 q_mx7pkl9a_4 选择最佳选项填入第 5 空。；2级 q_mx7pkl9a_5 选择最佳选项填入第 6 空。；2级 q_mx7pkl9a_6 选择最佳选项填入第 7 空。；2级 q_mx7pkl9a_7 选择最佳选项填入第 8 空。；2级 q_mx7pkl9a_8 选择最佳选项填入第 9 空。；2级 q_mx7pkl9a_9 选择最佳选项填入第 10 空。；2级 q_mx7ps0zt_0 选择最佳选项填入第 1 空。；2级 q_mx7ps0zt_1 选择最佳选项填入第 2 空。；2级 q_mx7ps0zt_2 选择最佳选项填入第 3"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wl4qk_0 What is the passage mainly about?；2级 q_mx7pjikk_0 What is the passage mainly about?；2级 q_mx7prtx2_0 What is the passage mainly about?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 2 段：For children whose homes are n"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_2",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 3 段：they help people judge whether"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：证据段落第 4 段不存在（文章共 3 段）"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_4",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：证据段落第 5 段不存在（文章共 3 段）"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "四级查重",
+          "detail": "命中 2 级：2级 q_mx4wkoz7_0 What is the main idea of the passage?；2级 q_mx7pjikk_5 What is the main idea of the passage?；2级 q_mx7prtx2_5 What is the main idea of the passage?"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_6",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 2 段：produces more carbon emissions"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：引用句不在第 3 段：most of them end up in landfil"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：证据段落第 4 段不存在（文章共 3 段）"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "内容质量闸门（阅读）",
+          "detail": "待修 1 项；问题：证据段落第 5 段不存在（文章共 3 段）"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7rgce7_4",
+      "subject": "c",
+      "point": "运算符",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：55.00000"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7rgce7_15",
+      "subject": "c",
+      "point": "函数",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：double fun(double a[；选项重复：double fun(double a)"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7rgce7_17",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：scanf(\"%lf\",p[6]);"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7rgce7_26",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：++(*p);；选项重复：*p++;"
+        }
+      ]
+    },
+    {
+      "id": "q_mx7rgce7_27",
+      "subject": "c",
+      "point": "指针",
+      "fails": [
+        {
+          "status": "fail",
+          "name": "题干/选项/答案/解析结构",
+          "detail": "选项重复：*s=\"ABCDEF\";；选项重复：**s=\"ABCDEF\";"
+        }
+      ]
+    }
+  ],
+  "warnItems": [],
+  "dedupeItems": [
+    {
+      "id": "q_mx4fqo3s_34",
+      "subject": "cs",
+      "point": "硬件系统",
+      "stem": "简述计算机硬件系统的五大组成部分。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4bxfod_5",
+          "stem": "简述计算机硬件的五大组成部分。",
+          "score": 0.857
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo3s_37",
+      "subject": "cs",
+      "point": "Excel",
+      "stem": "简述 Excel 中相对引用、绝对引用、混合引用的区别。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4bxfod_7",
+          "stem": "简述 Excel 中相对引用与绝对引用的区别。",
+          "score": 0.833
+        }
+      ]
+    },
+    {
+      "id": "q_mx4fqo49_20",
+      "subject": "c",
+      "point": "循环",
+      "stem": "读程序写结果：int s=0; for(i=1;i<=5;i++) s+=i; printf(\"%d\",s);",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4bxfo1_5",
+          "stem": "读程序写结果：int i, s=0; for(i=1;i<=4;i++) s+=i; printf(\"%d\", s);",
+          "score": 0.88
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the passage mainly about?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wl4qk_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the main idea of the passage?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wkoz7_0",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pjikk_10",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What does the passage mainly suggest?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wkoz7_5",
+          "stem": "What does the passage mainly discuss?",
+          "score": 0.821
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_1",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 2 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_2",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 3 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_3",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 4 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_4",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 5 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_5",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 6 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_6",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 7 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_7",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 8 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_8",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 9 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7pkl9a_9",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 10 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.857
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.762
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.762
+        }
+      ]
+    },
+    {
+      "id": "q_mx7prtx2_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the passage mainly about?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wl4qk_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pjikk_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7prtx2_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the main idea of the passage?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wkoz7_0",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pjikk_5",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_0",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 1 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_1",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 2 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_2",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 3 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_3",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 4 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_4",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 5 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_5",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 6 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_6",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 7 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_7",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 8 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_8",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 9 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.8
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.8
+        }
+      ]
+    },
+    {
+      "id": "q_mx7ps0zt_9",
+      "subject": "english",
+      "point": "完形填空",
+      "stem": "选择最佳选项填入第 10 空。",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_0",
+          "stem": "选择最佳选项填入第 1 空。",
+          "score": 0.857
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_1",
+          "stem": "选择最佳选项填入第 2 空。",
+          "score": 0.762
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pkl9a_2",
+          "stem": "选择最佳选项填入第 3 空。",
+          "score": 0.762
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the passage mainly about?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wl4qk_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pjikk_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7prtx2_0",
+          "stem": "What is the passage mainly about?",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "id": "q_mx7qpmqi_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "stem": "What is the main idea of the passage?",
+      "maxLevel": 2,
+      "hits": [
+        {
+          "level": 2,
+          "id": "q_mx4wkoz7_0",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7pjikk_5",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        },
+        {
+          "level": 2,
+          "id": "q_mx7prtx2_5",
+          "stem": "What is the main idea of the passage?",
+          "score": 1
+        }
+      ]
+    }
+  ]
+}

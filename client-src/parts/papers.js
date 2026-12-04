@@ -11,13 +11,16 @@
       const [preview, setPreview] = useState('')
       const [genSubject, setGenSubject] = useState('all')
       const [genStrict, setGenStrict] = useState(false)
+      const [genTemplate, setGenTemplate] = useState('exam')
+      const [bpAudit, setBpAudit] = useState(null)
       const [mockPaperId, setMockPaperId] = useState('')
 
       const load = useCallback(async () => {
         try {
           // ROI-6：列表只要摘要（不带 sections 快照）；录分只用 id/fullScore，不需要完整卷
-          const [list, blueprintData] = await Promise.all([getJson(API + '/papers?summary=1'), getJson(API + '/papers/blueprint')])
+          const [list, blueprintData, auditData] = await Promise.all([getJson(API + '/papers?summary=1'), getJson(API + '/papers/blueprint'), getJson(API + '/blueprints/audit')])
           setBlueprint(blueprintData)
+          setBpAudit(auditData)
           setRows(list.items || [])
           setError(null)
         } catch (err) {
@@ -49,7 +52,7 @@
       const generateByBlueprint = async () => {
         setGenBusy(true)
         try {
-          const result = await postJson(API + '/papers/generate', { ...(genSubject === 'all' ? {} : { subject: genSubject }), strict: genStrict === true })
+          const result = await postJson(API + '/papers/generate', { ...(genSubject === 'all' ? {} : { subject: genSubject }), strict: genStrict === true, template: genTemplate })
           setGenerated(result)
           setNotice(result.line)
           await load()
@@ -66,6 +69,16 @@
           const result = await getJson(API + '/export/papers?format=' + format)
           setNotice(result.line)
           window.open(API + '/media?path=' + encodeURIComponent(result.file), '_blank')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const exportTemplate = async (id, template) => {
+        try {
+          const result = await postJson(API + '/papers/docx', { id, template })
+          setNotice(result.line)
+          window.open(result.fileUrl, '_blank')
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }
@@ -109,6 +122,9 @@
             '考试年份 ' + (blueprint.examYear || '未注明') + ' · 考纲 ' + (blueprint.syllabusVersion || '未注明'),
             (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: 'var(--hero-primary)', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } }, blueprint.note || '') : null,
+          bpAudit && bpAudit.problems && bpAudit.problems.length > 0
+            ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } }, '蓝图校验：' + bpAudit.problems.join('；'))
+            : (bpAudit ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '蓝图校验通过 · 考试年份 ' + (bpAudit.examYear || '未注明') + ' · 依据 ' + ((bpAudit.sourceRefs || []).length) + ' 条') : null),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
             h('select', { style: styles.select, value: genSubject, onChange: event => setGenSubject(event.target.value) },
               h('option', { value: 'all' }, '全科（600 分）'),
@@ -116,6 +132,10 @@
               h('option', { value: 'math' }, '高等数学（150 分）'),
               h('option', { value: 'cs' }, '计算机专业基础（150 分）'),
               h('option', { value: 'c' }, 'C 语言（150 分）')),
+            h('select', { style: styles.select, value: genTemplate, onChange: event => setGenTemplate(event.target.value) },
+              h('option', { value: 'exam' }, '真实考试模板（无答案）'),
+              h('option', { value: 'daily' }, '日常训练模板（带答案解析）'),
+              h('option', { value: 'answer' }, '答案解析模板')),
             h('label', { style: { fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
               h('input', { type: 'checkbox', checked: genStrict, onChange: event => setGenStrict(event.target.checked) }),
               '缺题即取消（不改卷面结构）'),
@@ -133,6 +153,14 @@
                 h('button', { style: styles.buttonPrimary, onClick: () => setPreview(generated.previewUrl) }, '在线预览'),
                 h('a', { href: generated.fileUrl, download: '', style: { ...styles.button, textDecoration: 'none', display: 'inline-block' } }, '下载 Word'),
                 h('span', { style: styles.muted }, generated.paper.file || '')),
+              h('div', { style: { display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' } },
+                h('span', { style: styles.muted }, '重新导出模板：'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'exam') }, '真实考试'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'daily') }, '日常训练'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'answer') }, '答案解析')),
+              generated.paper.coverage
+                ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '覆盖：知识点 ' + Object.keys(generated.paper.coverage.points || {}).length + ' 个 · 难度 易 ' + (generated.paper.coverage.difficulty.easy || 0) + ' / 中 ' + (generated.paper.coverage.difficulty.medium || 0) + ' / 难 ' + (generated.paper.coverage.difficulty.hard || 0))
+                : null,
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '预览在插件内打开；Word 下载后用本地 Word 打开（也在库根/出卷/下）。'))
             : null),
         h('div', { style: styles.section },

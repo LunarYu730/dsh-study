@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.87.0'
+const CLIENT_VERSION = '1.88.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -434,7 +434,7 @@ const CLIENT_VERSION = '1.87.0'
      * - 知识点按中文 localeCompare 排序，空 point 归「未标注知识点」并放最后；
      * - pointOf 可覆盖取知识点的方式（资料用 points[0]），默认取 item.point。
      */
-    function groupedCatalog (items, subjects, pointOf) {
+    function groupedCatalog (items, subjects, pointOf, chapterOf) {
       const list = Array.isArray(items) ? items : []
       const subjectList = Array.isArray(subjects) ? subjects : []
       const order = new Map()
@@ -444,14 +444,19 @@ const CLIENT_VERSION = '1.87.0'
         order.set(String(entry.key), index)
         names.set(String(entry.key), entry.name || String(entry.key))
       })
-      const pickPoint = typeof pointOf === 'function' ? pointOf : (item => item && item.point)
+      const pickPoint = typeof pointOf === "function" ? pointOf : (item => item && item.point)
+      const pickChapter = typeof chapterOf === "function" ? chapterOf : (item => item && item.chapter)
       const buckets = new Map()
       list.forEach(item => {
-        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ''
+        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ""
+        const rawChapter = pickChapter(item)
+        const chapter = rawChapter === null || rawChapter === undefined ? "" : String(rawChapter).trim()
         const rawPoint = pickPoint(item)
-        const point = rawPoint === null || rawPoint === undefined ? '' : String(rawPoint).trim()
+        const point = rawPoint === null || rawPoint === undefined ? "" : String(rawPoint).trim()
         if (!buckets.has(subjectKey)) buckets.set(subjectKey, new Map())
-        const pointMap = buckets.get(subjectKey)
+        const chapterMap = buckets.get(subjectKey)
+        if (!chapterMap.has(chapter)) chapterMap.set(chapter, new Map())
+        const pointMap = chapterMap.get(chapter)
         if (!pointMap.has(point)) pointMap.set(point, [])
         pointMap.get(point).push(item)
       })
@@ -459,24 +464,34 @@ const CLIENT_VERSION = '1.87.0'
         const rankA = order.has(a) ? order.get(a) : Number.MAX_SAFE_INTEGER
         const rankB = order.has(b) ? order.get(b) : Number.MAX_SAFE_INTEGER
         if (rankA !== rankB) return rankA - rankB
-        return a.localeCompare(b, 'zh')
+        return a.localeCompare(b, "zh")
       })
       const groups = []
       subjectKeys.forEach(subjectKey => {
-        const pointMap = buckets.get(subjectKey)
-        const points = Array.from(pointMap.keys()).sort((a, b) => {
-          if (a === '') return 1
-          if (b === '') return -1
-          return a.localeCompare(b, 'zh')
+        const chapterMap = buckets.get(subjectKey)
+        const chapterKeys = Array.from(chapterMap.keys()).sort((a, b) => {
+          if (a === "") return 1
+          if (b === "") return -1
+          return a.localeCompare(b, "zh")
         })
-        points.forEach(point => {
-          groups.push({
-            key: subjectKey + '\u0001' + point,
-            subjectKey,
-            subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
-            point,
-            pointLabel: point || GROUP_POINT_EMPTY,
-            items: pointMap.get(point),
+        chapterKeys.forEach(chapter => {
+          const pointMap = chapterMap.get(chapter)
+          const points = Array.from(pointMap.keys()).sort((a, b) => {
+            if (a === "") return 1
+            if (b === "") return -1
+            return a.localeCompare(b, "zh")
+          })
+          points.forEach(point => {
+            groups.push({
+              key: subjectKey + "\u0001" + chapter + "\u0001" + point,
+              subjectKey,
+              subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
+              chapter,
+              chapterLabel: chapter || "未分章",
+              point,
+              pointLabel: point || GROUP_POINT_EMPTY,
+              items: pointMap.get(point),
+            })
           })
         })
       })
@@ -562,7 +577,7 @@ const CLIENT_VERSION = '1.87.0'
           'aria-expanded': collapsed ? 'false' : 'true',
           title: collapsed ? '展开本组' : '折叠本组',
           onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
-        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + ' · ' + group.pointLabel),
+        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + (group.chapterLabel ? ' · ' + group.chapterLabel : '') + ' · ' + group.pointLabel),
         h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
         props.extra || null)
     }

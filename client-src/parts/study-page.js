@@ -458,11 +458,7 @@
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
           h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
           h(Stat, { label: '按科目', value: subjectText }),
-          h(Stat, { label: '待识别', value: String((counts.byStatus && counts.byStatus.pending) || 0) }),
-          h(Stat, {
-            label: '页面挂载 beacon', value: mounted ? '已上报' : '未上报',
-            hint: mounted ? '第 ' + mounted.count + ' 次 · ' + fmtTime(mounted.at) : 'POST /client/mount',
-          })),
+          h(Stat, { label: '待识别', value: String((counts.byStatus && counts.byStatus.pending) || 0) })),
         h('div', { style: styles.toolbar },
           h('input', {
             style: styles.input, placeholder: '搜索题干 / 知识点（回车）', value: query,

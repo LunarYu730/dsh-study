@@ -1,6 +1,7 @@
     // ── 今天（Phase 2 工作台：一屏回答「现在做什么」）──────────────
     function TodayTab (props) {
       const [data, setData] = useState(null)
+      const [dash, setDash] = useState(null)
       const [error, setError] = useState(null)
       const [busy, setBusy] = useState(false)
       const [dialog, setDialog] = useState(null)
@@ -8,8 +9,9 @@
       const load = useCallback(async () => {
         setBusy(true)
         try {
-          const result = await getJson(API + '/today')
+          const [result, dashboard] = await Promise.all([getJson(API + '/today'), getJson(API + '/dashboard').catch(() => null)])
           setData(result)
+          setDash(dashboard)
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -54,14 +56,26 @@
         borderRadius: 'var(--hero-radius, 14px)', background: 'var(--hero-content, #fff)', padding: '12px 14px',
       }
 
+      const renderDashboard = () => {
+        if (!dash) return null
+        const active = dash.subjects[0] || null
+        const card = { border: '1px solid var(--hero-border)', borderRadius: 12, padding: '12px 14px', flex: '1 1 240px', minWidth: 200 }
+        const activeRows = active ? h('div', null, h('div', { style: { fontWeight: 650, marginTop: 6 } }, active.name), h('div', { style: styles.muted }, '章节：' + (active.chapter || '未设置')), h('div', { style: styles.muted }, '错题 ' + active.wrong + ' 道 · 知识点 ' + active.measuredPoints + '/' + active.totalPoints)) : h('div', { style: styles.muted }, '先设置章节')
+        const abilityRows = dash.subjects.map(subject => h('div', { key: subject.key, style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, marginTop: 4 } }, h('span', null, subject.name), h('span', { style: styles.muted }, subject.ability.label)))
+        return h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' } },
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '自学课程'), activeRows),
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '能力等级'), h('div', { style: { fontSize: 26, fontWeight: 800 } }, dash.overallAbility.label), h('div', { style: styles.muted }, dash.overallAbility.hint), h('div', { style: { display: 'grid', gap: 4, marginTop: 6 } }, abilityRows)),
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '学习活跃度'), h('div', { style: { fontSize: 24, fontWeight: 800 } }, dash.streak + ' 天'), h('div', { style: styles.muted }, '近 14 天有动作：' + dash.activity.filter(day => day.count > 0).length + ' 天'))
+        )
+      }
       return h('div', null,
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 4 } },
           h('div', null,
-            h('h2', { style: { margin: 0, fontSize: 22, fontWeight: 760, letterSpacing: -0.3 } }, '今天'),
+            h('h2', { style: { margin: 0, fontSize: 24, fontWeight: 780, letterSpacing: -0.4 } }, (dash && dash.greeting ? dash.greeting + '，' : '') + ((data.profile && data.profile.name && data.profile.name.length <= 10) ? data.profile.name : '同学') + '！'),
             h('div', { style: { ...styles.muted, marginTop: 2 } }, meta + (data.profile && data.profile.name ? ' · ' + data.profile.name : ''))),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0)),
-            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '待办 ' + tasks.length),
+            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0) + ' · 待办 ' + tasks.length + ' · 专注'),
+            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '连续 ' + ((dash && dash.streak) || 0) + ' 天'),
             (data.progress && data.progress.skippedToday) ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' } }, '已跳过 ' + data.progress.skippedToday) : null,
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus')) } }, '专注'),
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
@@ -81,10 +95,11 @@
           h('button', { style: styles.buttonPrimary, onClick: () => go(data.suggestion.tab) }, '开始'))
           : null,
 
+        dash ? renderDashboard() : null,
         tasks.length === 0
           ? h('div', { style: styles.empty }, '今天没有硬任务。可以按计划推进，或做一组错题复习保持手感。')
           : h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },
-            tasks.map(task => h('div', { key: task.id, style: cardStyle },
+            tasks.filter(task => !dash || task.id !== dash.priorityId).map(task => h('div', { key: task.id, style: cardStyle },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' } },
                 h('div', { style: { fontSize: 14, fontWeight: 650, lineHeight: 1.5 } }, task.title),
                 h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)', whiteSpace: 'nowrap' } }, '约 ' + task.estMin + ' 分钟')),
@@ -94,7 +109,15 @@
               h('div', { style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                 h('button', { style: { ...styles.buttonPrimary, padding: '4px 12px', fontSize: 12 }, onClick: () => go(task.tab) }, '开始'),
                 h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => defer(task, 'later') }, '稍后'),
+                h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus', { detail: { task: task.title } })) } }, '专注'),
                 h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => setDialog({ kind: 'skip', task }) }, '跳过'))))),
+        dash && dash.weakRoutes && dash.weakRoutes.length > 0
+          ? h('div', { style: { ...styles.section, marginTop: 12 } },
+            h(SectionTitle, null, 'AI 老师课程（按最薄弱知识点生成路线）'),
+            h('div', { style: { display: 'grid', gap: 6 } }, dash.weakRoutes.map(route => h('div', { key: route.subject + route.point, style: { display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13 } },
+              h('span', null, route.label + ' · ' + route.level + '（' + Math.round(route.mastery * 100) + '%）'),
+              h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => go('practice') }, '去练')))))
+          : null,
         h('div', { style: { height: 14 } }),
 
         h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },

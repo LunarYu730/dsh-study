@@ -1,0 +1,3529 @@
+{
+  "generatedAt": "2026-12-04T17:31:31.684Z",
+  "report": {
+    "total": 427,
+    "mapped": 421,
+    "unmatched": 6,
+    "bySubject": {
+      "cs": {
+        "total": 169,
+        "chapters": {
+          "计算机基础": 57,
+          "操作系统": 21,
+          "网络与安全": 34,
+          "Office 2010": 32,
+          "数据库": 25
+        },
+        "unmatched": 0
+      },
+      "math": {
+        "total": 49,
+        "chapters": {
+          "函数与极限": 14,
+          "导数与微分": 13,
+          "积分学": 12,
+          "微分方程": 1,
+          "线性代数": 5,
+          "概率统计": 3,
+          "未分章": 1
+        },
+        "unmatched": 1
+      },
+      "english": {
+        "total": 108,
+        "chapters": {
+          "词汇与语法": 20,
+          "翻译": 6,
+          "写作": 2,
+          "阅读理解": 60,
+          "完形填空": 20
+        },
+        "unmatched": 0
+      },
+      "c": {
+        "total": 101,
+        "chapters": {
+          "基础语法": 22,
+          "数组与字符串": 16,
+          "流程控制": 18,
+          "未分章": 5,
+          "函数": 15,
+          "指针": 20,
+          "结构体与文件": 4,
+          "编程综合": 1
+        },
+        "unmatched": 5
+      }
+    },
+    "unmatchedSamples": [
+      {
+        "id": "q_mx4bxfo1_6",
+        "subject": "c",
+        "point": "输入输出",
+        "kind": "fix",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      },
+      {
+        "id": "q_mx4fjmei_0",
+        "subject": "c",
+        "point": "",
+        "kind": "choice",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      },
+      {
+        "id": "q_mx4fjmei_1",
+        "subject": "c",
+        "point": "",
+        "kind": "choice",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      },
+      {
+        "id": "q_mx4fqo49_4",
+        "subject": "c",
+        "point": "输入输出",
+        "kind": "choice",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      },
+      {
+        "id": "q_mx4fqo49_17",
+        "subject": "c",
+        "point": "输入输出",
+        "kind": "fill",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      },
+      {
+        "id": "q_mx7rg9wx_20",
+        "subject": "math",
+        "point": "不等式证明",
+        "kind": "proof",
+        "proposedChapter": "未分章",
+        "oldChapter": null
+      }
+    ],
+    "applied": true,
+    "backup": "C:\\Users\\a3093\\.dsh\\dsh-study\\profiles\\author\\questions.jsonl.bak-chapter-2026-12-04T17-31-31-583Z"
+  },
+  "proposed": [
+    {
+      "id": "q_mx45dmlm_0",
+      "subject": "cs",
+      "point": "原码/反码/补码",
+      "kind": "calc",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx45dmlm_1",
+      "subject": "cs",
+      "point": "原码/反码/补码",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_0",
+      "subject": "math",
+      "point": "极限",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_1",
+      "subject": "math",
+      "point": "导数",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_2",
+      "subject": "math",
+      "point": "导数应用",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_3",
+      "subject": "math",
+      "point": "极限",
+      "kind": "fill",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_4",
+      "subject": "math",
+      "point": "不定积分",
+      "kind": "fill",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_5",
+      "subject": "math",
+      "point": "导数几何意义",
+      "kind": "calc",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_6",
+      "subject": "math",
+      "point": "定积分",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnd_7",
+      "subject": "math",
+      "point": "单调性",
+      "kind": "proof",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_0",
+      "subject": "english",
+      "point": "时态",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_1",
+      "subject": "english",
+      "point": "被动语态",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_2",
+      "subject": "english",
+      "point": "主谓一致",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_5",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_6",
+      "subject": "english",
+      "point": "写作",
+      "kind": "writing",
+      "proposedChapter": "写作",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfnr_7",
+      "subject": "english",
+      "point": "非谓语",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_0",
+      "subject": "c",
+      "point": "标识符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_1",
+      "subject": "c",
+      "point": "自增运算",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_2",
+      "subject": "c",
+      "point": "数组",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_3",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "fill",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_4",
+      "subject": "c",
+      "point": "字符串",
+      "kind": "fill",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_5",
+      "subject": "c",
+      "point": "循环",
+      "kind": "read",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_6",
+      "subject": "c",
+      "point": "输入输出",
+      "kind": "fix",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfo1_7",
+      "subject": "c",
+      "point": "循环与编程",
+      "kind": "program",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_0",
+      "subject": "cs",
+      "point": "存储单位",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_1",
+      "subject": "cs",
+      "point": "输入输出设备",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_2",
+      "subject": "cs",
+      "point": "Windows 操作",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_3",
+      "subject": "cs",
+      "point": "信息安全",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_4",
+      "subject": "cs",
+      "point": "网络基础",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_5",
+      "subject": "cs",
+      "point": "硬件系统",
+      "kind": "short",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_6",
+      "subject": "cs",
+      "point": "网络安全",
+      "kind": "short",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4bxfod_7",
+      "subject": "cs",
+      "point": "Office 2010",
+      "kind": "short",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fjmei_0",
+      "subject": "c",
+      "point": "",
+      "kind": "choice",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fjmei_1",
+      "subject": "c",
+      "point": "",
+      "kind": "choice",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_0",
+      "subject": "math",
+      "point": "极限",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_1",
+      "subject": "math",
+      "point": "函数定义域",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_2",
+      "subject": "math",
+      "point": "不定积分",
+      "kind": "choice",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_3",
+      "subject": "math",
+      "point": "导数",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_4",
+      "subject": "math",
+      "point": "连续性",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_5",
+      "subject": "math",
+      "point": "导数",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_6",
+      "subject": "math",
+      "point": "微分方程",
+      "kind": "choice",
+      "proposedChapter": "微分方程",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_7",
+      "subject": "math",
+      "point": "极限",
+      "kind": "fill",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_8",
+      "subject": "math",
+      "point": "定积分",
+      "kind": "fill",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_9",
+      "subject": "math",
+      "point": "导数应用",
+      "kind": "fill",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_10",
+      "subject": "math",
+      "point": "求导",
+      "kind": "fill",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_11",
+      "subject": "math",
+      "point": "极限",
+      "kind": "calc",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_12",
+      "subject": "math",
+      "point": "不定积分",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_13",
+      "subject": "math",
+      "point": "导数应用",
+      "kind": "calc",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_14",
+      "subject": "math",
+      "point": "定积分",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9a_15",
+      "subject": "math",
+      "point": "零点定理",
+      "kind": "proof",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_0",
+      "subject": "english",
+      "point": "时态语态",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_1",
+      "subject": "english",
+      "point": "名词性从句",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_2",
+      "subject": "english",
+      "point": "定语从句",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_3",
+      "subject": "english",
+      "point": "非谓语",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_4",
+      "subject": "english",
+      "point": "祈使句",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_5",
+      "subject": "english",
+      "point": "比较级",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_6",
+      "subject": "english",
+      "point": "主谓一致",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_7",
+      "subject": "english",
+      "point": "强调句",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_8",
+      "subject": "english",
+      "point": "虚拟语气",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_9",
+      "subject": "english",
+      "point": "非谓语",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_10",
+      "subject": "english",
+      "point": "介词搭配",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_11",
+      "subject": "english",
+      "point": "主谓一致",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_12",
+      "subject": "english",
+      "point": "状语从句",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_13",
+      "subject": "english",
+      "point": "虚拟语气",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_14",
+      "subject": "english",
+      "point": "时态",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_15",
+      "subject": "english",
+      "point": "倒装",
+      "kind": "choice",
+      "proposedChapter": "词汇与语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_32",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_33",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_34",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqd9r_35",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_0",
+      "subject": "cs",
+      "point": "存储单位",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_1",
+      "subject": "cs",
+      "point": "CPU",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_2",
+      "subject": "cs",
+      "point": "软件分类",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_3",
+      "subject": "cs",
+      "point": "进制转换",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_4",
+      "subject": "cs",
+      "point": "存储器",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_5",
+      "subject": "cs",
+      "point": "输入输出",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_6",
+      "subject": "cs",
+      "point": "信息安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_7",
+      "subject": "cs",
+      "point": "网络安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_8",
+      "subject": "cs",
+      "point": "IP 地址",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_9",
+      "subject": "cs",
+      "point": "域名",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_10",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_11",
+      "subject": "cs",
+      "point": "Windows 操作",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_12",
+      "subject": "cs",
+      "point": "Word",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_13",
+      "subject": "cs",
+      "point": "Excel",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_14",
+      "subject": "cs",
+      "point": "Excel",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_15",
+      "subject": "cs",
+      "point": "PPT",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_16",
+      "subject": "cs",
+      "point": "存储单位",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_17",
+      "subject": "cs",
+      "point": "输入输出",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_18",
+      "subject": "cs",
+      "point": "程序设计语言",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_19",
+      "subject": "cs",
+      "point": "存储器",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_20",
+      "subject": "cs",
+      "point": "网络基础",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_21",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_22",
+      "subject": "cs",
+      "point": "信息安全",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_23",
+      "subject": "cs",
+      "point": "存储器",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_24",
+      "subject": "cs",
+      "point": "存储单位",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_25",
+      "subject": "cs",
+      "point": "网络安全",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_26",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_27",
+      "subject": "cs",
+      "point": "Excel",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_28",
+      "subject": "cs",
+      "point": "网络基础",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_29",
+      "subject": "cs",
+      "point": "存储单位",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_30",
+      "subject": "cs",
+      "point": "Word",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_31",
+      "subject": "cs",
+      "point": "信息安全",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_32",
+      "subject": "cs",
+      "point": "CPU",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_33",
+      "subject": "cs",
+      "point": "网络基础",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_34",
+      "subject": "cs",
+      "point": "硬件系统",
+      "kind": "short",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_35",
+      "subject": "cs",
+      "point": "信息安全",
+      "kind": "short",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_36",
+      "subject": "cs",
+      "point": "网络基础",
+      "kind": "short",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_37",
+      "subject": "cs",
+      "point": "Excel",
+      "kind": "short",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo3s_38",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "short",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_0",
+      "subject": "c",
+      "point": "标识符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_1",
+      "subject": "c",
+      "point": "条件运算",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_2",
+      "subject": "c",
+      "point": "循环",
+      "kind": "choice",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_3",
+      "subject": "c",
+      "point": "数据类型",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_4",
+      "subject": "c",
+      "point": "输入输出",
+      "kind": "choice",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_5",
+      "subject": "c",
+      "point": "数组",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_6",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_7",
+      "subject": "c",
+      "point": "基本语法",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_8",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_9",
+      "subject": "c",
+      "point": "结构体",
+      "kind": "choice",
+      "proposedChapter": "结构体与文件",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_10",
+      "subject": "c",
+      "point": "字符串",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_11",
+      "subject": "c",
+      "point": "循环",
+      "kind": "choice",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_12",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "fill",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_13",
+      "subject": "c",
+      "point": "数组",
+      "kind": "fill",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_14",
+      "subject": "c",
+      "point": "函数",
+      "kind": "fill",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_15",
+      "subject": "c",
+      "point": "字符串",
+      "kind": "fill",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_16",
+      "subject": "c",
+      "point": "自增",
+      "kind": "fill",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_17",
+      "subject": "c",
+      "point": "输入输出",
+      "kind": "fill",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_18",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "fill",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_19",
+      "subject": "c",
+      "point": "指针",
+      "kind": "fill",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_20",
+      "subject": "c",
+      "point": "循环",
+      "kind": "read",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_21",
+      "subject": "c",
+      "point": "算术运算",
+      "kind": "read",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_22",
+      "subject": "c",
+      "point": "字符运算",
+      "kind": "read",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_23",
+      "subject": "c",
+      "point": "循环",
+      "kind": "fix",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_24",
+      "subject": "c",
+      "point": "数组",
+      "kind": "fix",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_25",
+      "subject": "c",
+      "point": "基本语法",
+      "kind": "fix",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_26",
+      "subject": "c",
+      "point": "循环",
+      "kind": "complete",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_27",
+      "subject": "c",
+      "point": "分支",
+      "kind": "complete",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_28",
+      "subject": "c",
+      "point": "指针",
+      "kind": "complete",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fqo49_29",
+      "subject": "c",
+      "point": "编程",
+      "kind": "program",
+      "proposedChapter": "编程综合",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fr9dd_0",
+      "subject": "english",
+      "point": "写作",
+      "kind": "writing",
+      "proposedChapter": "写作",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4fr9dd_1",
+      "subject": "english",
+      "point": "翻译",
+      "kind": "translation",
+      "proposedChapter": "翻译",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4uz7pq_2",
+      "subject": "cs",
+      "point": "Windows 基本操作",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4uz7pq_3",
+      "subject": "c",
+      "point": "数组",
+      "kind": "complete",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_2",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_4",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_6",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_11",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_12",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_13",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_14",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_16",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_17",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_18",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wkoz7_19",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wl4qk_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx4wl4qk_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_2",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_4",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_6",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_10",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_11",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_12",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_13",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_14",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_15",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_16",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_17",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_18",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pjikk_19",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_0",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_1",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_2",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_3",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_4",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_5",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_6",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_7",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_8",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7pkl9a_9",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_2",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_4",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_6",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7prtx2_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_0",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_1",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_2",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_3",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_4",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_5",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_6",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_7",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_8",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7ps0zt_9",
+      "subject": "english",
+      "point": "完形填空",
+      "kind": "cloze",
+      "proposedChapter": "完形填空",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_0",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_1",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_2",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_3",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_4",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_5",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_6",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_7",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_8",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7qpmqi_9",
+      "subject": "english",
+      "point": "阅读理解",
+      "kind": "reading",
+      "proposedChapter": "阅读理解",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_0",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_1",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_2",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_3",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_4",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_5",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_6",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_7",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_8",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_9",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_10",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_11",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_12",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_13",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_14",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_15",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_16",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_17",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_18",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_19",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_20",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_21",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_22",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_23",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_24",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_25",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_26",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_27",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_28",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_29",
+      "subject": "cs",
+      "point": "多媒体",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_30",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_31",
+      "subject": "cs",
+      "point": "多媒体",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_32",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_33",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_34",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_35",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "choice",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_36",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_37",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_38",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_39",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_40",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "choice",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_41",
+      "subject": "cs",
+      "point": "多媒体",
+      "kind": "choice",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_42",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_43",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_44",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_45",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_46",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_47",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_48",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_49",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "choice",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_50",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_51",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_52",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "judge",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_53",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_54",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_55",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "judge",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_56",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_57",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_58",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_59",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_60",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_61",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_62",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_63",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_64",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_65",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "judge",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_66",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_67",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_68",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_69",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "judge",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_70",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_71",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_72",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_74",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_75",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_76",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_77",
+      "subject": "cs",
+      "point": "操作系统",
+      "kind": "fill",
+      "proposedChapter": "操作系统",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_78",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_79",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_80",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_81",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_82",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_83",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_84",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "fill",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_85",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "fill",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_86",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "fill",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_87",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "fill",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_88",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "fill",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_89",
+      "subject": "cs",
+      "point": "安全",
+      "kind": "fill",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_90",
+      "subject": "cs",
+      "point": "计算机基础",
+      "kind": "short",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_91",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "short",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_92",
+      "subject": "cs",
+      "point": "Office",
+      "kind": "short",
+      "proposedChapter": "Office 2010",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rcx58_93",
+      "subject": "cs",
+      "point": "网络",
+      "kind": "short",
+      "proposedChapter": "网络与安全",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rdbyj_0",
+      "subject": "cs",
+      "point": "硬件",
+      "kind": "fill",
+      "proposedChapter": "计算机基础",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_0",
+      "subject": "math",
+      "point": "函数性质",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_1",
+      "subject": "math",
+      "point": "等价无穷小",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_2",
+      "subject": "math",
+      "point": "间断点",
+      "kind": "choice",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_3",
+      "subject": "math",
+      "point": "导数",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_4",
+      "subject": "math",
+      "point": "导数与极值",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_5",
+      "subject": "math",
+      "point": "不定积分",
+      "kind": "choice",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_6",
+      "subject": "math",
+      "point": "变限积分",
+      "kind": "choice",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_7",
+      "subject": "math",
+      "point": "偏导数",
+      "kind": "choice",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_8",
+      "subject": "math",
+      "point": "行列式",
+      "kind": "choice",
+      "proposedChapter": "线性代数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_9",
+      "subject": "math",
+      "point": "线性方程组",
+      "kind": "choice",
+      "proposedChapter": "线性代数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_10",
+      "subject": "math",
+      "point": "概率",
+      "kind": "choice",
+      "proposedChapter": "概率统计",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_11",
+      "subject": "math",
+      "point": "正态分布",
+      "kind": "choice",
+      "proposedChapter": "概率统计",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_12",
+      "subject": "math",
+      "point": "函数连续性",
+      "kind": "fill",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_13",
+      "subject": "math",
+      "point": "定积分",
+      "kind": "fill",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_14",
+      "subject": "math",
+      "point": "偏导数",
+      "kind": "fill",
+      "proposedChapter": "导数与微分",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_15",
+      "subject": "math",
+      "point": "行列式",
+      "kind": "fill",
+      "proposedChapter": "线性代数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_16",
+      "subject": "math",
+      "point": "矩阵",
+      "kind": "fill",
+      "proposedChapter": "线性代数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_17",
+      "subject": "math",
+      "point": "概率",
+      "kind": "fill",
+      "proposedChapter": "概率统计",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_18",
+      "subject": "math",
+      "point": "极限",
+      "kind": "calc",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_19",
+      "subject": "math",
+      "point": "不定积分",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_20",
+      "subject": "math",
+      "point": "不等式证明",
+      "kind": "proof",
+      "proposedChapter": "未分章",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_21",
+      "subject": "math",
+      "point": "旋转体体积",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_22",
+      "subject": "math",
+      "point": "二重积分",
+      "kind": "calc",
+      "proposedChapter": "积分学",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_23",
+      "subject": "math",
+      "point": "线性方程组",
+      "kind": "calc",
+      "proposedChapter": "线性代数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rg9wx_24",
+      "subject": "math",
+      "point": "分布函数与期望方差",
+      "kind": "proof",
+      "proposedChapter": "函数与极限",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_0",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_1",
+      "subject": "c",
+      "point": "数据类型",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_2",
+      "subject": "c",
+      "point": "数据类型",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_3",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_4",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_5",
+      "subject": "c",
+      "point": "数组",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_6",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_7",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_8",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "choice",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_9",
+      "subject": "c",
+      "point": "数据类型",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_10",
+      "subject": "c",
+      "point": "数组",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_11",
+      "subject": "c",
+      "point": "数组",
+      "kind": "choice",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_12",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_13",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "choice",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_14",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_15",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_16",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_17",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_18",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_19",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_20",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_21",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_22",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_23",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_24",
+      "subject": "c",
+      "point": "函数",
+      "kind": "choice",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_25",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "choice",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_26",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_27",
+      "subject": "c",
+      "point": "指针",
+      "kind": "choice",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_28",
+      "subject": "c",
+      "point": "结构体",
+      "kind": "choice",
+      "proposedChapter": "结构体与文件",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_29",
+      "subject": "c",
+      "point": "文件",
+      "kind": "choice",
+      "proposedChapter": "结构体与文件",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_30",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "judge",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_31",
+      "subject": "c",
+      "point": "指针",
+      "kind": "judge",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_32",
+      "subject": "c",
+      "point": "函数",
+      "kind": "judge",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_33",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "judge",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_34",
+      "subject": "c",
+      "point": "数组",
+      "kind": "judge",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_35",
+      "subject": "c",
+      "point": "函数",
+      "kind": "judge",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_36",
+      "subject": "c",
+      "point": "指针",
+      "kind": "judge",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_37",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "judge",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_38",
+      "subject": "c",
+      "point": "指针",
+      "kind": "judge",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_39",
+      "subject": "c",
+      "point": "函数",
+      "kind": "judge",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_40",
+      "subject": "c",
+      "point": "函数",
+      "kind": "fill",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_41",
+      "subject": "c",
+      "point": "数据类型",
+      "kind": "fill",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_42",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "fill",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_43",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "fill",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_44",
+      "subject": "c",
+      "point": "数组",
+      "kind": "fill",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_45",
+      "subject": "c",
+      "point": "数组",
+      "kind": "fill",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_46",
+      "subject": "c",
+      "point": "函数",
+      "kind": "fill",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_47",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "fill",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_48",
+      "subject": "c",
+      "point": "指针",
+      "kind": "fill",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_49",
+      "subject": "c",
+      "point": "文件",
+      "kind": "fill",
+      "proposedChapter": "结构体与文件",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_50",
+      "subject": "c",
+      "point": "数组",
+      "kind": "read",
+      "proposedChapter": "数组与字符串",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_51",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "read",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_52",
+      "subject": "c",
+      "point": "指针",
+      "kind": "read",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_53",
+      "subject": "c",
+      "point": "指针",
+      "kind": "read",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_54",
+      "subject": "c",
+      "point": "函数",
+      "kind": "read",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_55",
+      "subject": "c",
+      "point": "指针",
+      "kind": "read",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_56",
+      "subject": "c",
+      "point": "指针",
+      "kind": "read",
+      "proposedChapter": "指针",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_57",
+      "subject": "c",
+      "point": "运算符",
+      "kind": "read",
+      "proposedChapter": "基础语法",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_58",
+      "subject": "c",
+      "point": "流程控制",
+      "kind": "program",
+      "proposedChapter": "流程控制",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx7rgce7_59",
+      "subject": "c",
+      "point": "函数",
+      "kind": "program",
+      "proposedChapter": "函数",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_0",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_1",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_2",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_3",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_4",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_5",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_6",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_7",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_8",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_9",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_10",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_11",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_12",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_13",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_14",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "choice",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_15",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "judge",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_16",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "judge",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_17",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "judge",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_18",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "judge",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_19",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "judge",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_20",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "fill",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_21",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "fill",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_22",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "fill",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_23",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "fill",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    },
+    {
+      "id": "q_mx8peof0_24",
+      "subject": "cs",
+      "point": "数据库",
+      "kind": "fill",
+      "proposedChapter": "数据库",
+      "oldChapter": null
+    }
+  ]
+}

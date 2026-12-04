@@ -69,7 +69,7 @@ await expectError('unknown-passage', () => service.editQuestion({ id: qid, passa
 await expectError('evidence-mismatch', () => service.editQuestion({ id: qid, evidence: { paragraph: 1, quote: '不在文章里的句子' } }))
 
 // 5. 组卷渲染：预览与 Word 都要出现「答案依据」
-const gen = await service.generateExamPaper({ subject: 'english', title: '文章证据回归卷' })
+const gen = await service.generateExamPaper({ subject: 'english', title: '文章证据回归卷', template: 'answer' })
 if (gen.paper.itemCount !== 1) throw new Error('文章卷题数不对：' + gen.paper.itemCount)
 const preview = await service.paperPreview({ id: gen.paper.id })
 if (!preview.includes('答案依据：第 2 段')) throw new Error('预览缺少答案依据')

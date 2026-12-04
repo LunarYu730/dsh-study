@@ -20,6 +20,15 @@
       const [chapterInput, setChapterInput] = useState('')
       const [tracePoint, setTracePoint] = useState('')
       const [traceResult, setTraceResult] = useState(null)
+      // T01 联网检索 / T02 资料解析
+      const [researchStatus, setResearchStatus] = useState(null)
+      const [researchQuery, setResearchQuery] = useState('')
+      const [researchResults, setResearchResults] = useState([])
+      const [researchBusy, setResearchBusy] = useState('')
+      const [researchPoint, setResearchPoint] = useState('')
+      const [parsePath, setParsePath] = useState('')
+      const [parsed, setParsed] = useState(null)
+      const [parseBusy, setParseBusy] = useState(false)
       // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
       const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
       const [collapsedResourceGroups, setCollapsedResourceGroupsState] = useState(() => readCollapsedGroups('resources'))
@@ -57,6 +66,66 @@
       }, [])
 
       useEffect(() => { load() }, [load])
+
+      const loadResearchStatus = useCallback(async () => {
+        try { setResearchStatus(await getJson(API + '/research/status')) } catch { setResearchStatus(null) }
+      }, [])
+      useEffect(() => { loadResearchStatus() }, [loadResearchStatus])
+
+      const searchResearch = async () => {
+        const query = researchQuery.trim()
+        if (query === '') return
+        setResearchBusy('search')
+        try {
+          const result = await postJson(API + '/research/search', { query, maxResults: 6 })
+          setResearchResults(result.results || [])
+          setNotice(result.line || '')
+          setError(null)
+          await loadResearchStatus()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) } finally { setResearchBusy('') }
+      }
+
+      const saveResearch = async (item) => {
+        setResearchBusy(item.url)
+        try {
+          const result = await postJson(API + '/research/save', {
+            url: item.url, title: item.title, subject: subjects[0] ? subjects[0].key : 'cs', point: researchPoint.trim(), publishedAt: item.publishedAt,
+          })
+          setNotice(result.line || '')
+          setError(null)
+          await load()
+          await loadResearchStatus()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) } finally { setResearchBusy('') }
+      }
+
+      const parsePreviewFile = async () => {
+        const target = parsePath.trim()
+        if (target === '') return
+        setParseBusy(true)
+        try {
+          const result = await postJson(API + '/parse/preview', { path: target })
+          setParsed(result)
+          setNotice(result.line || '')
+          setError(null)
+        } catch (err) { setParsed(null); setError(err && err.message ? err.message : String(err)) } finally { setParseBusy(false) }
+      }
+
+      const saveParsedResource = async () => {
+        if (!parsed) return
+        const text = (parsed.blocks || []).map(block => block.text || '').join('\n').slice(0, 800)
+        try {
+          const result = await postJson(API + '/resources', {
+            title: (parsePath.split(/[\\/]/).pop() || '解析资料').replace(/\.[^.]+$/, ''),
+            subject: subjects[0] ? subjects[0].key : null,
+            sourcePath: parsePath.trim(),
+            summary: text.slice(0, 400),
+            source: { type: 'user_uploaded', title: parsePath.split(/[\\/]/).pop(), file: parsePath.trim() },
+          })
+          setNotice(result.line || '已登记资料')
+          setParsed(null)
+          await load()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) }
+      }
 
       // 设定「学习文件夹」：资料/词表只从这里读
       const saveFolder = async () => {
@@ -205,6 +274,33 @@
 
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '资料接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '资源获取（联网检索 · 只存来源，不自动出题）'),
+          researchStatus
+            ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, researchStatus.line + (researchStatus.usedToday !== undefined ? '（今日已用 ' + researchStatus.usedToday + '/' + researchStatus.dailyBudget + '）' : ''))
+            : null,
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h('input', { style: { ...styles.input, flex: '1 1 320px' }, placeholder: '检索关键词，如 安徽专升本 2026 英语 考试说明', value: researchQuery, onChange: e => setResearchQuery(e.target.value), onKeyDown: e => { if (e.key === 'Enter') searchResearch() } }),
+            h('input', { style: { ...styles.input, width: 180 }, placeholder: '入库知识点（可选）', value: researchPoint, onChange: e => setResearchPoint(e.target.value) }),
+            h('button', { style: styles.buttonPrimary, onClick: searchResearch, disabled: researchBusy === 'search' || !researchStatus || !researchStatus.available }, researchBusy === 'search' ? '检索中…' : '检索')),
+          researchResults.length > 0
+            ? h('div', { style: { display: 'grid', gap: 8, marginTop: 10 } }, researchResults.map(item => h('div', { key: item.url, style: { border: BORDER, borderRadius: 10, padding: '8px 10px' } },
+              h('div', { style: { fontWeight: 650 } }, clippedText(item.title || item.url, 90)),
+              h('div', { style: { ...styles.muted, fontSize: 12, wordBreak: 'break-all' } }, item.url + (item.publishedAt ? ' · ' + item.publishedAt : '')),
+              item.snippet ? h('div', { style: { ...styles.muted, marginTop: 4, fontSize: 12 } }, clippedText(item.snippet, 160)) : null,
+              h('div', { style: { marginTop: 6 } }, h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: researchBusy === item.url, onClick: () => saveResearch(item) }, researchBusy === item.url ? '抓取中…' : '抓正文并保存来源')))))
+            : null,
+          h('div', { style: { ...styles.legend, marginTop: 10 } }, '解析资料：支持 txt/md/csv/json/docx/pdf/图片（PDF 需 PyMuPDF，图片走 Windows OCR）'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 } },
+            h('input', { style: { ...styles.input, flex: '1 1 360px' }, placeholder: '磁盘绝对路径，如 C:/Users/.../英语参考卷.pdf', value: parsePath, onChange: e => setParsePath(e.target.value) }),
+            h('button', { style: styles.button, onClick: parsePreviewFile, disabled: parseBusy }, parseBusy ? '解析中…' : '解析预览')),
+          parsed
+            ? h('div', { style: { ...styles.card, marginTop: 8, padding: '10px 12px' } },
+              h('div', { style: { fontWeight: 650 } }, (parsed.kind || '资料') + ' · ' + (parsed.meta && parsed.meta.chars ? parsed.meta.chars + ' 字符' : '') + (parsed.meta && parsed.meta.pages ? ' · ' + parsed.meta.pages + ' 页' : '')),
+              h('div', { style: { marginTop: 6, maxHeight: 180, overflow: 'auto', whiteSpace: 'pre-wrap', fontSize: 12 } }, (parsed.blocks || []).slice(0, 8).map((block, index) => (block.text || '').slice(0, 300)).join('\n---\n')),
+              h('div', { style: { marginTop: 8 } }, h('button', { style: styles.buttonPrimary, onClick: saveParsedResource }, '登记为资料（复制文件进库根）')))
+            : null),
+
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },

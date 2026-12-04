@@ -19,7 +19,7 @@
       }, [])
 
       useEffect(() => {
-        const handler = () => openPanel()
+        const handler = (event) => { openPanel(); if (event && event.detail && event.detail.task) setTask(String(event.detail.task).slice(0, 80)) }
         window.addEventListener('dsh-study:focus', handler)
         return () => window.removeEventListener('dsh-study:focus', handler)
       }, [openPanel])

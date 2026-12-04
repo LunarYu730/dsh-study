@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.87.0'
+const CLIENT_VERSION = '1.88.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1131,7 +1131,7 @@ const CLIENT_VERSION = '1.87.0'
      * - 知识点按中文 localeCompare 排序，空 point 归「未标注知识点」并放最后；
      * - pointOf 可覆盖取知识点的方式（资料用 points[0]），默认取 item.point。
      */
-    function groupedCatalog (items, subjects, pointOf) {
+    function groupedCatalog (items, subjects, pointOf, chapterOf) {
       const list = Array.isArray(items) ? items : []
       const subjectList = Array.isArray(subjects) ? subjects : []
       const order = new Map()
@@ -1141,14 +1141,19 @@ const CLIENT_VERSION = '1.87.0'
         order.set(String(entry.key), index)
         names.set(String(entry.key), entry.name || String(entry.key))
       })
-      const pickPoint = typeof pointOf === 'function' ? pointOf : (item => item && item.point)
+      const pickPoint = typeof pointOf === "function" ? pointOf : (item => item && item.point)
+      const pickChapter = typeof chapterOf === "function" ? chapterOf : (item => item && item.chapter)
       const buckets = new Map()
       list.forEach(item => {
-        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ''
+        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ""
+        const rawChapter = pickChapter(item)
+        const chapter = rawChapter === null || rawChapter === undefined ? "" : String(rawChapter).trim()
         const rawPoint = pickPoint(item)
-        const point = rawPoint === null || rawPoint === undefined ? '' : String(rawPoint).trim()
+        const point = rawPoint === null || rawPoint === undefined ? "" : String(rawPoint).trim()
         if (!buckets.has(subjectKey)) buckets.set(subjectKey, new Map())
-        const pointMap = buckets.get(subjectKey)
+        const chapterMap = buckets.get(subjectKey)
+        if (!chapterMap.has(chapter)) chapterMap.set(chapter, new Map())
+        const pointMap = chapterMap.get(chapter)
         if (!pointMap.has(point)) pointMap.set(point, [])
         pointMap.get(point).push(item)
       })
@@ -1156,24 +1161,34 @@ const CLIENT_VERSION = '1.87.0'
         const rankA = order.has(a) ? order.get(a) : Number.MAX_SAFE_INTEGER
         const rankB = order.has(b) ? order.get(b) : Number.MAX_SAFE_INTEGER
         if (rankA !== rankB) return rankA - rankB
-        return a.localeCompare(b, 'zh')
+        return a.localeCompare(b, "zh")
       })
       const groups = []
       subjectKeys.forEach(subjectKey => {
-        const pointMap = buckets.get(subjectKey)
-        const points = Array.from(pointMap.keys()).sort((a, b) => {
-          if (a === '') return 1
-          if (b === '') return -1
-          return a.localeCompare(b, 'zh')
+        const chapterMap = buckets.get(subjectKey)
+        const chapterKeys = Array.from(chapterMap.keys()).sort((a, b) => {
+          if (a === "") return 1
+          if (b === "") return -1
+          return a.localeCompare(b, "zh")
         })
-        points.forEach(point => {
-          groups.push({
-            key: subjectKey + '\u0001' + point,
-            subjectKey,
-            subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
-            point,
-            pointLabel: point || GROUP_POINT_EMPTY,
-            items: pointMap.get(point),
+        chapterKeys.forEach(chapter => {
+          const pointMap = chapterMap.get(chapter)
+          const points = Array.from(pointMap.keys()).sort((a, b) => {
+            if (a === "") return 1
+            if (b === "") return -1
+            return a.localeCompare(b, "zh")
+          })
+          points.forEach(point => {
+            groups.push({
+              key: subjectKey + "\u0001" + chapter + "\u0001" + point,
+              subjectKey,
+              subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
+              chapter,
+              chapterLabel: chapter || "未分章",
+              point,
+              pointLabel: point || GROUP_POINT_EMPTY,
+              items: pointMap.get(point),
+            })
           })
         })
       })
@@ -1259,7 +1274,7 @@ const CLIENT_VERSION = '1.87.0'
           'aria-expanded': collapsed ? 'false' : 'true',
           title: collapsed ? '展开本组' : '折叠本组',
           onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
-        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + ' · ' + group.pointLabel),
+        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + (group.chapterLabel ? ' · ' + group.chapterLabel : '') + ' · ' + group.pointLabel),
         h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
         props.extra || null)
     }
@@ -1571,13 +1586,16 @@ const CLIENT_VERSION = '1.87.0'
       const [preview, setPreview] = useState('')
       const [genSubject, setGenSubject] = useState('all')
       const [genStrict, setGenStrict] = useState(false)
+      const [genTemplate, setGenTemplate] = useState('exam')
+      const [bpAudit, setBpAudit] = useState(null)
       const [mockPaperId, setMockPaperId] = useState('')
 
       const load = useCallback(async () => {
         try {
           // ROI-6：列表只要摘要（不带 sections 快照）；录分只用 id/fullScore，不需要完整卷
-          const [list, blueprintData] = await Promise.all([getJson(API + '/papers?summary=1'), getJson(API + '/papers/blueprint')])
+          const [list, blueprintData, auditData] = await Promise.all([getJson(API + '/papers?summary=1'), getJson(API + '/papers/blueprint'), getJson(API + '/blueprints/audit')])
           setBlueprint(blueprintData)
+          setBpAudit(auditData)
           setRows(list.items || [])
           setError(null)
         } catch (err) {
@@ -1609,7 +1627,7 @@ const CLIENT_VERSION = '1.87.0'
       const generateByBlueprint = async () => {
         setGenBusy(true)
         try {
-          const result = await postJson(API + '/papers/generate', { ...(genSubject === 'all' ? {} : { subject: genSubject }), strict: genStrict === true })
+          const result = await postJson(API + '/papers/generate', { ...(genSubject === 'all' ? {} : { subject: genSubject }), strict: genStrict === true, template: genTemplate })
           setGenerated(result)
           setNotice(result.line)
           await load()
@@ -1626,6 +1644,16 @@ const CLIENT_VERSION = '1.87.0'
           const result = await getJson(API + '/export/papers?format=' + format)
           setNotice(result.line)
           window.open(API + '/media?path=' + encodeURIComponent(result.file), '_blank')
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        }
+      }
+
+      const exportTemplate = async (id, template) => {
+        try {
+          const result = await postJson(API + '/papers/docx', { id, template })
+          setNotice(result.line)
+          window.open(result.fileUrl, '_blank')
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
         }
@@ -1669,6 +1697,9 @@ const CLIENT_VERSION = '1.87.0'
             '考试年份 ' + (blueprint.examYear || '未注明') + ' · 考纲 ' + (blueprint.syllabusVersion || '未注明'),
             (blueprint.sourceRefs || []).slice(0, 3).map(ref => h('a', { key: ref.url, href: ref.url, target: '_blank', rel: 'noreferrer', style: { color: 'var(--hero-primary)', fontSize: 12, marginLeft: 8 } }, ref.title))) : null,
           blueprint ? h('div', { style: { ...styles.muted, marginTop: 4 } }, blueprint.note || '') : null,
+          bpAudit && bpAudit.problems && bpAudit.problems.length > 0
+            ? h('div', { style: { ...styles.muted, marginTop: 4, color: 'var(--hero-warn)' } }, '蓝图校验：' + bpAudit.problems.join('；'))
+            : (bpAudit ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '蓝图校验通过 · 考试年份 ' + (bpAudit.examYear || '未注明') + ' · 依据 ' + ((bpAudit.sourceRefs || []).length) + ' 条') : null),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 } },
             h('select', { style: styles.select, value: genSubject, onChange: event => setGenSubject(event.target.value) },
               h('option', { value: 'all' }, '全科（600 分）'),
@@ -1676,6 +1707,10 @@ const CLIENT_VERSION = '1.87.0'
               h('option', { value: 'math' }, '高等数学（150 分）'),
               h('option', { value: 'cs' }, '计算机专业基础（150 分）'),
               h('option', { value: 'c' }, 'C 语言（150 分）')),
+            h('select', { style: styles.select, value: genTemplate, onChange: event => setGenTemplate(event.target.value) },
+              h('option', { value: 'exam' }, '真实考试模板（无答案）'),
+              h('option', { value: 'daily' }, '日常训练模板（带答案解析）'),
+              h('option', { value: 'answer' }, '答案解析模板')),
             h('label', { style: { fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' } },
               h('input', { type: 'checkbox', checked: genStrict, onChange: event => setGenStrict(event.target.checked) }),
               '缺题即取消（不改卷面结构）'),
@@ -1693,6 +1728,14 @@ const CLIENT_VERSION = '1.87.0'
                 h('button', { style: styles.buttonPrimary, onClick: () => setPreview(generated.previewUrl) }, '在线预览'),
                 h('a', { href: generated.fileUrl, download: '', style: { ...styles.button, textDecoration: 'none', display: 'inline-block' } }, '下载 Word'),
                 h('span', { style: styles.muted }, generated.paper.file || '')),
+              h('div', { style: { display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' } },
+                h('span', { style: styles.muted }, '重新导出模板：'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'exam') }, '真实考试'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'daily') }, '日常训练'),
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => exportTemplate(generated.paper.id, 'answer') }, '答案解析')),
+              generated.paper.coverage
+                ? h('div', { style: { ...styles.muted, marginTop: 4 } }, '覆盖：知识点 ' + Object.keys(generated.paper.coverage.points || {}).length + ' 个 · 难度 易 ' + (generated.paper.coverage.difficulty.easy || 0) + ' / 中 ' + (generated.paper.coverage.difficulty.medium || 0) + ' / 难 ' + (generated.paper.coverage.difficulty.hard || 0))
+                : null,
               h('div', { style: { ...styles.muted, marginTop: 4 } }, '预览在插件内打开；Word 下载后用本地 Word 打开（也在库根/出卷/下）。'))
             : null),
         h('div', { style: styles.section },
@@ -4193,6 +4236,15 @@ const CLIENT_VERSION = '1.87.0'
       const [chapterInput, setChapterInput] = useState('')
       const [tracePoint, setTracePoint] = useState('')
       const [traceResult, setTraceResult] = useState(null)
+      // T01 联网检索 / T02 资料解析
+      const [researchStatus, setResearchStatus] = useState(null)
+      const [researchQuery, setResearchQuery] = useState('')
+      const [researchResults, setResearchResults] = useState([])
+      const [researchBusy, setResearchBusy] = useState('')
+      const [researchPoint, setResearchPoint] = useState('')
+      const [parsePath, setParsePath] = useState('')
+      const [parsed, setParsed] = useState(null)
+      const [parseBusy, setParseBusy] = useState(false)
       // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
       const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
       const [collapsedResourceGroups, setCollapsedResourceGroupsState] = useState(() => readCollapsedGroups('resources'))
@@ -4230,6 +4282,66 @@ const CLIENT_VERSION = '1.87.0'
       }, [])
 
       useEffect(() => { load() }, [load])
+
+      const loadResearchStatus = useCallback(async () => {
+        try { setResearchStatus(await getJson(API + '/research/status')) } catch { setResearchStatus(null) }
+      }, [])
+      useEffect(() => { loadResearchStatus() }, [loadResearchStatus])
+
+      const searchResearch = async () => {
+        const query = researchQuery.trim()
+        if (query === '') return
+        setResearchBusy('search')
+        try {
+          const result = await postJson(API + '/research/search', { query, maxResults: 6 })
+          setResearchResults(result.results || [])
+          setNotice(result.line || '')
+          setError(null)
+          await loadResearchStatus()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) } finally { setResearchBusy('') }
+      }
+
+      const saveResearch = async (item) => {
+        setResearchBusy(item.url)
+        try {
+          const result = await postJson(API + '/research/save', {
+            url: item.url, title: item.title, subject: subjects[0] ? subjects[0].key : 'cs', point: researchPoint.trim(), publishedAt: item.publishedAt,
+          })
+          setNotice(result.line || '')
+          setError(null)
+          await load()
+          await loadResearchStatus()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) } finally { setResearchBusy('') }
+      }
+
+      const parsePreviewFile = async () => {
+        const target = parsePath.trim()
+        if (target === '') return
+        setParseBusy(true)
+        try {
+          const result = await postJson(API + '/parse/preview', { path: target })
+          setParsed(result)
+          setNotice(result.line || '')
+          setError(null)
+        } catch (err) { setParsed(null); setError(err && err.message ? err.message : String(err)) } finally { setParseBusy(false) }
+      }
+
+      const saveParsedResource = async () => {
+        if (!parsed) return
+        const text = (parsed.blocks || []).map(block => block.text || '').join('\n').slice(0, 800)
+        try {
+          const result = await postJson(API + '/resources', {
+            title: (parsePath.split(/[\\/]/).pop() || '解析资料').replace(/\.[^.]+$/, ''),
+            subject: subjects[0] ? subjects[0].key : null,
+            sourcePath: parsePath.trim(),
+            summary: text.slice(0, 400),
+            source: { type: 'user_uploaded', title: parsePath.split(/[\\/]/).pop(), file: parsePath.trim() },
+          })
+          setNotice(result.line || '已登记资料')
+          setParsed(null)
+          await load()
+        } catch (err) { setError(err && err.message ? err.message : String(err)) }
+      }
 
       // 设定「学习文件夹」：资料/词表只从这里读
       const saveFolder = async () => {
@@ -4378,6 +4490,33 @@ const CLIENT_VERSION = '1.87.0'
 
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '资料接口出错：' + error) : null,
+        h('div', { style: styles.section },
+          h(SectionTitle, null, '资源获取（联网检索 · 只存来源，不自动出题）'),
+          researchStatus
+            ? h('div', { style: { ...styles.muted, marginBottom: 8 } }, researchStatus.line + (researchStatus.usedToday !== undefined ? '（今日已用 ' + researchStatus.usedToday + '/' + researchStatus.dailyBudget + '）' : ''))
+            : null,
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+            h('input', { style: { ...styles.input, flex: '1 1 320px' }, placeholder: '检索关键词，如 安徽专升本 2026 英语 考试说明', value: researchQuery, onChange: e => setResearchQuery(e.target.value), onKeyDown: e => { if (e.key === 'Enter') searchResearch() } }),
+            h('input', { style: { ...styles.input, width: 180 }, placeholder: '入库知识点（可选）', value: researchPoint, onChange: e => setResearchPoint(e.target.value) }),
+            h('button', { style: styles.buttonPrimary, onClick: searchResearch, disabled: researchBusy === 'search' || !researchStatus || !researchStatus.available }, researchBusy === 'search' ? '检索中…' : '检索')),
+          researchResults.length > 0
+            ? h('div', { style: { display: 'grid', gap: 8, marginTop: 10 } }, researchResults.map(item => h('div', { key: item.url, style: { border: BORDER, borderRadius: 10, padding: '8px 10px' } },
+              h('div', { style: { fontWeight: 650 } }, clippedText(item.title || item.url, 90)),
+              h('div', { style: { ...styles.muted, fontSize: 12, wordBreak: 'break-all' } }, item.url + (item.publishedAt ? ' · ' + item.publishedAt : '')),
+              item.snippet ? h('div', { style: { ...styles.muted, marginTop: 4, fontSize: 12 } }, clippedText(item.snippet, 160)) : null,
+              h('div', { style: { marginTop: 6 } }, h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, disabled: researchBusy === item.url, onClick: () => saveResearch(item) }, researchBusy === item.url ? '抓取中…' : '抓正文并保存来源')))))
+            : null,
+          h('div', { style: { ...styles.legend, marginTop: 10 } }, '解析资料：支持 txt/md/csv/json/docx/pdf/图片（PDF 需 PyMuPDF，图片走 Windows OCR）'),
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 } },
+            h('input', { style: { ...styles.input, flex: '1 1 360px' }, placeholder: '磁盘绝对路径，如 C:/Users/.../英语参考卷.pdf', value: parsePath, onChange: e => setParsePath(e.target.value) }),
+            h('button', { style: styles.button, onClick: parsePreviewFile, disabled: parseBusy }, parseBusy ? '解析中…' : '解析预览')),
+          parsed
+            ? h('div', { style: { ...styles.card, marginTop: 8, padding: '10px 12px' } },
+              h('div', { style: { fontWeight: 650 } }, (parsed.kind || '资料') + ' · ' + (parsed.meta && parsed.meta.chars ? parsed.meta.chars + ' 字符' : '') + (parsed.meta && parsed.meta.pages ? ' · ' + parsed.meta.pages + ' 页' : '')),
+              h('div', { style: { marginTop: 6, maxHeight: 180, overflow: 'auto', whiteSpace: 'pre-wrap', fontSize: 12 } }, (parsed.blocks || []).slice(0, 8).map((block, index) => (block.text || '').slice(0, 300)).join('\n---\n')),
+              h('div', { style: { marginTop: 8 } }, h('button', { style: styles.buttonPrimary, onClick: saveParsedResource }, '登记为资料（复制文件进库根）')))
+            : null),
+
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },
@@ -5104,6 +5243,11 @@ const CLIENT_VERSION = '1.87.0'
       const [busy, setBusy] = useState(false)
       const [error, setError] = useState('')
       const [result, setResult] = useState(null)
+      const [uploads, setUploads] = useState([])
+      const [uploadSelected, setUploadSelected] = useState({})
+      const [uploadBusy, setUploadBusy] = useState(false)
+      const [dragging, setDragging] = useState(false)
+      const fileInput = useRef(null)
       const subjects = props.subjects || []
 
       const openPanel = useCallback(() => {
@@ -5121,6 +5265,8 @@ const CLIENT_VERSION = '1.87.0'
 
       const itemsOf = (value) => String(value).split(/\n/).map(line => line.trim()).filter(Boolean).map(line => ({ path: line }))
 
+      const [noticeText, setNoticeText] = useState('')
+
       const runPreview = async () => {
         const list = itemsOf(paths)
         if (list.length === 0) { setError('先粘贴至少一个文件路径（一行一个）'); return }
@@ -5137,6 +5283,85 @@ const CLIENT_VERSION = '1.87.0'
           setError(err && err.message ? err.message : String(err))
         } finally {
           setBusy(false)
+        }
+      }
+
+      const toBase64 = async (file) => {
+        const buffer = await file.arrayBuffer()
+        const bytes = new Uint8Array(buffer)
+        let binary = ''
+        const chunk = 0x8000
+        for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk))
+        return btoa(binary)
+      }
+
+      const kindOf = (name) => {
+        const ext = (String(name).split('.').pop() || '').toLowerCase()
+        if (['json', 'csv'].includes(ext)) return 'questions'
+        if (ext === 'txt') return 'words'
+        if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) return 'mistakes'
+        return 'resource'
+      }
+
+      const addFiles = async (fileList) => {
+        const files = Array.from(fileList || []).slice(0, 10)
+        if (files.length === 0) return
+        setUploadBusy(true)
+        setError('')
+        const next = []
+        for (const file of files) {
+          const kind = kindOf(file.name)
+          const row = { id: file.name + ':' + file.size + ':' + Math.random().toString(36).slice(2, 7), name: file.name, size: file.size, kind, base64: '', parsed: null, status: 'ok', note: '' }
+          try {
+            row.base64 = await toBase64(file)
+            const parsed = await postJson(API + '/parse/upload', { name: file.name, base64: row.base64 })
+            row.parsed = parsed
+            row.note = (parsed.meta && parsed.meta.chars ? parsed.meta.chars + ' 字符' : '') + (parsed.meta && parsed.meta.pages ? ' · ' + parsed.meta.pages + ' 页' : '')
+          } catch (err) {
+            row.status = 'error'
+            row.note = err && err.message ? err.message : String(err)
+          }
+          next.push(row)
+        }
+        setUploads(prev => [...prev, ...next])
+        setUploadSelected(prev => {
+          const value = { ...prev }
+          for (const row of next) value[row.id] = row.status !== 'error'
+          return value
+        })
+        setUploadBusy(false)
+      }
+
+      const applyUploads = async () => {
+        const chosen = uploads.filter(row => uploadSelected[row.id])
+        if (chosen.length === 0) { setError('没有勾选可导入文件'); return }
+        setUploadBusy(true)
+        setError('')
+        try {
+          const lines = []
+          for (const row of chosen) {
+            try {
+              const summary = (row.parsed && row.parsed.blocks ? row.parsed.blocks.map(block => block.text || '').join('\n') : '').slice(0, 800)
+              if (row.kind === 'resource') {
+                const saved = await postJson(API + '/resources/upload', { name: row.name, base64: row.base64, subject, summary })
+                lines.push('✓ ' + row.name + '：' + (saved.line || '已登记资料'))
+              } else if (row.kind === 'questions' || row.kind === 'words') {
+                const bytes = row.base64 ? Uint8Array.from(atob(row.base64), ch => ch.charCodeAt(0)) : new Uint8Array()
+                const text = new TextDecoder('utf-8').decode(bytes)
+                const data = await postJson(API + '/import/apply', { items: [{ text, kind: row.kind }], subject })
+                lines.push('✓ ' + row.name + '：' + (data.line || '已导入'))
+              } else {
+                lines.push('✗ ' + row.name + '：错题图片请用下方「路径导入」保持原图归档')
+              }
+            } catch (err) {
+              lines.push('✗ ' + row.name + '：' + (err && err.message ? err.message : String(err)))
+            }
+          }
+          setUploads(prev => prev.map(row => uploadSelected[row.id] ? { ...row, status: lines.some(line => line.startsWith('✗') && line.includes(row.name)) ? 'error' : 'ok' } : row))
+          setNoticeText(lines.join('\n'))
+          if (typeof props.onImported === 'function') props.onImported()
+        } finally {
+          setUploadBusy(false)
         }
       }
 
@@ -5164,7 +5389,30 @@ const CLIENT_VERSION = '1.87.0'
 
       return h(Modal, { open: true, title: '导入中心', width: 760, onClose: () => setOpen(false) },
         h('div', { style: { display: 'grid', gap: 10 } },
-          h('div', { style: styles.muted }, '粘贴文件绝对路径，一行一个：自动识别资料 / 词表(.txt) / 题目(.json/.csv) / 错题图片。先预览，再导入；失败项可单独重试。'),
+          h('div', { style: styles.muted }, '选择或拖入文件（最多 10 个）：自动识别资料 / 词表(.txt) / 题目(.json/.csv) / 图片；先解析预览，再勾选导入。路径粘贴保留在下方“高级”里。'),
+          h('div', {
+            style: { border: '1px dashed ' + (dragging ? 'var(--hero-primary)' : 'var(--hero-border)'), borderRadius: 12, padding: '14px 16px', textAlign: 'center', background: dragging ? 'var(--hero-primary-bg, #eef5ff)' : 'var(--hero-bg-soft, #fafafa)', cursor: 'pointer' },
+            onClick: () => { if (fileInput.current) fileInput.current.click() },
+            onDragOver: event => { event.preventDefault(); setDragging(true) },
+            onDragLeave: () => setDragging(false),
+            onDrop: event => { event.preventDefault(); setDragging(false); addFiles(event.dataTransfer.files) },
+          },
+            h('input', { ref: fileInput, type: 'file', multiple: true, style: { display: 'none' }, onChange: event => { addFiles(event.target.files); event.target.value = '' } }),
+            h('div', { style: { fontWeight: 600 } }, uploadBusy ? '读取/解析中…' : '点击选择文件，或把文件拖到这里'),
+            h('div', { style: { ...styles.muted, marginTop: 4 } }, '支持 pdf / docx / txt / md / csv / json / 图片；PDF 需本机 PyMuPDF，图片需 Windows OCR')),
+          uploads.length > 0
+            ? h('div', { style: { display: 'grid', gap: 6 } }, uploads.map(row => h('label', { key: row.id, style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5 } },
+              h('input', { type: 'checkbox', checked: uploadSelected[row.id] === true, disabled: row.status === 'error', onChange: event => setUploadSelected(prev => ({ ...prev, [row.id]: event.target.checked })) }),
+              h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, IMPORT_KIND_TEXT[row.kind] || row.kind),
+              h('span', { style: { flex: '1 1 auto', wordBreak: 'break-all' } }, row.name + (row.note ? ' · ' + row.note : '') + (row.parsed && row.parsed.blocks && row.parsed.blocks[0] ? ' — ' + String(row.parsed.blocks[0].text || '').slice(0, 60) : '')),
+              h('span', { style: { color: row.status === 'error' ? 'var(--hero-danger, #b91c1c)' : 'var(--hero-success, #15803d)', whiteSpace: 'nowrap' } }, row.status === 'error' ? '失败' : '可导入'))))
+            : null,
+          noticeText ? h('div', { style: { ...styles.muted, whiteSpace: 'pre-wrap' } }, noticeText) : null,
+          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
+            h('button', { style: styles.buttonPrimary, onClick: applyUploads, disabled: uploadBusy || uploads.length === 0 }, uploadBusy ? '处理中…' : '导入选中文件'),
+            h('button', { style: styles.button, onClick: () => { setUploads(prev => prev.filter(row => row.status === 'error')); setNoticeText('') } }, '只保留失败项')),
+          h('div', { style: { ...styles.legend, marginTop: 4 } }, '高级：粘贴文件绝对路径（错误项可单独重试）'),
+          h('div', { style: styles.muted }, '粘贴文件绝对路径，一行一个：自动识别资料 / 词表(.txt) / 题目(.json/.csv) / 错题图片。'),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
             h('select', { style: styles.select, value: subject, onChange: event => setSubject(event.target.value) },
               h('option', { value: '' }, '科目（错题/资料用，可空）'),
@@ -5348,7 +5596,7 @@ const CLIENT_VERSION = '1.87.0'
       }, [])
 
       useEffect(() => {
-        const handler = () => openPanel()
+        const handler = (event) => { openPanel(); if (event && event.detail && event.detail.task) setTask(String(event.detail.task).slice(0, 80)) }
         window.addEventListener('dsh-study:focus', handler)
         return () => window.removeEventListener('dsh-study:focus', handler)
       }, [openPanel])
@@ -5429,6 +5677,7 @@ const CLIENT_VERSION = '1.87.0'
     // ── 今天（Phase 2 工作台：一屏回答「现在做什么」）──────────────
     function TodayTab (props) {
       const [data, setData] = useState(null)
+      const [dash, setDash] = useState(null)
       const [error, setError] = useState(null)
       const [busy, setBusy] = useState(false)
       const [dialog, setDialog] = useState(null)
@@ -5436,8 +5685,9 @@ const CLIENT_VERSION = '1.87.0'
       const load = useCallback(async () => {
         setBusy(true)
         try {
-          const result = await getJson(API + '/today')
+          const [result, dashboard] = await Promise.all([getJson(API + '/today'), getJson(API + '/dashboard').catch(() => null)])
           setData(result)
+          setDash(dashboard)
           setError(null)
         } catch (err) {
           setError(err && err.message ? err.message : String(err))
@@ -5482,14 +5732,26 @@ const CLIENT_VERSION = '1.87.0'
         borderRadius: 'var(--hero-radius, 14px)', background: 'var(--hero-content, #fff)', padding: '12px 14px',
       }
 
+      const renderDashboard = () => {
+        if (!dash) return null
+        const active = dash.subjects[0] || null
+        const card = { border: '1px solid var(--hero-border)', borderRadius: 12, padding: '12px 14px', flex: '1 1 240px', minWidth: 200 }
+        const activeRows = active ? h('div', null, h('div', { style: { fontWeight: 650, marginTop: 6 } }, active.name), h('div', { style: styles.muted }, '章节：' + (active.chapter || '未设置')), h('div', { style: styles.muted }, '错题 ' + active.wrong + ' 道 · 知识点 ' + active.measuredPoints + '/' + active.totalPoints)) : h('div', { style: styles.muted }, '先设置章节')
+        const abilityRows = dash.subjects.map(subject => h('div', { key: subject.key, style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, marginTop: 4 } }, h('span', null, subject.name), h('span', { style: styles.muted }, subject.ability.label)))
+        return h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0' } },
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '自学课程'), activeRows),
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '能力等级'), h('div', { style: { fontSize: 26, fontWeight: 800 } }, dash.overallAbility.label), h('div', { style: styles.muted }, dash.overallAbility.hint), h('div', { style: { display: 'grid', gap: 4, marginTop: 6 } }, abilityRows)),
+          h('div', { style: card }, h('div', { style: { fontWeight: 700 } }, '学习活跃度'), h('div', { style: { fontSize: 24, fontWeight: 800 } }, dash.streak + ' 天'), h('div', { style: styles.muted }, '近 14 天有动作：' + dash.activity.filter(day => day.count > 0).length + ' 天'))
+        )
+      }
       return h('div', null,
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 4 } },
           h('div', null,
-            h('h2', { style: { margin: 0, fontSize: 22, fontWeight: 760, letterSpacing: -0.3 } }, '今天'),
+            h('h2', { style: { margin: 0, fontSize: 24, fontWeight: 780, letterSpacing: -0.4 } }, (dash && dash.greeting ? dash.greeting + '，' : '') + ((data.profile && data.profile.name && data.profile.name.length <= 10) ? data.profile.name : '同学') + '！'),
             h('div', { style: { ...styles.muted, marginTop: 2 } }, meta + (data.profile && data.profile.name ? ' · ' + data.profile.name : ''))),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0)),
-            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '待办 ' + tasks.length),
+            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' }, title: '今天已产生多少条学习事件' }, '今日动作 ' + ((data.progress && data.progress.todayActions) || 0) + ' · 待办 ' + tasks.length + ' · 专注'),
+            h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)' } }, '连续 ' + ((dash && dash.streak) || 0) + ' 天'),
             (data.progress && data.progress.skippedToday) ? h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)' } }, '已跳过 ' + data.progress.skippedToday) : null,
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus')) } }, '专注'),
             h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: load, disabled: busy }, busy ? '刷新中…' : '刷新'))),
@@ -5509,10 +5771,11 @@ const CLIENT_VERSION = '1.87.0'
           h('button', { style: styles.buttonPrimary, onClick: () => go(data.suggestion.tab) }, '开始'))
           : null,
 
+        dash ? renderDashboard() : null,
         tasks.length === 0
           ? h('div', { style: styles.empty }, '今天没有硬任务。可以按计划推进，或做一组错题复习保持手感。')
           : h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },
-            tasks.map(task => h('div', { key: task.id, style: cardStyle },
+            tasks.filter(task => !dash || task.id !== dash.priorityId).map(task => h('div', { key: task.id, style: cardStyle },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' } },
                 h('div', { style: { fontSize: 14, fontWeight: 650, lineHeight: 1.5 } }, task.title),
                 h('span', { style: { ...styles.pill, borderColor: 'var(--hero-border)', color: 'var(--hero-muted)', whiteSpace: 'nowrap' } }, '约 ' + task.estMin + ' 分钟')),
@@ -5522,7 +5785,15 @@ const CLIENT_VERSION = '1.87.0'
               h('div', { style: { marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' } },
                 h('button', { style: { ...styles.buttonPrimary, padding: '4px 12px', fontSize: 12 }, onClick: () => go(task.tab) }, '开始'),
                 h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => defer(task, 'later') }, '稍后'),
+                h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:focus', { detail: { task: task.title } })) } }, '专注'),
                 h('button', { style: { ...styles.button, padding: '4px 12px', fontSize: 12 }, onClick: () => setDialog({ kind: 'skip', task }) }, '跳过'))))),
+        dash && dash.weakRoutes && dash.weakRoutes.length > 0
+          ? h('div', { style: { ...styles.section, marginTop: 12 } },
+            h(SectionTitle, null, 'AI 老师课程（按最薄弱知识点生成路线）'),
+            h('div', { style: { display: 'grid', gap: 6 } }, dash.weakRoutes.map(route => h('div', { key: route.subject + route.point, style: { display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13 } },
+              h('span', null, route.label + ' · ' + route.level + '（' + Math.round(route.mastery * 100) + '%）'),
+              h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => go('practice') }, '去练')))))
+          : null,
         h('div', { style: { height: 14 } }),
 
         h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } },
@@ -6557,11 +6828,7 @@ const CLIENT_VERSION = '1.87.0'
           h(Stat, { label: '错题总数', value: String(counts.total), hint: '含已拆页的逐题记录' }),
           h(Stat, { label: '今日到期', value: String(counts.dueReview || 0), hint: '复习到期的错题' }),
           h(Stat, { label: '按科目', value: subjectText }),
-          h(Stat, { label: '待识别', value: String((counts.byStatus && counts.byStatus.pending) || 0) }),
-          h(Stat, {
-            label: '页面挂载 beacon', value: mounted ? '已上报' : '未上报',
-            hint: mounted ? '第 ' + mounted.count + ' 次 · ' + fmtTime(mounted.at) : 'POST /client/mount',
-          })),
+          h(Stat, { label: '待识别', value: String((counts.byStatus && counts.byStatus.pending) || 0) })),
         h('div', { style: styles.toolbar },
           h('input', {
             style: styles.input, placeholder: '搜索题干 / 知识点（回车）', value: query,
