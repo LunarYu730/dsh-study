@@ -194,6 +194,13 @@
           h(SectionTitle, null, '资料'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },
             h(GroupViewSwitch, { value: resourcesGroupView, onChange: changeResourcesGroupView, label: '资料列表视图' }),
+            resourcesGroupView === 'grouped'
+              ? h(GroupAllToggle, {
+                groups: resourceGroups.concat(cardGroups),
+                collapsed: { ...collapsedResourceGroups, ...collapsedCardGroups },
+                onChange: (next) => { setCollapsedResourceGroups(next); setCollapsedCardGroups(next) },
+              })
+              : null,
             h('span', { style: styles.muted }, resourcesGroupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按登记顺序显示全部资料')),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('input', { style: styles.input, placeholder: '标题，如 计算机应用基础教程', value: title, onChange: e => setTitle(e.target.value) }),

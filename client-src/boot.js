@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.84.0'
+const CLIENT_VERSION = '1.85.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -485,6 +485,30 @@ const CLIENT_VERSION = '1.84.0'
           style: value === option[0] ? styles.groupSwitchActive : styles.groupSwitchIdle,
           onClick: () => { if (typeof props.onChange === 'function') props.onChange(option[0]) },
         }, option[1])))
+    }
+
+    /** 全局折叠开关：任一组展开时显示「全部收起」，全部收起后显示「全部展开」。 */
+    function GroupAllToggle (props) {
+      const groups = Array.isArray(props.groups) ? props.groups.filter(Boolean) : []
+      if (groups.length === 0) return null
+      const collapsed = props.collapsed && typeof props.collapsed === 'object' ? props.collapsed : {}
+      const anyExpanded = groups.some(group => !collapsed[group.key])
+      return h('button', {
+        type: 'button',
+        style: { ...(props.style || styles.button), padding: '2px 10px', fontSize: 12 },
+        'aria-label': anyExpanded ? '全部收起所有分组' : '全部展开所有分组',
+        title: anyExpanded ? '一键收起全部 ' + groups.length + ' 个分组' : '一键展开全部 ' + groups.length + ' 个分组',
+        onClick: () => {
+          if (typeof props.onChange !== 'function') return
+          if (anyExpanded) {
+            const next = {}
+            groups.forEach(group => { next[group.key] = true })
+            props.onChange(next)
+          } else {
+            props.onChange({})
+          }
+        },
+      }, anyExpanded ? '全部收起' : '全部展开')
     }
 
     /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */

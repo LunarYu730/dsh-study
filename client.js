@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.84.0'
+const CLIENT_VERSION = '1.85.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1182,6 +1182,30 @@ const CLIENT_VERSION = '1.84.0'
           style: value === option[0] ? styles.groupSwitchActive : styles.groupSwitchIdle,
           onClick: () => { if (typeof props.onChange === 'function') props.onChange(option[0]) },
         }, option[1])))
+    }
+
+    /** 全局折叠开关：任一组展开时显示「全部收起」，全部收起后显示「全部展开」。 */
+    function GroupAllToggle (props) {
+      const groups = Array.isArray(props.groups) ? props.groups.filter(Boolean) : []
+      if (groups.length === 0) return null
+      const collapsed = props.collapsed && typeof props.collapsed === 'object' ? props.collapsed : {}
+      const anyExpanded = groups.some(group => !collapsed[group.key])
+      return h('button', {
+        type: 'button',
+        style: { ...(props.style || styles.button), padding: '2px 10px', fontSize: 12 },
+        'aria-label': anyExpanded ? '全部收起所有分组' : '全部展开所有分组',
+        title: anyExpanded ? '一键收起全部 ' + groups.length + ' 个分组' : '一键展开全部 ' + groups.length + ' 个分组',
+        onClick: () => {
+          if (typeof props.onChange !== 'function') return
+          if (anyExpanded) {
+            const next = {}
+            groups.forEach(group => { next[group.key] = true })
+            props.onChange(next)
+          } else {
+            props.onChange({})
+          }
+        },
+      }, anyExpanded ? '全部收起' : '全部展开')
     }
 
     /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */
@@ -3778,6 +3802,7 @@ const CLIENT_VERSION = '1.84.0'
           h(SectionTitle, null, '题库'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: -4, marginBottom: 6, flexWrap: 'wrap' } },
             h(GroupViewSwitch, { value: groupView, onChange: changeGroupView, label: '题库列表视图' }),
+            groupView === 'grouped' ? h(GroupAllToggle, { groups, collapsed: collapsedGroups, onChange: setCollapsedGroups }) : null,
             h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setViewMode(viewMode === 'compact' ? 'full' : 'compact') }, viewMode === 'compact' ? '显示完整列' : '精简列'),
             h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑'),
             h('span', { style: styles.muted }, groupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按接口返回顺序显示')),
@@ -4274,6 +4299,13 @@ const CLIENT_VERSION = '1.84.0'
           h(SectionTitle, null, '资料'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },
             h(GroupViewSwitch, { value: resourcesGroupView, onChange: changeResourcesGroupView, label: '资料列表视图' }),
+            resourcesGroupView === 'grouped'
+              ? h(GroupAllToggle, {
+                groups: resourceGroups.concat(cardGroups),
+                collapsed: { ...collapsedResourceGroups, ...collapsedCardGroups },
+                onChange: (next) => { setCollapsedResourceGroups(next); setCollapsedCardGroups(next) },
+              })
+              : null,
             h('span', { style: styles.muted }, resourcesGroupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按登记顺序显示全部资料')),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('input', { style: styles.input, placeholder: '标题，如 计算机应用基础教程', value: title, onChange: e => setTitle(e.target.value) }),
@@ -6396,6 +6428,9 @@ const CLIENT_VERSION = '1.84.0'
           h('button', { style: styles.button, onClick: () => { setMistakeSelect(!mistakeSelect); setMistakeSelected([]) } }, mistakeSelect ? '退出选择' : '选择'),
           mistakesView === 'list'
             ? h(GroupViewSwitch, { value: mistakesGroupView, onChange: changeMistakesGroupView, label: '错题列表视图' })
+            : null,
+          mistakesView === 'list' && mistakesGroupView === 'grouped'
+            ? h(GroupAllToggle, { groups: mistakeGroups, collapsed: collapsedMistakeGroups, onChange: setCollapsedMistakeGroups })
             : null,
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {

@@ -486,6 +486,9 @@
           mistakesView === 'list'
             ? h(GroupViewSwitch, { value: mistakesGroupView, onChange: changeMistakesGroupView, label: '错题列表视图' })
             : null,
+          mistakesView === 'list' && mistakesGroupView === 'grouped'
+            ? h(GroupAllToggle, { groups: mistakeGroups, collapsed: collapsedMistakeGroups, onChange: setCollapsedMistakeGroups })
+            : null,
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,

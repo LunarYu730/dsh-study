@@ -561,6 +561,7 @@
           h(SectionTitle, null, '题库'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: -4, marginBottom: 6, flexWrap: 'wrap' } },
             h(GroupViewSwitch, { value: groupView, onChange: changeGroupView, label: '题库列表视图' }),
+            groupView === 'grouped' ? h(GroupAllToggle, { groups, collapsed: collapsedGroups, onChange: setCollapsedGroups }) : null,
             h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setViewMode(viewMode === 'compact' ? 'full' : 'compact') }, viewMode === 'compact' ? '显示完整列' : '精简列'),
             h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑'),
             h('span', { style: styles.muted }, groupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按接口返回顺序显示')),
