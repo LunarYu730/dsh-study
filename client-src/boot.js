@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.80.0'
+const CLIENT_VERSION = '1.84.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -304,6 +304,14 @@ const CLIENT_VERSION = '1.80.0'
       drawerTitle: { fontSize: 15, fontWeight: 700, margin: 0 },
       kv: { display: 'grid', gridTemplateColumns: '76px 1fr', gap: '6px 10px', fontSize: 13, marginTop: 10 },
       key: { opacity: 0.6 },
+      // 列表分组（科目 → 知识点）：题库 / 错题列表 / 资料共用
+      groupSwitch: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 },
+      groupSwitchIdle: { border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--hero-muted, #71717a)', fontWeight: 500 },
+      groupSwitchActive: { border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #11181C)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,.08)' },
+      groupCell: { padding: 0, background: 'var(--hero-surface, #f4f4f5)', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))' },
+      groupBar: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px' },
+      groupToggle: { border: '1px solid transparent', background: 'transparent', color: 'var(--hero-text, #11181C)', font: 'inherit', fontSize: 13, fontWeight: 650, cursor: 'pointer', padding: '1px 2px', textAlign: 'left', borderRadius: 8 },
+      groupCount: { fontSize: 12, color: 'var(--hero-muted, #71717a)', fontVariantNumeric: 'tabular-nums' },
     }
 
     function Stat (props) {
@@ -355,6 +363,172 @@ const CLIENT_VERSION = '1.80.0'
         props && props.onRetry
           ? h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: props.onRetry }, props.retryText || '重试')
           : null)
+    }
+
+    // ── 列表分组：科目 → 知识点（题库 / 错题列表 / 资料共用）──────────────
+    // 只做前端归类：不改服务端接口与数据结构，列表数据原样保留、操作不变。
+    const GROUP_VIEW_STORAGE = {
+      questions: 'dsh-study-view-questions',
+      mistakes: 'dsh-study-view-mistakes',
+      resources: 'dsh-study-view-resources',
+    }
+    const GROUP_POINT_EMPTY = '未标注知识点'
+    const GROUP_SUBJECT_EMPTY = '未分科目'
+
+    /** 读取用户上次选的列表视图（grouped|flat）；读不到按默认分组。 */
+    function readGroupView (page) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return 'grouped'
+        const saved = window.localStorage.getItem(GROUP_VIEW_STORAGE[page] || '')
+        return saved === 'flat' || saved === 'grouped' ? saved : 'grouped'
+      } catch { return 'grouped' }
+    }
+
+    /** 记住列表视图选择（隐私模式 / 禁用 localStorage 时静默忽略）。 */
+    function writeGroupView (page, value) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        window.localStorage.setItem(GROUP_VIEW_STORAGE[page] || '', value === 'flat' ? 'flat' : 'grouped')
+      } catch { /* 忽略 */ }
+    }
+
+    /** 去换行 / 连续空白：列表行只显示一行文本。 */
+    function oneLineText (value) {
+      return String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim()
+    }
+
+    /** 单行截断：超过 max 字加「…」，max 默认 80。 */
+    function clippedText (value, max) {
+      const text = oneLineText(value)
+      const limit = Number(max) > 0 ? Number(max) : 80
+      return text.length > limit ? text.slice(0, limit) + '…' : text
+    }
+
+    /** 代码类题干：含 #include 或原本带换行（避免大段代码把列表撑乱）。 */
+    function isCodeStem (stem) {
+      const text = String(stem === null || stem === undefined ? '' : stem)
+      return text.indexOf('#include') >= 0 || text.indexOf('\n') >= 0 || text.indexOf('\r') >= 0
+    }
+
+    /** 题库列表题干预览：代码题只留首行 + 提示；其余去换行并 80 字截断。 */
+    function stemPreview (stem) {
+      if (isCodeStem(stem)) {
+        const firstLine = String(stem).split(/\r?\n/)[0] || ''
+        return clippedText(firstLine, 80) + '（代码题，点详情查看）'
+      }
+      return clippedText(stem, 80)
+    }
+
+    /**
+     * 按「科目 → 知识点」分桶。
+     * - 科目顺序 = props.subjects 的 key 顺序；不在 subjects 里的科目排在后面并按名称排序；
+     * - 知识点按中文 localeCompare 排序，空 point 归「未标注知识点」并放最后；
+     * - pointOf 可覆盖取知识点的方式（资料用 points[0]），默认取 item.point。
+     */
+    function groupedCatalog (items, subjects, pointOf) {
+      const list = Array.isArray(items) ? items : []
+      const subjectList = Array.isArray(subjects) ? subjects : []
+      const order = new Map()
+      const names = new Map()
+      subjectList.forEach((entry, index) => {
+        if (!entry || entry.key === null || entry.key === undefined) return
+        order.set(String(entry.key), index)
+        names.set(String(entry.key), entry.name || String(entry.key))
+      })
+      const pickPoint = typeof pointOf === 'function' ? pointOf : (item => item && item.point)
+      const buckets = new Map()
+      list.forEach(item => {
+        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ''
+        const rawPoint = pickPoint(item)
+        const point = rawPoint === null || rawPoint === undefined ? '' : String(rawPoint).trim()
+        if (!buckets.has(subjectKey)) buckets.set(subjectKey, new Map())
+        const pointMap = buckets.get(subjectKey)
+        if (!pointMap.has(point)) pointMap.set(point, [])
+        pointMap.get(point).push(item)
+      })
+      const subjectKeys = Array.from(buckets.keys()).sort((a, b) => {
+        const rankA = order.has(a) ? order.get(a) : Number.MAX_SAFE_INTEGER
+        const rankB = order.has(b) ? order.get(b) : Number.MAX_SAFE_INTEGER
+        if (rankA !== rankB) return rankA - rankB
+        return a.localeCompare(b, 'zh')
+      })
+      const groups = []
+      subjectKeys.forEach(subjectKey => {
+        const pointMap = buckets.get(subjectKey)
+        const points = Array.from(pointMap.keys()).sort((a, b) => {
+          if (a === '') return 1
+          if (b === '') return -1
+          return a.localeCompare(b, 'zh')
+        })
+        points.forEach(point => {
+          groups.push({
+            key: subjectKey + '\u0001' + point,
+            subjectKey,
+            subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
+            point,
+            pointLabel: point || GROUP_POINT_EMPTY,
+            items: pointMap.get(point),
+          })
+        })
+      })
+      return groups
+    }
+
+    /** 「分组 / 平铺」切换按钮（三个列表页共用）。 */
+    function GroupViewSwitch (props) {
+      const value = props.value === 'flat' ? 'flat' : 'grouped'
+      return h('div', { style: styles.groupSwitch, role: 'group', 'aria-label': props.label || '列表视图' },
+        [['grouped', '分组'], ['flat', '平铺']].map(option => h('button', {
+          key: option[0],
+          type: 'button',
+          'aria-pressed': value === option[0] ? 'true' : 'false',
+          style: value === option[0] ? styles.groupSwitchActive : styles.groupSwitchIdle,
+          onClick: () => { if (typeof props.onChange === 'function') props.onChange(option[0]) },
+        }, option[1])))
+    }
+
+    /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */
+    function GroupBar (props) {
+      const group = props.group || { subjectName: '', pointLabel: '', items: [] }
+      const collapsed = props.collapsed === true
+      return h('div', { className: 'dsh-study-group', style: styles.groupBar },
+        h('button', {
+          type: 'button',
+          className: 'dsh-study-group__toggle',
+          style: styles.groupToggle,
+          'aria-expanded': collapsed ? 'false' : 'true',
+          title: collapsed ? '展开本组' : '折叠本组',
+          onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
+        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + ' · ' + group.pointLabel),
+        h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
+        props.extra || null)
+    }
+
+    /** 表格里的组头行（colSpan 撑满当前表的列数）。 */
+    function GroupTableRow (props) {
+      return h('tr', { key: 'group:' + (props.group && props.group.key), className: 'dsh-study-group-row' },
+        h('td', { colSpan: props.colSpan, style: styles.groupCell },
+          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra })))
+    }
+
+    /** 把分组摊平成 <tbody> 子节点；折叠的组只出组头。 */
+    function groupedTableNodes (props) {
+      const nodes = []
+      const groups = Array.isArray(props.groups) ? props.groups : []
+      groups.forEach(group => {
+        const collapsed = !!(props.collapsed && props.collapsed[group.key])
+        nodes.push(h(GroupTableRow, {
+          key: 'group:' + group.key,
+          group,
+          colSpan: props.colSpan,
+          collapsed,
+          unit: props.unit,
+          extra: typeof props.extraFor === 'function' ? props.extraFor(group) : null,
+          onToggle: () => { if (typeof props.onToggle === 'function') props.onToggle(group.key) },
+        }))
+        if (!collapsed) group.items.forEach(item => nodes.push(props.rowFor(item)))
+      })
+      return nodes
     }
 
     // ── 设计系统基础组件（v1.64）────────────────────────────

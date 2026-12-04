@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.83.0'
+const CLIENT_VERSION = '1.84.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -304,6 +304,14 @@ const CLIENT_VERSION = '1.83.0'
       drawerTitle: { fontSize: 15, fontWeight: 700, margin: 0 },
       kv: { display: 'grid', gridTemplateColumns: '76px 1fr', gap: '6px 10px', fontSize: 13, marginTop: 10 },
       key: { opacity: 0.6 },
+      // 列表分组（科目 → 知识点）：题库 / 错题列表 / 资料共用
+      groupSwitch: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 },
+      groupSwitchIdle: { border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer', background: 'transparent', color: 'var(--hero-muted, #71717a)', fontWeight: 500 },
+      groupSwitchActive: { border: '1px solid transparent', borderRadius: 999, padding: '4px 12px', fontSize: 12, cursor: 'pointer', background: 'var(--hero-content, #fff)', color: 'var(--hero-text, #11181C)', fontWeight: 600, boxShadow: '0 1px 2px rgba(0,0,0,.08)' },
+      groupCell: { padding: 0, background: 'var(--hero-surface, #f4f4f5)', borderBottom: '1px solid var(--hero-border, rgba(17,17,17,.08))' },
+      groupBar: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px' },
+      groupToggle: { border: '1px solid transparent', background: 'transparent', color: 'var(--hero-text, #11181C)', font: 'inherit', fontSize: 13, fontWeight: 650, cursor: 'pointer', padding: '1px 2px', textAlign: 'left', borderRadius: 8 },
+      groupCount: { fontSize: 12, color: 'var(--hero-muted, #71717a)', fontVariantNumeric: 'tabular-nums' },
     }
 
     function Stat (props) {
@@ -1052,6 +1060,172 @@ const CLIENT_VERSION = '1.83.0'
         props && props.onRetry
           ? h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: props.onRetry }, props.retryText || '重试')
           : null)
+    }
+
+    // ── 列表分组：科目 → 知识点（题库 / 错题列表 / 资料共用）──────────────
+    // 只做前端归类：不改服务端接口与数据结构，列表数据原样保留、操作不变。
+    const GROUP_VIEW_STORAGE = {
+      questions: 'dsh-study-view-questions',
+      mistakes: 'dsh-study-view-mistakes',
+      resources: 'dsh-study-view-resources',
+    }
+    const GROUP_POINT_EMPTY = '未标注知识点'
+    const GROUP_SUBJECT_EMPTY = '未分科目'
+
+    /** 读取用户上次选的列表视图（grouped|flat）；读不到按默认分组。 */
+    function readGroupView (page) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return 'grouped'
+        const saved = window.localStorage.getItem(GROUP_VIEW_STORAGE[page] || '')
+        return saved === 'flat' || saved === 'grouped' ? saved : 'grouped'
+      } catch { return 'grouped' }
+    }
+
+    /** 记住列表视图选择（隐私模式 / 禁用 localStorage 时静默忽略）。 */
+    function writeGroupView (page, value) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return
+        window.localStorage.setItem(GROUP_VIEW_STORAGE[page] || '', value === 'flat' ? 'flat' : 'grouped')
+      } catch { /* 忽略 */ }
+    }
+
+    /** 去换行 / 连续空白：列表行只显示一行文本。 */
+    function oneLineText (value) {
+      return String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim()
+    }
+
+    /** 单行截断：超过 max 字加「…」，max 默认 80。 */
+    function clippedText (value, max) {
+      const text = oneLineText(value)
+      const limit = Number(max) > 0 ? Number(max) : 80
+      return text.length > limit ? text.slice(0, limit) + '…' : text
+    }
+
+    /** 代码类题干：含 #include 或原本带换行（避免大段代码把列表撑乱）。 */
+    function isCodeStem (stem) {
+      const text = String(stem === null || stem === undefined ? '' : stem)
+      return text.indexOf('#include') >= 0 || text.indexOf('\n') >= 0 || text.indexOf('\r') >= 0
+    }
+
+    /** 题库列表题干预览：代码题只留首行 + 提示；其余去换行并 80 字截断。 */
+    function stemPreview (stem) {
+      if (isCodeStem(stem)) {
+        const firstLine = String(stem).split(/\r?\n/)[0] || ''
+        return clippedText(firstLine, 80) + '（代码题，点详情查看）'
+      }
+      return clippedText(stem, 80)
+    }
+
+    /**
+     * 按「科目 → 知识点」分桶。
+     * - 科目顺序 = props.subjects 的 key 顺序；不在 subjects 里的科目排在后面并按名称排序；
+     * - 知识点按中文 localeCompare 排序，空 point 归「未标注知识点」并放最后；
+     * - pointOf 可覆盖取知识点的方式（资料用 points[0]），默认取 item.point。
+     */
+    function groupedCatalog (items, subjects, pointOf) {
+      const list = Array.isArray(items) ? items : []
+      const subjectList = Array.isArray(subjects) ? subjects : []
+      const order = new Map()
+      const names = new Map()
+      subjectList.forEach((entry, index) => {
+        if (!entry || entry.key === null || entry.key === undefined) return
+        order.set(String(entry.key), index)
+        names.set(String(entry.key), entry.name || String(entry.key))
+      })
+      const pickPoint = typeof pointOf === 'function' ? pointOf : (item => item && item.point)
+      const buckets = new Map()
+      list.forEach(item => {
+        const subjectKey = item && item.subject !== null && item.subject !== undefined ? String(item.subject) : ''
+        const rawPoint = pickPoint(item)
+        const point = rawPoint === null || rawPoint === undefined ? '' : String(rawPoint).trim()
+        if (!buckets.has(subjectKey)) buckets.set(subjectKey, new Map())
+        const pointMap = buckets.get(subjectKey)
+        if (!pointMap.has(point)) pointMap.set(point, [])
+        pointMap.get(point).push(item)
+      })
+      const subjectKeys = Array.from(buckets.keys()).sort((a, b) => {
+        const rankA = order.has(a) ? order.get(a) : Number.MAX_SAFE_INTEGER
+        const rankB = order.has(b) ? order.get(b) : Number.MAX_SAFE_INTEGER
+        if (rankA !== rankB) return rankA - rankB
+        return a.localeCompare(b, 'zh')
+      })
+      const groups = []
+      subjectKeys.forEach(subjectKey => {
+        const pointMap = buckets.get(subjectKey)
+        const points = Array.from(pointMap.keys()).sort((a, b) => {
+          if (a === '') return 1
+          if (b === '') return -1
+          return a.localeCompare(b, 'zh')
+        })
+        points.forEach(point => {
+          groups.push({
+            key: subjectKey + '\u0001' + point,
+            subjectKey,
+            subjectName: names.get(subjectKey) || subjectKey || GROUP_SUBJECT_EMPTY,
+            point,
+            pointLabel: point || GROUP_POINT_EMPTY,
+            items: pointMap.get(point),
+          })
+        })
+      })
+      return groups
+    }
+
+    /** 「分组 / 平铺」切换按钮（三个列表页共用）。 */
+    function GroupViewSwitch (props) {
+      const value = props.value === 'flat' ? 'flat' : 'grouped'
+      return h('div', { style: styles.groupSwitch, role: 'group', 'aria-label': props.label || '列表视图' },
+        [['grouped', '分组'], ['flat', '平铺']].map(option => h('button', {
+          key: option[0],
+          type: 'button',
+          'aria-pressed': value === option[0] ? 'true' : 'false',
+          style: value === option[0] ? styles.groupSwitchActive : styles.groupSwitchIdle,
+          onClick: () => { if (typeof props.onChange === 'function') props.onChange(option[0]) },
+        }, option[1])))
+    }
+
+    /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */
+    function GroupBar (props) {
+      const group = props.group || { subjectName: '', pointLabel: '', items: [] }
+      const collapsed = props.collapsed === true
+      return h('div', { className: 'dsh-study-group', style: styles.groupBar },
+        h('button', {
+          type: 'button',
+          className: 'dsh-study-group__toggle',
+          style: styles.groupToggle,
+          'aria-expanded': collapsed ? 'false' : 'true',
+          title: collapsed ? '展开本组' : '折叠本组',
+          onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
+        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + ' · ' + group.pointLabel),
+        h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
+        props.extra || null)
+    }
+
+    /** 表格里的组头行（colSpan 撑满当前表的列数）。 */
+    function GroupTableRow (props) {
+      return h('tr', { key: 'group:' + (props.group && props.group.key), className: 'dsh-study-group-row' },
+        h('td', { colSpan: props.colSpan, style: styles.groupCell },
+          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra })))
+    }
+
+    /** 把分组摊平成 <tbody> 子节点；折叠的组只出组头。 */
+    function groupedTableNodes (props) {
+      const nodes = []
+      const groups = Array.isArray(props.groups) ? props.groups : []
+      groups.forEach(group => {
+        const collapsed = !!(props.collapsed && props.collapsed[group.key])
+        nodes.push(h(GroupTableRow, {
+          key: 'group:' + group.key,
+          group,
+          colSpan: props.colSpan,
+          collapsed,
+          unit: props.unit,
+          extra: typeof props.extraFor === 'function' ? props.extraFor(group) : null,
+          onToggle: () => { if (typeof props.onToggle === 'function') props.onToggle(group.key) },
+        }))
+        if (!collapsed) group.items.forEach(item => nodes.push(props.rowFor(item)))
+      })
+      return nodes
     }
 
     // ── 设计系统基础组件（v1.64）────────────────────────────
@@ -3074,6 +3248,11 @@ const CLIENT_VERSION = '1.83.0'
       const [operationsOpen, setOperationsOpen] = useState(false)
       const [operationsBusy, setOperationsBusy] = useState(false)
       const sortRef = useRef('')
+      // 列表分组：默认「分组」，选择记 localStorage；折叠状态只记在本页内存里。
+      const [groupView, setGroupView] = useState(() => readGroupView('questions'))
+      const [collapsedGroups, setCollapsedGroups] = useState({})
+      const changeGroupView = (next) => { setGroupView(next); writeGroupView('questions', next) }
+      const toggleGroup = (key) => setCollapsedGroups(prev => ({ ...prev, [key]: !prev[key] }))
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -3380,6 +3559,8 @@ const CLIENT_VERSION = '1.83.0'
 
       const items = (data && data.items) || []
       const points = (data && data.points) || []
+      // 科目顺序 = props.subjects 顺序；知识点按中文排序，空知识点归「未标注知识点」
+      const groups = groupedCatalog(items, subjects)
       const subjectName = (key) => {
         const found = subjects.find(entry => entry.key === key)
         return found ? found.name : (key || '—')
@@ -3387,8 +3568,20 @@ const CLIENT_VERSION = '1.83.0'
 
       const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      // 组头「全选本组」：只把本组题目并入已选，不动其他组
+      const selectGroup = (group) => { setSelectedIds(prev => Array.from(new Set(prev.concat(((group && group.items) || []).map(item => item.id))))) }
       const allVisibleSelected = items.length > 0 && items.every(item => selectedIds.includes(item.id))
       const toggleSelectAll = () => { setSelectedIds(allVisibleSelected ? [] : items.map(item => item.id)) }
+      // 分组时把「组头 + 组内行」摊平成 tbody 子节点；平铺时就是原列表
+      const displayRows = (() => {
+        if (groupView !== 'grouped') return items
+        const rows = []
+        groups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
       const loadOperations = async () => {
         setOperationsBusy(true)
         try {
@@ -3449,11 +3642,18 @@ const CLIENT_VERSION = '1.83.0'
             h('th', { style: styles.th }, '状态'),
             h('th', { style: styles.th }, '更新'),
             h('th', { style: styles.th }, '操作'))),
-          h('tbody', null, items.map(item => h('tr', { key: item.id },
+          h('tbody', null, displayRows.map(item => item && item.__group
+            ? h(GroupTableRow, {
+              key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 题',
+              collapsed: !!collapsedGroups[item.__group.key],
+              extra: h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+              onToggle: () => toggleGroup(item.__group.key),
+            })
+            : h('tr', { key: item.id },
             h('td', { style: { ...styles.td, width: 34 } },
               h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-            h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id) },
-              String(item.stem || '').slice(0, 70),
+            h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id), title: oneLineText(item.stem) },
+              stemPreview(item.stem),
               item.version
                 ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' } }, 'v' + item.version)
                 : null),
@@ -3577,8 +3777,10 @@ const CLIENT_VERSION = '1.83.0'
         h('div', { style: styles.section },
           h(SectionTitle, null, '题库'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: -4, marginBottom: 6, flexWrap: 'wrap' } },
+            h(GroupViewSwitch, { value: groupView, onChange: changeGroupView, label: '题库列表视图' }),
             h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setViewMode(viewMode === 'compact' ? 'full' : 'compact') }, viewMode === 'compact' ? '显示完整列' : '精简列'),
-            h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑')),
+            h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑'),
+            h('span', { style: styles.muted }, groupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按接口返回顺序显示')),
           h('div', { style: styles.legend }, '来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）与两种审核分开：「内容审核」只管答案/解析（答案+解析都审过才算已审核，单审一项显示「部分」）；「来源核验」只管来源真实性，官方真题必须人工核验并填写证据。AI 原创不会标成真题。'),
           h('div', { style: { ...styles.muted, marginTop: 4 } },
             '内容审核：未审核 ' + ((data && data.auditCounts && data.auditCounts.unreviewed) || 0)
@@ -3746,9 +3948,15 @@ const CLIENT_VERSION = '1.83.0'
                   h('th', { style: styles.th }, '生命周期'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
-                h('tbody', null, items.map(item => h('tr', { key: item.id },
-                  h('td', { style: { ...styles.td, maxWidth: 320 } },
-                    String(item.stem || '').slice(0, 90),
+                h('tbody', null, displayRows.map(item => item && item.__group
+                  ? h(GroupTableRow, {
+                    key: 'group:' + item.__group.key, group: item.__group, colSpan: 11, unit: ' 题',
+                    collapsed: !!collapsedGroups[item.__group.key],
+                    onToggle: () => toggleGroup(item.__group.key),
+                  })
+                  : h('tr', { key: item.id },
+                  h('td', { style: { ...styles.td, maxWidth: 320 }, title: oneLineText(item.stem) },
+                    stemPreview(item.stem),
                     item.version
                       ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
                       : null),
@@ -3892,6 +4100,13 @@ const CLIENT_VERSION = '1.83.0'
       const [chapterInput, setChapterInput] = useState('')
       const [tracePoint, setTracePoint] = useState('')
       const [traceResult, setTraceResult] = useState(null)
+      // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
+      const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
+      const [collapsedResourceGroups, setCollapsedResourceGroups] = useState({})
+      const [collapsedCardGroups, setCollapsedCardGroups] = useState({})
+      const changeResourcesGroupView = (next) => { setResourcesGroupView(next); writeGroupView('resources', next) }
+      const toggleResourceGroup = (key) => setCollapsedResourceGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const toggleCardGroup = (key) => setCollapsedCardGroups(prev => ({ ...prev, [key]: !prev[key] }))
 
       const load = useCallback(async () => {
         try {
@@ -4031,10 +4246,35 @@ const CLIENT_VERSION = '1.83.0'
         }
       }
 
+      // 资料分组：一条资料可能挂多个知识点，归到第一个；知识卡用自身 point。
+      const resourceGroups = groupedCatalog(resources, subjects, item => (Array.isArray(item.points) && item.points.length > 0 ? item.points[0] : ''))
+      const cardGroups = groupedCatalog(cards, subjects)
+      const resourceDisplayRows = (() => {
+        if (resourcesGroupView !== 'grouped') return resources
+        const rows = []
+        resourceGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedResourceGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
+      const cardDisplayRows = (() => {
+        if (resourcesGroupView !== 'grouped') return cards
+        const rows = []
+        cardGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedCardGroups[group.key]) group.items.forEach(card => rows.push(card))
+        })
+        return rows
+      })()
+
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '资料接口出错：' + error) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料'),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },
+            h(GroupViewSwitch, { value: resourcesGroupView, onChange: changeResourcesGroupView, label: '资料列表视图' }),
+            h('span', { style: styles.muted }, resourcesGroupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按登记顺序显示全部资料')),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('input', { style: styles.input, placeholder: '标题，如 计算机应用基础教程', value: title, onChange: e => setTitle(e.target.value) }),
             h('input', { style: styles.input, placeholder: '磁盘绝对路径（会话里上传的 PDF 可直接贴），会自动复制进 库根/资料/', value: file, onChange: e => setFile(e.target.value) }),
@@ -4083,10 +4323,12 @@ const CLIENT_VERSION = '1.83.0'
                 h('th', { style: styles.th }, '文件'),
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
-              h('tbody', null, resources.map(item => h('tr', { key: item.id },
+              h('tbody', null, resourceDisplayRows.map(item => item && item.__group
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], onToggle: () => toggleResourceGroup(item.__group.key) })
+                : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-                h('td', { style: styles.td }, item.title),
+                h('td', { style: styles.td, title: oneLineText(item.title) }, clippedText(item.title, 80)),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)
                     ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
@@ -4122,6 +4364,7 @@ const CLIENT_VERSION = '1.83.0'
             : null),
         h('div', { style: styles.section },
           h(SectionTitle, null, '知识卡'),
+          h('div', { style: styles.legend }, '知识卡与上方「资料」共用「分组 / 平铺」选择。'),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
               h('select', { style: styles.select, value: cardSubject, onChange: e => setCardSubject(e.target.value) },
@@ -4133,8 +4376,10 @@ const CLIENT_VERSION = '1.83.0'
           cards.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
-              cards.map(card => h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
-                h('div', { style: { fontWeight: 700 } }, card.title),
+              cardDisplayRows.map(card => card && card.__group
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], onToggle: () => toggleCardGroup(card.__group.key) })
+                : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
+                h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
                 h('div', { style: { whiteSpace: 'pre-wrap', marginTop: 6, fontSize: 13 } }, card.body),
                 h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },
@@ -5848,6 +6093,11 @@ const CLIENT_VERSION = '1.83.0'
 
       // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
       const [mistakesView, setMistakesView] = useState('board')
+      // 列表视图分组（看板视图不动）：默认分组，选择记 localStorage，折叠只记本页。
+      const [mistakesGroupView, setMistakesGroupView] = useState(() => readGroupView('mistakes'))
+      const [collapsedMistakeGroups, setCollapsedMistakeGroups] = useState({})
+      const changeMistakesGroupView = (next) => { setMistakesGroupView(next); writeGroupView('mistakes', next) }
+      const toggleMistakeGroup = (key) => setCollapsedMistakeGroups(prev => ({ ...prev, [key]: !prev[key] }))
       const [mistakeSelect, setMistakeSelect] = useState(false)
       const [mistakeSelected, setMistakeSelected] = useState([])
       const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
@@ -6035,6 +6285,19 @@ const CLIENT_VERSION = '1.83.0'
         ? h('div', { key, className: 'dsh-study-keepalive', style: { display: tab === key ? '' : 'none' } }, node)
         : null)
 
+      // 错题列表分组：看板视图保持原样；列表视图按「科目 → 知识点」归类
+      const mistakeAll = (list && list.items) || []
+      const mistakeGroups = groupedCatalog(mistakeAll, (health && health.subjects) || [])
+      const mistakeDisplayRows = (() => {
+        if (mistakesView !== 'list' || mistakesGroupView !== 'grouped') return mistakeAll
+        const rows = []
+        mistakeGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedMistakeGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
+
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
         h('div', { className: 'dsh-study-layout', style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
@@ -6131,6 +6394,9 @@ const CLIENT_VERSION = '1.83.0'
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
           h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
           h('button', { style: styles.button, onClick: () => { setMistakeSelect(!mistakeSelect); setMistakeSelected([]) } }, mistakeSelect ? '退出选择' : '选择'),
+          mistakesView === 'list'
+            ? h(GroupViewSwitch, { value: mistakesGroupView, onChange: changeMistakesGroupView, label: '错题列表视图' })
+            : null,
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -6227,7 +6493,9 @@ const CLIENT_VERSION = '1.83.0'
                   h('th', { style: styles.th }, '判定'),
                   h('th', { style: styles.th }, '复习'),
                   h('th', { style: styles.th }, '入库时间'))),
-                h('tbody', null, list.items.map(item => h(MistakeRow, {
+                h('tbody', null, mistakeDisplayRows.map(item => item && item.__group
+                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], onToggle: () => toggleMistakeGroup(item.__group.key) })
+                  : h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
                   selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),
                 })))))),

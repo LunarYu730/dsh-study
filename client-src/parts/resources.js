@@ -20,6 +20,13 @@
       const [chapterInput, setChapterInput] = useState('')
       const [tracePoint, setTracePoint] = useState('')
       const [traceResult, setTraceResult] = useState(null)
+      // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
+      const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
+      const [collapsedResourceGroups, setCollapsedResourceGroups] = useState({})
+      const [collapsedCardGroups, setCollapsedCardGroups] = useState({})
+      const changeResourcesGroupView = (next) => { setResourcesGroupView(next); writeGroupView('resources', next) }
+      const toggleResourceGroup = (key) => setCollapsedResourceGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const toggleCardGroup = (key) => setCollapsedCardGroups(prev => ({ ...prev, [key]: !prev[key] }))
 
       const load = useCallback(async () => {
         try {
@@ -159,10 +166,35 @@
         }
       }
 
+      // 资料分组：一条资料可能挂多个知识点，归到第一个；知识卡用自身 point。
+      const resourceGroups = groupedCatalog(resources, subjects, item => (Array.isArray(item.points) && item.points.length > 0 ? item.points[0] : ''))
+      const cardGroups = groupedCatalog(cards, subjects)
+      const resourceDisplayRows = (() => {
+        if (resourcesGroupView !== 'grouped') return resources
+        const rows = []
+        resourceGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedResourceGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
+      const cardDisplayRows = (() => {
+        if (resourcesGroupView !== 'grouped') return cards
+        const rows = []
+        cardGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedCardGroups[group.key]) group.items.forEach(card => rows.push(card))
+        })
+        return rows
+      })()
+
       return h('div', null,
         error ? h('div', { style: { ...styles.error, marginTop: 12 } }, '资料接口出错：' + error) : null,
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料'),
+          h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 10px' } },
+            h(GroupViewSwitch, { value: resourcesGroupView, onChange: changeResourcesGroupView, label: '资料列表视图' }),
+            h('span', { style: styles.muted }, resourcesGroupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按登记顺序显示全部资料')),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('input', { style: styles.input, placeholder: '标题，如 计算机应用基础教程', value: title, onChange: e => setTitle(e.target.value) }),
             h('input', { style: styles.input, placeholder: '磁盘绝对路径（会话里上传的 PDF 可直接贴），会自动复制进 库根/资料/', value: file, onChange: e => setFile(e.target.value) }),
@@ -211,10 +243,12 @@
                 h('th', { style: styles.th }, '文件'),
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
-              h('tbody', null, resources.map(item => h('tr', { key: item.id },
+              h('tbody', null, resourceDisplayRows.map(item => item && item.__group
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], onToggle: () => toggleResourceGroup(item.__group.key) })
+                : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-                h('td', { style: styles.td }, item.title),
+                h('td', { style: styles.td, title: oneLineText(item.title) }, clippedText(item.title, 80)),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)
                     ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
@@ -250,6 +284,7 @@
             : null),
         h('div', { style: styles.section },
           h(SectionTitle, null, '知识卡'),
+          h('div', { style: styles.legend }, '知识卡与上方「资料」共用「分组 / 平铺」选择。'),
           h('div', { style: { display: 'grid', gap: 8, maxWidth: 620 } },
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
               h('select', { style: styles.select, value: cardSubject, onChange: e => setCardSubject(e.target.value) },
@@ -261,8 +296,10 @@
           cards.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
-              cards.map(card => h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
-                h('div', { style: { fontWeight: 700 } }, card.title),
+              cardDisplayRows.map(card => card && card.__group
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], onToggle: () => toggleCardGroup(card.__group.key) })
+                : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
+                h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
                 h('div', { style: { whiteSpace: 'pre-wrap', marginTop: 6, fontSize: 13 } }, card.body),
                 h('div', { style: { marginTop: 8, display: 'flex', gap: 8 } },

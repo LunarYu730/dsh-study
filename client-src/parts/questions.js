@@ -31,6 +31,11 @@
       const [operationsOpen, setOperationsOpen] = useState(false)
       const [operationsBusy, setOperationsBusy] = useState(false)
       const sortRef = useRef('')
+      // 列表分组：默认「分组」，选择记 localStorage；折叠状态只记在本页内存里。
+      const [groupView, setGroupView] = useState(() => readGroupView('questions'))
+      const [collapsedGroups, setCollapsedGroups] = useState({})
+      const changeGroupView = (next) => { setGroupView(next); writeGroupView('questions', next) }
+      const toggleGroup = (key) => setCollapsedGroups(prev => ({ ...prev, [key]: !prev[key] }))
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -337,6 +342,8 @@
 
       const items = (data && data.items) || []
       const points = (data && data.points) || []
+      // 科目顺序 = props.subjects 顺序；知识点按中文排序，空知识点归「未标注知识点」
+      const groups = groupedCatalog(items, subjects)
       const subjectName = (key) => {
         const found = subjects.find(entry => entry.key === key)
         return found ? found.name : (key || '—')
@@ -344,8 +351,20 @@
 
       const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
+      // 组头「全选本组」：只把本组题目并入已选，不动其他组
+      const selectGroup = (group) => { setSelectedIds(prev => Array.from(new Set(prev.concat(((group && group.items) || []).map(item => item.id))))) }
       const allVisibleSelected = items.length > 0 && items.every(item => selectedIds.includes(item.id))
       const toggleSelectAll = () => { setSelectedIds(allVisibleSelected ? [] : items.map(item => item.id)) }
+      // 分组时把「组头 + 组内行」摊平成 tbody 子节点；平铺时就是原列表
+      const displayRows = (() => {
+        if (groupView !== 'grouped') return items
+        const rows = []
+        groups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
       const loadOperations = async () => {
         setOperationsBusy(true)
         try {
@@ -406,11 +425,18 @@
             h('th', { style: styles.th }, '状态'),
             h('th', { style: styles.th }, '更新'),
             h('th', { style: styles.th }, '操作'))),
-          h('tbody', null, items.map(item => h('tr', { key: item.id },
+          h('tbody', null, displayRows.map(item => item && item.__group
+            ? h(GroupTableRow, {
+              key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 题',
+              collapsed: !!collapsedGroups[item.__group.key],
+              extra: h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+              onToggle: () => toggleGroup(item.__group.key),
+            })
+            : h('tr', { key: item.id },
             h('td', { style: { ...styles.td, width: 34 } },
               h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-            h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id) },
-              String(item.stem || '').slice(0, 70),
+            h('td', { style: { ...styles.td, maxWidth: 360, cursor: 'pointer' }, onClick: () => setDetailId(item.id), title: oneLineText(item.stem) },
+              stemPreview(item.stem),
               item.version
                 ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' } }, 'v' + item.version)
                 : null),
@@ -534,8 +560,10 @@
         h('div', { style: styles.section },
           h(SectionTitle, null, '题库'),
           h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: -4, marginBottom: 6, flexWrap: 'wrap' } },
+            h(GroupViewSwitch, { value: groupView, onChange: changeGroupView, label: '题库列表视图' }),
             h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => setViewMode(viewMode === 'compact' ? 'full' : 'compact') }, viewMode === 'compact' ? '显示完整列' : '精简列'),
-            h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑')),
+            h('span', { style: styles.muted }, viewMode === 'compact' ? '精简模式：点题干或「详情」打开抽屉，审核/核验/质量在抽屉里操作' : '完整模式：所有列内联编辑'),
+            h('span', { style: styles.muted }, groupView === 'grouped' ? '分组：按科目 · 知识点归类，点组头折叠/展开' : '平铺：按接口返回顺序显示')),
           h('div', { style: styles.legend }, '来源类型（官方真题 / 公开练习 / AI 原创练习 / 用户上传 / 待核实）与两种审核分开：「内容审核」只管答案/解析（答案+解析都审过才算已审核，单审一项显示「部分」）；「来源核验」只管来源真实性，官方真题必须人工核验并填写证据。AI 原创不会标成真题。'),
           h('div', { style: { ...styles.muted, marginTop: 4 } },
             '内容审核：未审核 ' + ((data && data.auditCounts && data.auditCounts.unreviewed) || 0)
@@ -703,9 +731,15 @@
                   h('th', { style: styles.th }, '生命周期'),
                   h('th', { style: styles.th }, '来源'),
                   h('th', { style: styles.th }, '操作'))),
-                h('tbody', null, items.map(item => h('tr', { key: item.id },
-                  h('td', { style: { ...styles.td, maxWidth: 320 } },
-                    String(item.stem || '').slice(0, 90),
+                h('tbody', null, displayRows.map(item => item && item.__group
+                  ? h(GroupTableRow, {
+                    key: 'group:' + item.__group.key, group: item.__group, colSpan: 11, unit: ' 题',
+                    collapsed: !!collapsedGroups[item.__group.key],
+                    onToggle: () => toggleGroup(item.__group.key),
+                  })
+                  : h('tr', { key: item.id },
+                  h('td', { style: { ...styles.td, maxWidth: 320 }, title: oneLineText(item.stem) },
+                    stemPreview(item.stem),
                     item.version
                       ? h('span', { style: { ...styles.pill, marginLeft: 6, borderColor: 'color-mix(in srgb, var(--hero-primary) 45%, transparent)', color: 'var(--hero-primary)' }, title: '题目版本（编辑生成新版本）' }, 'v' + item.version)
                       : null),

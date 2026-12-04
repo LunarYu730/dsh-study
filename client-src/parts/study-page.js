@@ -182,6 +182,11 @@
 
       // HeroUI 的 Tabs（solid 变体）：灰色胶囊底 + 白色选中块
       const [mistakesView, setMistakesView] = useState('board')
+      // 列表视图分组（看板视图不动）：默认分组，选择记 localStorage，折叠只记本页。
+      const [mistakesGroupView, setMistakesGroupView] = useState(() => readGroupView('mistakes'))
+      const [collapsedMistakeGroups, setCollapsedMistakeGroups] = useState({})
+      const changeMistakesGroupView = (next) => { setMistakesGroupView(next); writeGroupView('mistakes', next) }
+      const toggleMistakeGroup = (key) => setCollapsedMistakeGroups(prev => ({ ...prev, [key]: !prev[key] }))
       const [mistakeSelect, setMistakeSelect] = useState(false)
       const [mistakeSelected, setMistakeSelected] = useState([])
       const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
@@ -369,6 +374,19 @@
         ? h('div', { key, className: 'dsh-study-keepalive', style: { display: tab === key ? '' : 'none' } }, node)
         : null)
 
+      // 错题列表分组：看板视图保持原样；列表视图按「科目 → 知识点」归类
+      const mistakeAll = (list && list.items) || []
+      const mistakeGroups = groupedCatalog(mistakeAll, (health && health.subjects) || [])
+      const mistakeDisplayRows = (() => {
+        if (mistakesView !== 'list' || mistakesGroupView !== 'grouped') return mistakeAll
+        const rows = []
+        mistakeGroups.forEach(group => {
+          rows.push({ __group: group })
+          if (!collapsedMistakeGroups[group.key]) group.items.forEach(item => rows.push(item))
+        })
+        return rows
+      })()
+
       return h('div', { className: 'dsh-study-root', style: styles.shell },
         h('style', null, PAGE_CSS),
         h('div', { className: 'dsh-study-layout', style: { ...styles.root, display: 'flex', gap: 18, alignItems: 'flex-start', background: 'radial-gradient(1200px 480px at 12% -8%, color-mix(in srgb, var(--hero-primary) 10%, transparent), transparent 62%), radial-gradient(900px 420px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary, #17c964) 10%, transparent), transparent 60%), var(--dsw-alias-bg-base, #f7f8fa)', borderRadius: 20, padding: 16 } },
@@ -465,6 +483,9 @@
           h('button', { style: styles.button, onClick: () => load(), disabled: busy }, busy ? '刷新中…' : '刷新'),
           h('button', { style: styles.button, onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('dsh-study:retest')) } }, '复测'),
           h('button', { style: styles.button, onClick: () => { setMistakeSelect(!mistakeSelect); setMistakeSelected([]) } }, mistakeSelect ? '退出选择' : '选择'),
+          mistakesView === 'list'
+            ? h(GroupViewSwitch, { value: mistakesGroupView, onChange: changeMistakesGroupView, label: '错题列表视图' })
+            : null,
           h('div', { style: { display: 'inline-flex', gap: 2, padding: 3, background: 'var(--hero-surface, #f4f4f5)', borderRadius: 999 } },
             ['board', 'list'].map(kind => h('button', {
               key: kind,
@@ -561,7 +582,9 @@
                   h('th', { style: styles.th }, '判定'),
                   h('th', { style: styles.th }, '复习'),
                   h('th', { style: styles.th }, '入库时间'))),
-                h('tbody', null, list.items.map(item => h(MistakeRow, {
+                h('tbody', null, mistakeDisplayRows.map(item => item && item.__group
+                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], onToggle: () => toggleMistakeGroup(item.__group.key) })
+                  : h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
                   selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),
                 })))))),
