@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.85.0'
+const CLIENT_VERSION = '1.86.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -1206,6 +1206,36 @@ const CLIENT_VERSION = '1.85.0'
           }
         },
       }, anyExpanded ? '全部收起' : '全部展开')
+    }
+
+    // 折叠状态跨刷新记忆：按页面键存 localStorage（不写服务端）
+    function readCollapsedGroups (pageKey) {
+      try {
+        const raw = localStorage.getItem('dsh-study-collapsed-' + pageKey)
+        const parsed = raw ? JSON.parse(raw) : {}
+        return parsed && typeof parsed === 'object' ? parsed : {}
+      } catch { return {} }
+    }
+
+    function writeCollapsedGroups (pageKey, value) {
+      try { localStorage.setItem('dsh-study-collapsed-' + pageKey, JSON.stringify(value || {})) } catch { /* 隐私模式忽略 */ }
+    }
+
+    /** 「收起其他」：收起除 keepKey 外的所有组（并展开 keepKey）。 */
+    function collapsedOthers (groups, keepKey) {
+      const next = {}
+      ;(Array.isArray(groups) ? groups : []).forEach(group => { if (group) next[group.key] = group.key !== keepKey })
+      return next
+    }
+
+    /** 组头右侧的「收起其他」小按钮。 */
+    function GroupOtherButton (props) {
+      return h('button', {
+        type: 'button',
+        style: { ...styles.button, padding: '2px 8px', fontSize: 11 },
+        title: '收起其他分组，只看这一组',
+        onClick: props.onClick,
+      }, '收起其他')
     }
 
     /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */
@@ -3274,9 +3304,23 @@ const CLIENT_VERSION = '1.85.0'
       const sortRef = useRef('')
       // 列表分组：默认「分组」，选择记 localStorage；折叠状态只记在本页内存里。
       const [groupView, setGroupView] = useState(() => readGroupView('questions'))
-      const [collapsedGroups, setCollapsedGroups] = useState({})
+      const [collapsedGroups, setCollapsedGroupsState] = useState(() => readCollapsedGroups('questions'))
+      // 折叠状态跨刷新记忆（按页签存），并兼容全部收起/展开的整对象更新
+      const setCollapsedGroups = (next) => {
+        if (typeof next === 'function') {
+          setCollapsedGroupsState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups('questions', value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups('questions', next)
+          setCollapsedGroupsState(next)
+        }
+      }
       const changeGroupView = (next) => { setGroupView(next); writeGroupView('questions', next) }
       const toggleGroup = (key) => setCollapsedGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const collapseOtherGroups = (keepKey) => setCollapsedGroups(collapsedOthers(groups, keepKey))
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -3670,7 +3714,9 @@ const CLIENT_VERSION = '1.85.0'
             ? h(GroupTableRow, {
               key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 题',
               collapsed: !!collapsedGroups[item.__group.key],
-              extra: h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+              extra: h('span', { style: { display: 'inline-flex', gap: 6 } },
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+                h(GroupOtherButton, { onClick: () => collapseOtherGroups(item.__group.key) })),
               onToggle: () => toggleGroup(item.__group.key),
             })
             : h('tr', { key: item.id },
@@ -3977,6 +4023,7 @@ const CLIENT_VERSION = '1.85.0'
                   ? h(GroupTableRow, {
                     key: 'group:' + item.__group.key, group: item.__group, colSpan: 11, unit: ' 题',
                     collapsed: !!collapsedGroups[item.__group.key],
+                    extra: h(GroupOtherButton, { onClick: () => collapseOtherGroups(item.__group.key) }),
                     onToggle: () => toggleGroup(item.__group.key),
                   })
                   : h('tr', { key: item.id },
@@ -4127,8 +4174,23 @@ const CLIENT_VERSION = '1.85.0'
       const [traceResult, setTraceResult] = useState(null)
       // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
       const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
-      const [collapsedResourceGroups, setCollapsedResourceGroups] = useState({})
-      const [collapsedCardGroups, setCollapsedCardGroups] = useState({})
+      const [collapsedResourceGroups, setCollapsedResourceGroupsState] = useState(() => readCollapsedGroups('resources'))
+      const [collapsedCardGroups, setCollapsedCardGroupsState] = useState(() => readCollapsedGroups('cards'))
+      // 折叠状态跨刷新记忆：资料与知识卡分别存
+      const makeGroupSetter = (setState, pageKey) => (next) => {
+        if (typeof next === 'function') {
+          setState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups(pageKey, value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups(pageKey, next)
+          setState(next)
+        }
+      }
+      const setCollapsedResourceGroups = makeGroupSetter(setCollapsedResourceGroupsState, 'resources')
+      const setCollapsedCardGroups = makeGroupSetter(setCollapsedCardGroupsState, 'cards')
       const changeResourcesGroupView = (next) => { setResourcesGroupView(next); writeGroupView('resources', next) }
       const toggleResourceGroup = (key) => setCollapsedResourceGroups(prev => ({ ...prev, [key]: !prev[key] }))
       const toggleCardGroup = (key) => setCollapsedCardGroups(prev => ({ ...prev, [key]: !prev[key] }))
@@ -4356,7 +4418,7 @@ const CLIENT_VERSION = '1.85.0'
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resourceDisplayRows.map(item => item && item.__group
-                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], onToggle: () => toggleResourceGroup(item.__group.key) })
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
                 : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
@@ -4409,7 +4471,7 @@ const CLIENT_VERSION = '1.85.0'
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
               cardDisplayRows.map(card => card && card.__group
-                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], onToggle: () => toggleCardGroup(card.__group.key) })
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
                 : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
                 h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
@@ -6127,9 +6189,22 @@ const CLIENT_VERSION = '1.85.0'
       const [mistakesView, setMistakesView] = useState('board')
       // 列表视图分组（看板视图不动）：默认分组，选择记 localStorage，折叠只记本页。
       const [mistakesGroupView, setMistakesGroupView] = useState(() => readGroupView('mistakes'))
-      const [collapsedMistakeGroups, setCollapsedMistakeGroups] = useState({})
+      const [collapsedMistakeGroups, setCollapsedMistakeGroupsState] = useState(() => readCollapsedGroups('mistakes'))
+      const setCollapsedMistakeGroups = (next) => {
+        if (typeof next === 'function') {
+          setCollapsedMistakeGroupsState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups('mistakes', value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups('mistakes', next)
+          setCollapsedMistakeGroupsState(next)
+        }
+      }
       const changeMistakesGroupView = (next) => { setMistakesGroupView(next); writeGroupView('mistakes', next) }
       const toggleMistakeGroup = (key) => setCollapsedMistakeGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const collapseOtherMistakeGroups = (keepKey) => setCollapsedMistakeGroups(collapsedOthers(mistakeGroups, keepKey))
       const [mistakeSelect, setMistakeSelect] = useState(false)
       const [mistakeSelected, setMistakeSelected] = useState([])
       const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
@@ -6529,7 +6604,7 @@ const CLIENT_VERSION = '1.85.0'
                   h('th', { style: styles.th }, '复习'),
                   h('th', { style: styles.th }, '入库时间'))),
                 h('tbody', null, mistakeDisplayRows.map(item => item && item.__group
-                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], onToggle: () => toggleMistakeGroup(item.__group.key) })
+                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => collapseOtherMistakeGroups(item.__group.key) }), onToggle: () => toggleMistakeGroup(item.__group.key) })
                   : h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
                   selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),

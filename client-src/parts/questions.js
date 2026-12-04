@@ -33,9 +33,23 @@
       const sortRef = useRef('')
       // 列表分组：默认「分组」，选择记 localStorage；折叠状态只记在本页内存里。
       const [groupView, setGroupView] = useState(() => readGroupView('questions'))
-      const [collapsedGroups, setCollapsedGroups] = useState({})
+      const [collapsedGroups, setCollapsedGroupsState] = useState(() => readCollapsedGroups('questions'))
+      // 折叠状态跨刷新记忆（按页签存），并兼容全部收起/展开的整对象更新
+      const setCollapsedGroups = (next) => {
+        if (typeof next === 'function') {
+          setCollapsedGroupsState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups('questions', value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups('questions', next)
+          setCollapsedGroupsState(next)
+        }
+      }
       const changeGroupView = (next) => { setGroupView(next); writeGroupView('questions', next) }
       const toggleGroup = (key) => setCollapsedGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const collapseOtherGroups = (keepKey) => setCollapsedGroups(collapsedOthers(groups, keepKey))
 
       const runImport = async (apply) => {
         setImportBusy(true)
@@ -429,7 +443,9 @@
             ? h(GroupTableRow, {
               key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 题',
               collapsed: !!collapsedGroups[item.__group.key],
-              extra: h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+              extra: h('span', { style: { display: 'inline-flex', gap: 6 } },
+                h('button', { style: { ...styles.button, padding: '2px 10px', fontSize: 12 }, onClick: () => selectGroup(item.__group) }, '全选本组'),
+                h(GroupOtherButton, { onClick: () => collapseOtherGroups(item.__group.key) })),
               onToggle: () => toggleGroup(item.__group.key),
             })
             : h('tr', { key: item.id },
@@ -736,6 +752,7 @@
                   ? h(GroupTableRow, {
                     key: 'group:' + item.__group.key, group: item.__group, colSpan: 11, unit: ' 题',
                     collapsed: !!collapsedGroups[item.__group.key],
+                    extra: h(GroupOtherButton, { onClick: () => collapseOtherGroups(item.__group.key) }),
                     onToggle: () => toggleGroup(item.__group.key),
                   })
                   : h('tr', { key: item.id },

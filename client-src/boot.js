@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.85.0'
+const CLIENT_VERSION = '1.86.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -509,6 +509,36 @@ const CLIENT_VERSION = '1.85.0'
           }
         },
       }, anyExpanded ? '全部收起' : '全部展开')
+    }
+
+    // 折叠状态跨刷新记忆：按页面键存 localStorage（不写服务端）
+    function readCollapsedGroups (pageKey) {
+      try {
+        const raw = localStorage.getItem('dsh-study-collapsed-' + pageKey)
+        const parsed = raw ? JSON.parse(raw) : {}
+        return parsed && typeof parsed === 'object' ? parsed : {}
+      } catch { return {} }
+    }
+
+    function writeCollapsedGroups (pageKey, value) {
+      try { localStorage.setItem('dsh-study-collapsed-' + pageKey, JSON.stringify(value || {})) } catch { /* 隐私模式忽略 */ }
+    }
+
+    /** 「收起其他」：收起除 keepKey 外的所有组（并展开 keepKey）。 */
+    function collapsedOthers (groups, keepKey) {
+      const next = {}
+      ;(Array.isArray(groups) ? groups : []).forEach(group => { if (group) next[group.key] = group.key !== keepKey })
+      return next
+    }
+
+    /** 组头右侧的「收起其他」小按钮。 */
+    function GroupOtherButton (props) {
+      return h('button', {
+        type: 'button',
+        style: { ...styles.button, padding: '2px 8px', fontSize: 11 },
+        title: '收起其他分组，只看这一组',
+        onClick: props.onClick,
+      }, '收起其他')
     }
 
     /** 组头：科目名 · 知识点 + 计数；点它就折叠 / 展开。 */

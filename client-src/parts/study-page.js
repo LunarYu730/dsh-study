@@ -184,9 +184,22 @@
       const [mistakesView, setMistakesView] = useState('board')
       // 列表视图分组（看板视图不动）：默认分组，选择记 localStorage，折叠只记本页。
       const [mistakesGroupView, setMistakesGroupView] = useState(() => readGroupView('mistakes'))
-      const [collapsedMistakeGroups, setCollapsedMistakeGroups] = useState({})
+      const [collapsedMistakeGroups, setCollapsedMistakeGroupsState] = useState(() => readCollapsedGroups('mistakes'))
+      const setCollapsedMistakeGroups = (next) => {
+        if (typeof next === 'function') {
+          setCollapsedMistakeGroupsState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups('mistakes', value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups('mistakes', next)
+          setCollapsedMistakeGroupsState(next)
+        }
+      }
       const changeMistakesGroupView = (next) => { setMistakesGroupView(next); writeGroupView('mistakes', next) }
       const toggleMistakeGroup = (key) => setCollapsedMistakeGroups(prev => ({ ...prev, [key]: !prev[key] }))
+      const collapseOtherMistakeGroups = (keepKey) => setCollapsedMistakeGroups(collapsedOthers(mistakeGroups, keepKey))
       const [mistakeSelect, setMistakeSelect] = useState(false)
       const [mistakeSelected, setMistakeSelected] = useState([])
       const toggleMistake = (id) => { setMistakeSelected(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
@@ -586,7 +599,7 @@
                   h('th', { style: styles.th }, '复习'),
                   h('th', { style: styles.th }, '入库时间'))),
                 h('tbody', null, mistakeDisplayRows.map(item => item && item.__group
-                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], onToggle: () => toggleMistakeGroup(item.__group.key) })
+                  ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: mistakeSelect ? 6 : 5, unit: ' 条', collapsed: !!collapsedMistakeGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => collapseOtherMistakeGroups(item.__group.key) }), onToggle: () => toggleMistakeGroup(item.__group.key) })
                   : h(MistakeRow, {
                   key: item.id, item, onOpen: setSelected, onReview: review,
                   selectionMode: mistakeSelect, selectedIds: mistakeSelected, onToggle: (row) => toggleMistake(row.id),

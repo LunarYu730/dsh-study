@@ -22,8 +22,23 @@
       const [traceResult, setTraceResult] = useState(null)
       // 资料 / 知识卡列表分组：默认分组，选择记 localStorage，折叠只记本页。
       const [resourcesGroupView, setResourcesGroupView] = useState(() => readGroupView('resources'))
-      const [collapsedResourceGroups, setCollapsedResourceGroups] = useState({})
-      const [collapsedCardGroups, setCollapsedCardGroups] = useState({})
+      const [collapsedResourceGroups, setCollapsedResourceGroupsState] = useState(() => readCollapsedGroups('resources'))
+      const [collapsedCardGroups, setCollapsedCardGroupsState] = useState(() => readCollapsedGroups('cards'))
+      // 折叠状态跨刷新记忆：资料与知识卡分别存
+      const makeGroupSetter = (setState, pageKey) => (next) => {
+        if (typeof next === 'function') {
+          setState(prev => {
+            const value = next(prev)
+            writeCollapsedGroups(pageKey, value)
+            return value
+          })
+        } else {
+          writeCollapsedGroups(pageKey, next)
+          setState(next)
+        }
+      }
+      const setCollapsedResourceGroups = makeGroupSetter(setCollapsedResourceGroupsState, 'resources')
+      const setCollapsedCardGroups = makeGroupSetter(setCollapsedCardGroupsState, 'cards')
       const changeResourcesGroupView = (next) => { setResourcesGroupView(next); writeGroupView('resources', next) }
       const toggleResourceGroup = (key) => setCollapsedResourceGroups(prev => ({ ...prev, [key]: !prev[key] }))
       const toggleCardGroup = (key) => setCollapsedCardGroups(prev => ({ ...prev, [key]: !prev[key] }))
@@ -251,7 +266,7 @@
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resourceDisplayRows.map(item => item && item.__group
-                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], onToggle: () => toggleResourceGroup(item.__group.key) })
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
                 : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
@@ -304,7 +319,7 @@
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
               cardDisplayRows.map(card => card && card.__group
-                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], onToggle: () => toggleCardGroup(card.__group.key) })
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
                 : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
                 h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
