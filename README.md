@@ -3,7 +3,7 @@
 > 专升本 / 考研 / 四六级都能用的**备考学习助手**：拍照归档 → 会话识别 → 逐题入库 → 复习调度 → 测评与门槛 → 组卷与导出。
 > DSH 插件（宿主半 + 页面半），学习数据全在本机；联网仅发生在你主动触发的场景（见[隐私](#隐私)）。
 
-![version](https://img.shields.io/badge/version-1.83.0-006FEE) ![tools](https://img.shields.io/badge/tools-54-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
+![version](https://img.shields.io/badge/version-1.87.0-006FEE) ![tools](https://img.shields.io/badge/tools-54-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 它解决什么
 

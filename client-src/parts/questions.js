@@ -27,6 +27,7 @@
       const [viewMode, setViewMode] = useState('compact')
       const [selectedIds, setSelectedIds] = useState([])
       const [detailId, setDetailId] = useState(null)
+      const [detailFull, setDetailFull] = useState(null)
       const [operations, setOperations] = useState(null)
       const [operationsOpen, setOperationsOpen] = useState(false)
       const [operationsBusy, setOperationsBusy] = useState(false)
@@ -82,8 +83,8 @@
           if (nextAudit) params.push('audit=' + encodeURIComponent(nextAudit))
           if (nextVerify) params.push('verify=' + encodeURIComponent(nextVerify))
           if (sortRef.current) params.push('sort=' + encodeURIComponent(sortRef.current))
-          // ROI-6：列表走精简模式（passage/evidence/math/tech/code 不下发；quality 摘要保留）
-          params.push('compact=1')
+          // ROI-6：列表走字段白名单（只回列表页需要的字段；答案/解析/正文/证据不下发，编辑与详情按 id 补全）
+          params.push('fields=list')
           const result = await getJson(API + '/questions' + (params.length > 0 ? '?' + params.join('&') : ''))
           setData(result)
           setError(null)
@@ -246,6 +247,17 @@
         }
       }
 
+      // 列表字段白名单（fields=list）不带 options/answer/analysis；打开详情时按 id 补全完整字段（失败退回列表行数据）
+      useEffect(() => {
+        let alive = true
+        if (!detailId) {
+          setDetailFull(null)
+          return () => { alive = false }
+        }
+        fetchFullQuestion(detailId).then(full => { if (alive && full) setDetailFull(full) })
+        return () => { alive = false }
+      }, [detailId])
+
       // P0-3：编辑题目 = 生成新版本；只提交有变化的字段（后端对无变化返回 400 no-change）
       const openEditForm = async (item) => {
         const full = await fetchFullQuestion(item.id)
@@ -363,7 +375,7 @@
         return found ? found.name : (key || '—')
       }
 
-      const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
+      const detailItem = detailId ? ((detailFull && detailFull.id === detailId ? detailFull : items.find(item => item.id === detailId)) || null) : null
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
       // 组头「全选本组」：只把本组题目并入已选，不动其他组
       const selectGroup = (group) => { setSelectedIds(prev => Array.from(new Set(prev.concat(((group && group.items) || []).map(item => item.id))))) }

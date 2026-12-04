@@ -5,7 +5,8 @@
  *  - writeJson gzip：JSON > 2KB 且 Accept-Encoding 含 gzip 时 content-encoding=gzip + vary，解压后 JSON 与未压缩一致；
  *    未协商 gzip / 小于 2KB / 错误响应不压缩；
  *  - GET /papers?summary=1 不带 sections，GET /papers?id= 带 sections，不存在 404；
- *  - GET /questions?compact=1 剔除 passage/evidence/math/tech/code 且用 hasPassage 代替，GET /questions?id= 返回完整字段，不存在 404；
+ *  - GET /questions?compact=1 剔除 passage/evidence/math/tech/code 且用 hasPassage 代替；
+ *  - GET /questions?fields=list 只回列表字段白名单（无 answer/analysis/passage/evidence/math/tech/code/options），GET /questions?id= 返回完整字段，不存在 404；
  *  - 普通请求（不带裁剪参数）行为不变。
  */
 import fs from 'node:fs'
@@ -141,6 +142,25 @@ try {
   assert(compactItem.quality && typeof compactItem.quality === 'object', 'compact 应保留 quality 摘要')
   assert(compactItem.lifecycle && compactItem.sourceVerify, 'compact 应保留 lifecycle/sourceVerify')
 
+  // 6b) 列表字段白名单：只保留列表页需要字段，答案/解析/正文/证据/校验原始 JSON 都不下发
+  const listOnly = await request('/dsh-study/api/questions?limit=200&fields=list')
+  assert(listOnly.status === 200, 'GET /questions?fields=list 状态应为 200')
+  assert(listOnly.body.items.length === 40, '字段白名单列表应返回 40 题，实际 ' + listOnly.body.items.length)
+  const listItem = listOnly.body.items[0]
+  for (const key of ['answer', 'analysis', 'passage', 'evidence', 'math', 'tech', 'code', 'options', 'blank', 'rubric']) {
+    assert(listItem[key] === undefined, 'fields=list 不应带 ' + key)
+  }
+  const listAllowed = new Set(['id', 'subject', 'point', 'kind', 'stem', 'version', 'lifecycle', 'audit', 'sourceType', 'sourceVerify', 'quality', 'hasPassage', 'points', 'updatedAt'])
+  for (const key of Object.keys(listItem)) {
+    assert(listAllowed.has(key), 'fields=list 多带了字段：' + key)
+  }
+  assert(listItem.id === compactItem.id && typeof listItem.stem === 'string' && listItem.stem !== '', 'fields=list 应保留 id/stem')
+  assert(listItem.subject === 'cs' && listItem.point === '性能裁剪' && listItem.kind === 'choice', 'fields=list 应保留 subject/point/kind')
+  assert(listItem.hasPassage === true, 'fields=list 应给 hasPassage=true')
+  assert(listItem.quality && typeof listItem.quality === 'object', 'fields=list 应保留 quality 摘要')
+  assert(listItem.lifecycle && listItem.sourceVerify, 'fields=list 应保留 lifecycle/sourceVerify')
+  assert(listOnly.raw.length < compact.raw.length, '字段白名单应比 compact 更小（' + listOnly.raw.length + ' vs ' + compact.raw.length + '）')
+
   // 7) 按 id 取完整题 / 404
   const fullQuestion = await request('/dsh-study/api/questions?id=' + encodeURIComponent(compactItem.id))
   assert(fullQuestion.status === 200, 'GET /questions?id= 状态应为 200')
@@ -184,9 +204,10 @@ try {
       '/papers?summary=1 无 sections 且列表字段保留',
       '/papers?id= 返回 sections，404 正常',
       '/questions?compact=1 剔除 passage/evidence/math/tech/code 且 hasPassage',
+      '/questions?fields=list 只回列表字段白名单（无 answer/analysis/passage/evidence/math/tech/code/options）',
       '/questions?id= 返回完整字段，404 正常',
     ],
-    bytes: { questionsFull: plainBytes, questionsGzip: bigGzip.raw.length, questionsCompact: compact.raw.length, papersSummary: summaryPapers.raw.length },
+    bytes: { questionsFull: plainBytes, questionsGzip: bigGzip.raw.length, questionsCompact: compact.raw.length, questionsList: listOnly.raw.length, papersSummary: summaryPapers.raw.length },
   }, null, 2))
 } finally {
   await new Promise(resolve => server.close(resolve))

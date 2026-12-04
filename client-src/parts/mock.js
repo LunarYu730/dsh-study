@@ -27,6 +27,9 @@
       const [result, setResult] = useState(null)
       const [autoTried, setAutoTried] = useState(false)
       const [runKey, setRunKey] = useState(0)
+      // 主观题人工评分：每题得分（字符串，提交时转数字）与保存中状态
+      const [manualScores, setManualScores] = useState({})
+      const [gradeBusy, setGradeBusy] = useState(false)
       const submitLock = useRef(false)
 
       // 打开即取题；「再考一次」用 runKey 重开一场（旧场次留在服务端记录里）
@@ -36,6 +39,8 @@
         setSession(null)
         setAnswers({})
         setResult(null)
+        setManualScores({})
+        setGradeBusy(false)
         setError(null)
         setAutoTried(false)
         setRemaining(0)
@@ -74,6 +79,7 @@
         try {
           const data = await postJson(API + '/mock/submit', { id: session.id, answers })
           setResult(data)
+          setManualScores({})
           notify(data.manualCount > 0 ? 'warn' : 'success', data.line)
         } catch (err) {
           submitLock.current = false
@@ -82,6 +88,36 @@
           setBusy(false)
         }
       }, [session, result, answers])
+
+      // 主观题人工评分：把每题输入框的分数（留空按 0）提交到 /mock/grade，成功后用返回的总分刷新结果面板
+      const saveGrade = useCallback(async () => {
+        if (!session || !result || gradeBusy) return
+        const questions = Array.isArray(result.manualQuestions) ? result.manualQuestions : []
+        const scores = {}
+        for (const question of questions) {
+          const raw = manualScores[question.id]
+          scores[question.id] = raw === undefined || raw === null || String(raw).trim() === '' ? 0 : Number(raw)
+        }
+        setGradeBusy(true)
+        setError(null)
+        try {
+          const data = await postJson(API + '/mock/grade', { id: session.id, scores })
+          setResult(current => (current ? { ...current, ...data, graded: true } : data))
+          setManualScores(current => {
+            const next = { ...current }
+            for (const question of questions) {
+              const raw = next[question.id]
+              next[question.id] = raw === undefined || raw === null || String(raw).trim() === '' ? 0 : Number(raw)
+            }
+            return next
+          })
+          notify('success', data.line)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setGradeBusy(false)
+        }
+      }, [session, result, gradeBusy, manualScores])
 
       // 倒计时到 0 自动交卷（autoTried 防止失败后无限重试）
       useEffect(() => {
@@ -174,25 +210,36 @@
           control)
       }
 
-      const manualRows = result
-        ? (Array.isArray(result.manualIds) ? result.manualIds : []).map(id => {
-          const hit = ((session && session.questions) || []).find(question => question.id === id) || {}
-          return { id, no: hit.no, stem: hit.stem, kind: hit.kind }
-        })
-        : []
+      // 人工题清单：优先用交卷响应里的 manualQuestions（含参考答案/解析），老响应退回 manualIds + 本地题目
+      const manualQuestions = result && Array.isArray(result.manualQuestions)
+        ? result.manualQuestions
+        : (result && Array.isArray(result.manualIds)
+            ? result.manualIds.map(id => {
+              const hit = ((session && session.questions) || []).find(question => question.id === id) || {}
+              return { id, no: hit.no, stem: hit.stem, kind: hit.kind, points: hit.points, expected: hit.answer, analysis: hit.analysis }
+            })
+            : [])
+      const manualScoreValue = (id) => {
+        const local = manualScores[id]
+        if (local !== undefined) return String(local)
+        if (result && result.manualScores && result.manualScores[id] !== undefined) return String(result.manualScores[id])
+        return ''
+      }
 
       const resultPanel = result
         ? h('div', null,
           h('div', { style: { display: 'flex', gap: 20, alignItems: 'baseline', flexWrap: 'wrap' } },
             h('div', null,
-              h('div', { style: styles.cardLabel }, '自动判分'),
-              h('div', { style: { fontSize: 30, fontWeight: 750, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' } }, String(result.totalScore) + ' / ' + String(result.autoFullScore))),
+              h('div', { style: styles.cardLabel }, result.graded ? '总分' : '自动判分'),
+              h('div', { style: { fontSize: 30, fontWeight: 750, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' } }, String(result.totalScore) + ' / ' + String(result.graded ? result.fullScore : result.autoFullScore))),
             h('div', { style: { display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'baseline' } },
               h('span', { style: { color: 'var(--hero-success)', fontWeight: 650 } }, '对 ' + String(result.correctCount)),
               h('span', { style: { color: 'var(--hero-danger)', fontWeight: 650 } }, '错 ' + String(result.wrongCount)),
-              h('span', { style: styles.muted }, '待人工 ' + String(result.manualCount)))),
+              h('span', { style: styles.muted }, result.graded ? '主观已评 ' + String(result.manualCount) : '待人工 ' + String(result.manualCount)))),
           h('div', { style: { ...styles.muted, marginTop: 6 } },
-            '整卷满分 ' + String(result.fullScore) + ' 分 · 主观题不计入自动分，需人工批改 · ' + (result.line || '')),
+            result.graded
+              ? '整卷满分 ' + String(result.fullScore) + ' 分 · 自动 ' + String(result.autoScore) + ' + 主观 ' + String(result.manualScore) + ' = 总分 ' + String(result.totalScore) + ' 分 · ' + (result.line || '')
+              : '整卷满分 ' + String(result.fullScore) + ' 分 · 主观题不计入自动分，需人工批改 · ' + (result.line || '')),
           result.wrong && result.wrong.length > 0
             ? h('div', { style: styles.section },
               h('div', { style: styles.sectionTitle }, '错题 ' + String(result.wrong.length) + ' 道'),
@@ -211,11 +258,37 @@
                     h('td', { style: styles.td }, String(row.expected || '—')),
                     h('td', { style: { ...styles.td, maxWidth: 260 } }, String(row.analysis || '—').slice(0, 120))))))))
             : null,
-          manualRows.length > 0
+          manualQuestions.length > 0
             ? h('div', { style: styles.section },
-              h('div', { style: styles.sectionTitle }, '待人工判分 ' + String(manualRows.length) + ' 道'),
-              manualRows.map(row => h('div', { key: row.id, style: { ...styles.muted, marginTop: 4 } },
-                String(row.no) + '. ' + String(row.stem || '').slice(0, 80) + '（' + (MOCK_KIND_TEXT[row.kind] || '主观题') + '）')))
+              h('div', { style: styles.sectionTitle }, '主观题人工评分 ' + String(manualQuestions.length) + ' 道'),
+              h('div', { style: { ...styles.muted, marginBottom: 8 } },
+                result.graded ? '已保存评分，可修改后重新保存。' : '按每题分值给分（0 ~ 该题分值），保存后计入总分。'),
+              manualQuestions.map(question => h('div', {
+                key: question.id,
+                style: { borderTop: '1px dashed var(--hero-border)', paddingTop: 10, marginTop: 10 },
+              },
+              h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
+                h('strong', { style: { fontSize: 13 } }, String(question.no) + '.'),
+                h('span', { style: styles.pill }, MOCK_KIND_TEXT[question.kind] || '主观题'),
+                h('span', { style: styles.muted }, '满分 ' + String(question.points) + ' 分')),
+              h('div', { style: { marginTop: 4, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, String(question.stem || '').slice(0, 120)),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, '参考答案：' + (String(question.expected || '').trim() || '—')),
+              h('div', { style: { ...styles.muted, marginTop: 2 } }, '解析：' + (String(question.analysis || '').trim() || '—')),
+              h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 } },
+                h('span', { style: styles.muted }, '得分'),
+                h('input', {
+                  type: 'number', min: 0, max: question.points, step: '0.5',
+                  style: { ...styles.input, width: 90, padding: '3px 8px', fontSize: 13 },
+                  value: manualScoreValue(question.id),
+                  disabled: gradeBusy,
+                  onChange: event => setManualScores(current => ({ ...current, [question.id]: event.target.value })),
+                }),
+                h('span', { style: styles.muted }, '/ ' + String(question.points) + ' 分')))),
+              h('button', {
+                style: { ...styles.buttonPrimary, marginTop: 10 },
+                onClick: saveGrade,
+                disabled: gradeBusy,
+              }, gradeBusy ? '保存中…' : (result.graded ? '重新保存评分' : '保存评分')))
             : null,
           h('div', { style: { display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' } },
             h('button', { style: styles.buttonPrimary, onClick: restart }, '再考一次'),

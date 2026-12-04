@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'dsh-study'
     const API = '/dsh-study/api'
-const CLIENT_VERSION = '1.86.0'
+const CLIENT_VERSION = '1.87.0'
 
     /**
      * 与市场客户端同一套解析：以 document.baseURI 为基准。
@@ -168,22 +168,31 @@ const CLIENT_VERSION = '1.86.0'
       '.dsh-study-panel{width:100%!important;min-width:0!important;border-left:0!important;border-top:1px solid var(--hero-border,rgba(17,17,17,.08));max-height:62vh}',
       '.dsh-study-root h1{font-size:19px}',
       '}',
-      '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}',
-      '.dsh-ui-btn:hover:not(:disabled){border-color:var(--hero-primary)}',
-      '.dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px}',
+      '.dsh-ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s ease,border-color .12s ease,box-shadow .12s ease,transform .12s ease,opacity .12s ease}',
+      '.dsh-study-root .dsh-ui-btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 58%,var(--hero-border))}',
+      '.dsh-study-root .dsh-ui-btn--ghost:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 32%,transparent);background:color-mix(in srgb,var(--hero-primary) 8%,transparent)}',
+      '.dsh-study-root .dsh-ui-btn:focus-visible{outline:2px solid var(--hero-primary);outline-offset:2px;box-shadow:0 0 0 2px var(--hero-content)}',
+      '.dsh-study-root .dsh-ui-btn:active:not(:disabled){transform:translateY(1px)}',
       '.dsh-ui-btn:disabled{opacity:.5;cursor:default}',
-      '.dsh-ui-btn--primary{background:var(--hero-primary);border-color:var(--hero-primary);color:var(--hero-on-primary,#fff)}',
+      '.dsh-ui-btn--primary{background:linear-gradient(180deg,color-mix(in srgb,var(--hero-primary) 86%,#fff) 0%,var(--hero-primary) 100%);border-color:color-mix(in srgb,var(--hero-primary) 90%,#000 10%);color:var(--hero-on-primary,#fff);box-shadow:0 1px 2px color-mix(in srgb,#000 14%,transparent),0 4px 14px color-mix(in srgb,var(--hero-primary) 28%,transparent)}',
+      '.dsh-study-root .dsh-ui-btn--primary:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 94%,#000 6%)}',
       '.dsh-ui-btn--danger{background:var(--hero-content);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 35%,transparent);color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-study-root .dsh-ui-btn--danger:hover:not(:disabled){border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 62%,var(--hero-border));background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 7%,var(--hero-content))}',
       '.dsh-ui-btn--ghost{background:transparent;border-color:transparent}',
       '.dsh-ui-spinner{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:dsh-study-spin .7s linear infinite;display:inline-block}',
-      '.dsh-ui-input{width:100%;border:1px solid var(--hero-border);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--hero-content);color:var(--hero-text);}',
-      '.dsh-ui-input:focus{outline:2px solid color-mix(in srgb,var(--hero-primary,#006FEE) 30%,transparent);outline-offset:1px;border-color:var(--hero-primary)}',
-      '.dsh-ui-input[aria-invalid="true"]{border-color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-ui-input{width:100%;border:1px solid var(--hero-border);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--hero-content);color:var(--hero-text);transition:border-color .12s ease,box-shadow .12s ease,background .12s ease,outline-color .12s ease}',
+      '.dsh-ui-input:hover:not(:disabled){border-color:color-mix(in srgb,var(--hero-primary) 42%,var(--hero-border))}',
+      '.dsh-study-root .dsh-ui-input:focus{outline:2px solid color-mix(in srgb,var(--hero-primary,#006FEE) 30%,transparent);outline-offset:1px;border-color:var(--hero-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--hero-primary,#006FEE) 16%,transparent)}',
+      '.dsh-study-root .dsh-ui-input[aria-invalid="true"]{border-color:var(--dsw-alias-state-error-primary,#f31260)}',
+      '.dsh-study-root .dsh-ui-input[aria-invalid="true"]:focus{outline:2px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 30%,transparent);outline-offset:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 16%,transparent)}',
       '.dsh-ui-toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 36px));pointer-events:none}',
-      '.dsh-ui-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px;line-height:1.5}',
-      '.dsh-ui-toast--success{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a36a) 45%,transparent)}',
-      '.dsh-ui-toast--error{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 45%,transparent)}',
-      '.dsh-ui-toast--warn{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d98a19) 45%,transparent)}',
+      '@keyframes dsh-ui-toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}',
+      '.dsh-ui-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--hero-border);border-left:3px solid var(--hero-border);background:var(--hero-content);color:var(--hero-text);box-shadow:0 1px 2px color-mix(in srgb,#000 14%,transparent),0 8px 22px color-mix(in srgb,#000 16%,transparent),0 20px 44px color-mix(in srgb,#000 12%,transparent);font-size:13px;line-height:1.5;animation:dsh-ui-toast-in .15s ease-out both}',
+      '.dsh-ui-toast--success{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a36a) 34%,var(--hero-border));border-left-color:var(--dsw-alias-state-success-primary,#16a36a);background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#16a36a) 8%,var(--hero-content))}',
+      '.dsh-ui-toast--error{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 34%,var(--hero-border));border-left-color:var(--dsw-alias-state-error-primary,#f31260);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f31260) 8%,var(--hero-content))}',
+      '.dsh-ui-toast--warn{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d98a19) 34%,var(--hero-border));border-left-color:var(--dsw-alias-state-warn-primary,#d98a19);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d98a19) 8%,var(--hero-content))}',
+      '.dsh-ui-toast--info{border-left-color:var(--hero-primary);background:color-mix(in srgb,var(--hero-primary) 7%,var(--hero-content))}',
+      '@media (prefers-reduced-motion: reduce){.dsh-ui-toast{animation:none}}',
       '.dsh-ui-toast__text{flex:1 1 auto;word-break:break-word}',
       '.dsh-ui-toast__action,.dsh-ui-toast__close{border:0;background:transparent;color:var(--hero-primary);cursor:pointer;font-size:12px;padding:2px 4px}',
       '.dsh-ui-toast__close{color:var(--hero-muted);font-size:16px;line-height:1}',
@@ -3298,6 +3307,7 @@ const CLIENT_VERSION = '1.86.0'
       const [viewMode, setViewMode] = useState('compact')
       const [selectedIds, setSelectedIds] = useState([])
       const [detailId, setDetailId] = useState(null)
+      const [detailFull, setDetailFull] = useState(null)
       const [operations, setOperations] = useState(null)
       const [operationsOpen, setOperationsOpen] = useState(false)
       const [operationsBusy, setOperationsBusy] = useState(false)
@@ -3353,8 +3363,8 @@ const CLIENT_VERSION = '1.86.0'
           if (nextAudit) params.push('audit=' + encodeURIComponent(nextAudit))
           if (nextVerify) params.push('verify=' + encodeURIComponent(nextVerify))
           if (sortRef.current) params.push('sort=' + encodeURIComponent(sortRef.current))
-          // ROI-6：列表走精简模式（passage/evidence/math/tech/code 不下发；quality 摘要保留）
-          params.push('compact=1')
+          // ROI-6：列表走字段白名单（只回列表页需要的字段；答案/解析/正文/证据不下发，编辑与详情按 id 补全）
+          params.push('fields=list')
           const result = await getJson(API + '/questions' + (params.length > 0 ? '?' + params.join('&') : ''))
           setData(result)
           setError(null)
@@ -3517,6 +3527,17 @@ const CLIENT_VERSION = '1.86.0'
         }
       }
 
+      // 列表字段白名单（fields=list）不带 options/answer/analysis；打开详情时按 id 补全完整字段（失败退回列表行数据）
+      useEffect(() => {
+        let alive = true
+        if (!detailId) {
+          setDetailFull(null)
+          return () => { alive = false }
+        }
+        fetchFullQuestion(detailId).then(full => { if (alive && full) setDetailFull(full) })
+        return () => { alive = false }
+      }, [detailId])
+
       // P0-3：编辑题目 = 生成新版本；只提交有变化的字段（后端对无变化返回 400 no-change）
       const openEditForm = async (item) => {
         const full = await fetchFullQuestion(item.id)
@@ -3634,7 +3655,7 @@ const CLIENT_VERSION = '1.86.0'
         return found ? found.name : (key || '—')
       }
 
-      const detailItem = detailId ? (items.find(item => item.id === detailId) || null) : null
+      const detailItem = detailId ? ((detailFull && detailFull.id === detailId ? detailFull : items.find(item => item.id === detailId)) || null) : null
       const toggleSelected = (id) => { setSelectedIds(prev => prev.includes(id) ? prev.filter(entry => entry !== id) : prev.concat(id)) }
       // 组头「全选本组」：只把本组题目并入已选，不动其他组
       const selectGroup = (group) => { setSelectedIds(prev => Array.from(new Set(prev.concat(((group && group.items) || []).map(item => item.id))))) }
@@ -5767,6 +5788,9 @@ const CLIENT_VERSION = '1.86.0'
       const [result, setResult] = useState(null)
       const [autoTried, setAutoTried] = useState(false)
       const [runKey, setRunKey] = useState(0)
+      // 主观题人工评分：每题得分（字符串，提交时转数字）与保存中状态
+      const [manualScores, setManualScores] = useState({})
+      const [gradeBusy, setGradeBusy] = useState(false)
       const submitLock = useRef(false)
 
       // 打开即取题；「再考一次」用 runKey 重开一场（旧场次留在服务端记录里）
@@ -5776,6 +5800,8 @@ const CLIENT_VERSION = '1.86.0'
         setSession(null)
         setAnswers({})
         setResult(null)
+        setManualScores({})
+        setGradeBusy(false)
         setError(null)
         setAutoTried(false)
         setRemaining(0)
@@ -5814,6 +5840,7 @@ const CLIENT_VERSION = '1.86.0'
         try {
           const data = await postJson(API + '/mock/submit', { id: session.id, answers })
           setResult(data)
+          setManualScores({})
           notify(data.manualCount > 0 ? 'warn' : 'success', data.line)
         } catch (err) {
           submitLock.current = false
@@ -5822,6 +5849,36 @@ const CLIENT_VERSION = '1.86.0'
           setBusy(false)
         }
       }, [session, result, answers])
+
+      // 主观题人工评分：把每题输入框的分数（留空按 0）提交到 /mock/grade，成功后用返回的总分刷新结果面板
+      const saveGrade = useCallback(async () => {
+        if (!session || !result || gradeBusy) return
+        const questions = Array.isArray(result.manualQuestions) ? result.manualQuestions : []
+        const scores = {}
+        for (const question of questions) {
+          const raw = manualScores[question.id]
+          scores[question.id] = raw === undefined || raw === null || String(raw).trim() === '' ? 0 : Number(raw)
+        }
+        setGradeBusy(true)
+        setError(null)
+        try {
+          const data = await postJson(API + '/mock/grade', { id: session.id, scores })
+          setResult(current => (current ? { ...current, ...data, graded: true } : data))
+          setManualScores(current => {
+            const next = { ...current }
+            for (const question of questions) {
+              const raw = next[question.id]
+              next[question.id] = raw === undefined || raw === null || String(raw).trim() === '' ? 0 : Number(raw)
+            }
+            return next
+          })
+          notify('success', data.line)
+        } catch (err) {
+          setError(err && err.message ? err.message : String(err))
+        } finally {
+          setGradeBusy(false)
+        }
+      }, [session, result, gradeBusy, manualScores])
 
       // 倒计时到 0 自动交卷（autoTried 防止失败后无限重试）
       useEffect(() => {
@@ -5914,25 +5971,36 @@ const CLIENT_VERSION = '1.86.0'
           control)
       }
 
-      const manualRows = result
-        ? (Array.isArray(result.manualIds) ? result.manualIds : []).map(id => {
-          const hit = ((session && session.questions) || []).find(question => question.id === id) || {}
-          return { id, no: hit.no, stem: hit.stem, kind: hit.kind }
-        })
-        : []
+      // 人工题清单：优先用交卷响应里的 manualQuestions（含参考答案/解析），老响应退回 manualIds + 本地题目
+      const manualQuestions = result && Array.isArray(result.manualQuestions)
+        ? result.manualQuestions
+        : (result && Array.isArray(result.manualIds)
+            ? result.manualIds.map(id => {
+              const hit = ((session && session.questions) || []).find(question => question.id === id) || {}
+              return { id, no: hit.no, stem: hit.stem, kind: hit.kind, points: hit.points, expected: hit.answer, analysis: hit.analysis }
+            })
+            : [])
+      const manualScoreValue = (id) => {
+        const local = manualScores[id]
+        if (local !== undefined) return String(local)
+        if (result && result.manualScores && result.manualScores[id] !== undefined) return String(result.manualScores[id])
+        return ''
+      }
 
       const resultPanel = result
         ? h('div', null,
           h('div', { style: { display: 'flex', gap: 20, alignItems: 'baseline', flexWrap: 'wrap' } },
             h('div', null,
-              h('div', { style: styles.cardLabel }, '自动判分'),
-              h('div', { style: { fontSize: 30, fontWeight: 750, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' } }, String(result.totalScore) + ' / ' + String(result.autoFullScore))),
+              h('div', { style: styles.cardLabel }, result.graded ? '总分' : '自动判分'),
+              h('div', { style: { fontSize: 30, fontWeight: 750, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' } }, String(result.totalScore) + ' / ' + String(result.graded ? result.fullScore : result.autoFullScore))),
             h('div', { style: { display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'baseline' } },
               h('span', { style: { color: 'var(--hero-success)', fontWeight: 650 } }, '对 ' + String(result.correctCount)),
               h('span', { style: { color: 'var(--hero-danger)', fontWeight: 650 } }, '错 ' + String(result.wrongCount)),
-              h('span', { style: styles.muted }, '待人工 ' + String(result.manualCount)))),
+              h('span', { style: styles.muted }, result.graded ? '主观已评 ' + String(result.manualCount) : '待人工 ' + String(result.manualCount)))),
           h('div', { style: { ...styles.muted, marginTop: 6 } },
-            '整卷满分 ' + String(result.fullScore) + ' 分 · 主观题不计入自动分，需人工批改 · ' + (result.line || '')),
+            result.graded
+              ? '整卷满分 ' + String(result.fullScore) + ' 分 · 自动 ' + String(result.autoScore) + ' + 主观 ' + String(result.manualScore) + ' = 总分 ' + String(result.totalScore) + ' 分 · ' + (result.line || '')
+              : '整卷满分 ' + String(result.fullScore) + ' 分 · 主观题不计入自动分，需人工批改 · ' + (result.line || '')),
           result.wrong && result.wrong.length > 0
             ? h('div', { style: styles.section },
               h('div', { style: styles.sectionTitle }, '错题 ' + String(result.wrong.length) + ' 道'),
@@ -5951,11 +6019,37 @@ const CLIENT_VERSION = '1.86.0'
                     h('td', { style: styles.td }, String(row.expected || '—')),
                     h('td', { style: { ...styles.td, maxWidth: 260 } }, String(row.analysis || '—').slice(0, 120))))))))
             : null,
-          manualRows.length > 0
+          manualQuestions.length > 0
             ? h('div', { style: styles.section },
-              h('div', { style: styles.sectionTitle }, '待人工判分 ' + String(manualRows.length) + ' 道'),
-              manualRows.map(row => h('div', { key: row.id, style: { ...styles.muted, marginTop: 4 } },
-                String(row.no) + '. ' + String(row.stem || '').slice(0, 80) + '（' + (MOCK_KIND_TEXT[row.kind] || '主观题') + '）')))
+              h('div', { style: styles.sectionTitle }, '主观题人工评分 ' + String(manualQuestions.length) + ' 道'),
+              h('div', { style: { ...styles.muted, marginBottom: 8 } },
+                result.graded ? '已保存评分，可修改后重新保存。' : '按每题分值给分（0 ~ 该题分值），保存后计入总分。'),
+              manualQuestions.map(question => h('div', {
+                key: question.id,
+                style: { borderTop: '1px dashed var(--hero-border)', paddingTop: 10, marginTop: 10 },
+              },
+              h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } },
+                h('strong', { style: { fontSize: 13 } }, String(question.no) + '.'),
+                h('span', { style: styles.pill }, MOCK_KIND_TEXT[question.kind] || '主观题'),
+                h('span', { style: styles.muted }, '满分 ' + String(question.points) + ' 分')),
+              h('div', { style: { marginTop: 4, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, String(question.stem || '').slice(0, 120)),
+              h('div', { style: { ...styles.muted, marginTop: 4 } }, '参考答案：' + (String(question.expected || '').trim() || '—')),
+              h('div', { style: { ...styles.muted, marginTop: 2 } }, '解析：' + (String(question.analysis || '').trim() || '—')),
+              h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 } },
+                h('span', { style: styles.muted }, '得分'),
+                h('input', {
+                  type: 'number', min: 0, max: question.points, step: '0.5',
+                  style: { ...styles.input, width: 90, padding: '3px 8px', fontSize: 13 },
+                  value: manualScoreValue(question.id),
+                  disabled: gradeBusy,
+                  onChange: event => setManualScores(current => ({ ...current, [question.id]: event.target.value })),
+                }),
+                h('span', { style: styles.muted }, '/ ' + String(question.points) + ' 分')))),
+              h('button', {
+                style: { ...styles.buttonPrimary, marginTop: 10 },
+                onClick: saveGrade,
+                disabled: gradeBusy,
+              }, gradeBusy ? '保存中…' : (result.graded ? '重新保存评分' : '保存评分')))
             : null,
           h('div', { style: { display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' } },
             h('button', { style: styles.buttonPrimary, onClick: restart }, '再考一次'),

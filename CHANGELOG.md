@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 1.87.0 — 2026-12-04（收尾四项：浅色验收 + 字段白名单 + 模考评分 + 视觉增强）
+
+- **浅色主题验收**：应用重启后浅色主题生效，补 5 张浅色页面截图（今天/题库/错题/打字/测评）；`doc/验收-v1.87-收尾四项.md` 记录对照要点
+- **题库字段白名单**：`GET /questions?fields=list` 仅返回列表所需 15 个字段（实测响应 37,192 B，小于 compact 的 77,752 B，完整 219,352 B）；列表点开详情仍按 id 拉完整题
+- **模考主观题人工评分**：交卷返回 `manualQuestions`（题号/题干/参考答案/解析/分值）；新增 `POST /mock/grade`，按 0..分值校验、保存 `manualScores`，总分 = 自动分 + 主观分，`graded` 落库并在结果页显示评分区
+- **数据库题源**：`cs` 新增「数据库」知识点 25 题（choice 15 / judge 5 / fill 5，均带 MySQL 8.0 教材依据），题库总数 402 → 427
+- **Uiverse 视觉增强**：Button（120ms 过渡/hover/active 下压/双层焦点环/primary 渐变）、Input（hover/focus 外发光/错误色联动）、Toast（入场动画/状态色条/三层阴影），同步更新 `doc/uiverse-ledger.md`
+- **测试/构建**：`client.js` 27 片段 / 422,048 B；`smoke-perf`、`smoke-mock` 扩展通过；`npm test` 52 项 failed 0
+- 宿主已重载 **v1.87.0**（build v1.87.0-2026-12-04）
+
 ## 1.86.0 — 2026-12-04（分组折叠跨刷新记忆 + 组头「收起其他」）
 
 - **折叠状态持久化**：题库 / 错题列表 / 资料 / 知识卡的组折叠状态写入 localStorage（`dsh-study-collapsed-questions|mistakes|resources|cards`），刷新或重进页面后保持；仍按页签独立，不写服务端
