@@ -227,8 +227,8 @@ const CLIENT_VERSION = '1.88.0'
       '.dsh-study-nav--collapsed .dsh-study-nav__group-title{display:none!important}',
       '.dsh-study-nav--collapsed .dsh-study-nav__toggle{padding:2px 4px!important;font-size:11px!important}',
       '.dsh-study-nav--collapsed .dsh-study-nav__label{display:none!important}',
-      '.dsh-study-nav--collapsed .dsh-study-nav__badge{display:inline-flex!important;align-items:center;justify-content:center;width:100%;font-size:12.5px;font-weight:650;line-height:1}',
-      '.dsh-study-nav--collapsed [role="tab"]{padding:7px 0!important;justify-content:center!important;text-align:center!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__badge{display:inline-flex!important;align-items:center;justify-content:center;width:100%;height:34px;padding:0 2px;font-size:11px;font-weight:650;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}',
+      '.dsh-study-nav--collapsed [role="tab"]{padding:0!important;height:34px;min-height:34px;justify-content:center!important;text-align:center!important;border-radius:10px!important}',
       '.dsh-study-nav--collapsed [role="tablist"]{gap:3px!important}',
       '.dsh-study-nav--collapsed [role="tablist"]>div+div{margin-top:6px!important;padding-top:6px;border-top:1px solid var(--hero-border, rgba(17,17,17,.08))}',
       '}',
@@ -569,6 +569,10 @@ const CLIENT_VERSION = '1.88.0'
     function GroupBar (props) {
       const group = props.group || { subjectName: '', pointLabel: '', items: [] }
       const collapsed = props.collapsed === true
+      const parts = [group.subjectName || '']
+      if (!props.hideEmpty || group.chapter) parts.push(group.chapterLabel || group.chapter || '')
+      if (!props.hideEmpty || group.point) parts.push(group.pointLabel || group.point || '')
+      const label = parts.filter(Boolean).join(' · ')
       return h('div', { className: 'dsh-study-group', style: styles.groupBar },
         h('button', {
           type: 'button',
@@ -577,7 +581,7 @@ const CLIENT_VERSION = '1.88.0'
           'aria-expanded': collapsed ? 'false' : 'true',
           title: collapsed ? '展开本组' : '折叠本组',
           onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
-        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + (group.chapterLabel ? ' · ' + group.chapterLabel : '') + ' · ' + group.pointLabel),
+        }, (collapsed ? '▸ ' : '▾ ') + label),
         h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
         props.extra || null)
     }
@@ -586,7 +590,7 @@ const CLIENT_VERSION = '1.88.0'
     function GroupTableRow (props) {
       return h('tr', { key: 'group:' + (props.group && props.group.key), className: 'dsh-study-group-row' },
         h('td', { colSpan: props.colSpan, style: styles.groupCell },
-          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra })))
+          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra, hideEmpty: props.hideEmpty })))
     }
 
     /** 把分组摊平成 <tbody> 子节点；折叠的组只出组头。 */

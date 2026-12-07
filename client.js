@@ -227,8 +227,8 @@ const CLIENT_VERSION = '1.88.0'
       '.dsh-study-nav--collapsed .dsh-study-nav__group-title{display:none!important}',
       '.dsh-study-nav--collapsed .dsh-study-nav__toggle{padding:2px 4px!important;font-size:11px!important}',
       '.dsh-study-nav--collapsed .dsh-study-nav__label{display:none!important}',
-      '.dsh-study-nav--collapsed .dsh-study-nav__badge{display:inline-flex!important;align-items:center;justify-content:center;width:100%;font-size:12.5px;font-weight:650;line-height:1}',
-      '.dsh-study-nav--collapsed [role="tab"]{padding:7px 0!important;justify-content:center!important;text-align:center!important}',
+      '.dsh-study-nav--collapsed .dsh-study-nav__badge{display:inline-flex!important;align-items:center;justify-content:center;width:100%;height:34px;padding:0 2px;font-size:11px;font-weight:650;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}',
+      '.dsh-study-nav--collapsed [role="tab"]{padding:0!important;height:34px;min-height:34px;justify-content:center!important;text-align:center!important;border-radius:10px!important}',
       '.dsh-study-nav--collapsed [role="tablist"]{gap:3px!important}',
       '.dsh-study-nav--collapsed [role="tablist"]>div+div{margin-top:6px!important;padding-top:6px;border-top:1px solid var(--hero-border, rgba(17,17,17,.08))}',
       '}',
@@ -1266,6 +1266,10 @@ const CLIENT_VERSION = '1.88.0'
     function GroupBar (props) {
       const group = props.group || { subjectName: '', pointLabel: '', items: [] }
       const collapsed = props.collapsed === true
+      const parts = [group.subjectName || '']
+      if (!props.hideEmpty || group.chapter) parts.push(group.chapterLabel || group.chapter || '')
+      if (!props.hideEmpty || group.point) parts.push(group.pointLabel || group.point || '')
+      const label = parts.filter(Boolean).join(' · ')
       return h('div', { className: 'dsh-study-group', style: styles.groupBar },
         h('button', {
           type: 'button',
@@ -1274,7 +1278,7 @@ const CLIENT_VERSION = '1.88.0'
           'aria-expanded': collapsed ? 'false' : 'true',
           title: collapsed ? '展开本组' : '折叠本组',
           onClick: () => { if (typeof props.onToggle === 'function') props.onToggle() },
-        }, (collapsed ? '▸ ' : '▾ ') + group.subjectName + (group.chapterLabel ? ' · ' + group.chapterLabel : '') + ' · ' + group.pointLabel),
+        }, (collapsed ? '▸ ' : '▾ ') + label),
         h('span', { style: styles.groupCount }, String((group.items || []).length) + (props.unit || '')),
         props.extra || null)
     }
@@ -1283,7 +1287,7 @@ const CLIENT_VERSION = '1.88.0'
     function GroupTableRow (props) {
       return h('tr', { key: 'group:' + (props.group && props.group.key), className: 'dsh-study-group-row' },
         h('td', { colSpan: props.colSpan, style: styles.groupCell },
-          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra })))
+          h(GroupBar, { group: props.group, collapsed: props.collapsed, onToggle: props.onToggle, unit: props.unit, extra: props.extra, hideEmpty: props.hideEmpty })))
     }
 
     /** 把分组摊平成 <tbody> 子节点；折叠的组只出组头。 */
@@ -4568,8 +4572,16 @@ const CLIENT_VERSION = '1.88.0'
             : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
-            : h('table', { style: { ...styles.table, marginTop: 10 } },
-              h('thead', null, h('tr', null,
+            : h('div', { style: { overflowX: 'auto' } },
+              h('table', { style: { ...styles.table, marginTop: 10, tableLayout: 'fixed', minWidth: 680 } },
+                h('colgroup', null,
+                  h('col', { style: { width: '4%' } }),
+                  h('col', { style: { width: '26%' } }),
+                  h('col', { style: { width: '15%' } }),
+                  h('col', { style: { width: '11%' } }),
+                  h('col', { style: { width: '28%' } }),
+                  h('col', { style: { width: '16%' } })),
+                h('thead', null, h('tr', null,
                 h('th', { style: { ...styles.th, width: 34 } },
                   h('input', { type: 'checkbox', checked: resources.length > 0 && resources.every(item => selectedIds.includes(item.id)), onChange: toggleSelectAll, title: '全选' })),
                 h('th', { style: styles.th }, '标题'),
@@ -4578,23 +4590,27 @@ const CLIENT_VERSION = '1.88.0'
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resourceDisplayRows.map(item => item && item.__group
-                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, hideEmpty: true, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
                 : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-                h('td', { style: styles.td, title: oneLineText(item.title) }, clippedText(item.title, 80)),
+                h('td', { style: styles.td, title: oneLineText(item.title) },
+                  h('div', { style: { fontWeight: 600, lineHeight: 1.45, wordBreak: 'break-word', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, clippedText(item.title, 80))),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)
                     ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
-                      item.points.map(point => h('span', { key: point, style: { ...styles.pill, fontSize: 11 } }, point)))
+                      item.points.map(point => h('span', { key: point, style: { ...styles.pill, fontSize: 11, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' } }, point)))
                     : h('span', { style: styles.muted }, '—'),
                   item.chapter ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.chapter) : null),
-                h('td', { style: { ...styles.td, ...styles.mono } }, item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—')),
-                h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
-                h('td', { style: { ...styles.td, width: 240 } },
-                  h('button', { style: { ...styles.buttonPrimary, marginRight: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => practiceFrom(item) }, '去练习'),
-                  h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
-                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))),
+                h('td', { style: { ...styles.td, ...styles.mono, fontSize: 11, wordBreak: 'break-all', overflowWrap: 'anywhere' }, title: item.file || item.sourcePath || '' },
+                  clippedText(item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—'), 60)),
+                h('td', { style: styles.td, title: String(item.summary || '') },
+                  h('div', { style: { lineHeight: 1.5, wordBreak: 'break-word', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, String(item.summary || '').slice(0, 120))),
+                h('td', { style: { ...styles.td, verticalAlign: 'top' } },
+                  h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 4 } },
+                    h('button', { style: { ...styles.buttonPrimary, padding: '2px 8px', fontSize: 12 }, onClick: () => practiceFrom(item) }, '去练习'),
+                    h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
+                    h('button', { style: { ...styles.danger, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料溯源'),
           h('div', { style: styles.legend }, '按知识点或关键词反查：哪些资料讲到它、命中在哪一节 / 哪段摘要，支撑「每个结论可追溯」。'),
@@ -4631,7 +4647,7 @@ const CLIENT_VERSION = '1.88.0'
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
               cardDisplayRows.map(card => card && card.__group
-                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, hideEmpty: true, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
                 : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
                 h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),
@@ -6673,7 +6689,7 @@ const CLIENT_VERSION = '1.88.0'
         onClick: () => setTab(key),
       },
         h('span', { className: 'dsh-study-nav__label' }, label),
-        h('span', { className: 'dsh-study-nav__badge', 'aria-hidden': 'true' }, Array.from(String(label))[0] || label))
+        h('span', { className: 'dsh-study-nav__badge', 'aria-hidden': 'true' }, lang === 'zh' ? String(label) : ({ assessments: 'Tests', resources: 'Docs' }[key] || String(label))))
 
       // 详情打开时按需生成 L2 + 缩略图（用浏览器画布编码，宿主只负责落盘）
       const ensureL2 = async (item) => {
@@ -6786,7 +6802,7 @@ const CLIENT_VERSION = '1.88.0'
               'aria-expanded': !navCollapsed,
               onClick: toggleNav,
               style: { ...styles.button, padding: '2px 8px', fontSize: 11.5, lineHeight: 1.4, flex: '0 0 auto', whiteSpace: 'nowrap' },
-            }, navCollapsed ? '展开 ›' : '收起 ‹')),
+            }, navCollapsed ? '展开' : '收起 ‹')),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
           h('div', { className: 'dsh-study-content', style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),

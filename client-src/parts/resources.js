@@ -352,8 +352,16 @@
             : null,
           resources.length === 0
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有资料。')
-            : h('table', { style: { ...styles.table, marginTop: 10 } },
-              h('thead', null, h('tr', null,
+            : h('div', { style: { overflowX: 'auto' } },
+              h('table', { style: { ...styles.table, marginTop: 10, tableLayout: 'fixed', minWidth: 680 } },
+                h('colgroup', null,
+                  h('col', { style: { width: '4%' } }),
+                  h('col', { style: { width: '26%' } }),
+                  h('col', { style: { width: '15%' } }),
+                  h('col', { style: { width: '11%' } }),
+                  h('col', { style: { width: '28%' } }),
+                  h('col', { style: { width: '16%' } })),
+                h('thead', null, h('tr', null,
                 h('th', { style: { ...styles.th, width: 34 } },
                   h('input', { type: 'checkbox', checked: resources.length > 0 && resources.every(item => selectedIds.includes(item.id)), onChange: toggleSelectAll, title: '全选' })),
                 h('th', { style: styles.th }, '标题'),
@@ -362,23 +370,27 @@
                 h('th', { style: styles.th }, '摘要'),
                 h('th', { style: styles.th }, '操作'))),
               h('tbody', null, resourceDisplayRows.map(item => item && item.__group
-                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
+                ? h(GroupTableRow, { key: 'group:' + item.__group.key, group: item.__group, hideEmpty: true, colSpan: 6, unit: ' 份', collapsed: !!collapsedResourceGroups[item.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedResourceGroups(collapsedOthers(resourceGroups, item.__group.key)) }), onToggle: () => toggleResourceGroup(item.__group.key) })
                 : h('tr', { key: item.id },
                 h('td', { style: { ...styles.td, width: 34 } },
                   h('input', { type: 'checkbox', checked: selectedIds.includes(item.id), onChange: () => toggleSelected(item.id) })),
-                h('td', { style: styles.td, title: oneLineText(item.title) }, clippedText(item.title, 80)),
+                h('td', { style: styles.td, title: oneLineText(item.title) },
+                  h('div', { style: { fontWeight: 600, lineHeight: 1.45, wordBreak: 'break-word', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, clippedText(item.title, 80))),
                 h('td', { style: styles.td },
                   (Array.isArray(item.points) && item.points.length > 0)
                     ? h('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap' } },
-                      item.points.map(point => h('span', { key: point, style: { ...styles.pill, fontSize: 11 } }, point)))
+                      item.points.map(point => h('span', { key: point, style: { ...styles.pill, fontSize: 11, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' } }, point)))
                     : h('span', { style: styles.muted }, '—'),
                   item.chapter ? h('div', { style: { ...styles.muted, marginTop: 4 } }, item.chapter) : null),
-                h('td', { style: { ...styles.td, ...styles.mono } }, item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—')),
-                h('td', { style: styles.td }, String(item.summary || '').slice(0, 60)),
-                h('td', { style: { ...styles.td, width: 240 } },
-                  h('button', { style: { ...styles.buttonPrimary, marginRight: 6, padding: '2px 8px', fontSize: 12 }, onClick: () => practiceFrom(item) }, '去练习'),
-                  h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
-                  h('button', { style: { ...styles.danger, marginLeft: 6, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))),
+                h('td', { style: { ...styles.td, ...styles.mono, fontSize: 11, wordBreak: 'break-all', overflowWrap: 'anywhere' }, title: item.file || item.sourcePath || '' },
+                  clippedText(item.file || (item.sourcePath ? '外部：' + item.sourcePath : '—'), 60)),
+                h('td', { style: styles.td, title: String(item.summary || '') },
+                  h('div', { style: { lineHeight: 1.5, wordBreak: 'break-word', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' } }, String(item.summary || '').slice(0, 120))),
+                h('td', { style: { ...styles.td, verticalAlign: 'top' } },
+                  h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 4 } },
+                    h('button', { style: { ...styles.buttonPrimary, padding: '2px 8px', fontSize: 12 }, onClick: () => practiceFrom(item) }, '去练习'),
+                    h('button', { style: { ...styles.button, padding: '2px 8px', fontSize: 12 }, onClick: () => openSession('resources', item.id) }, '在会话里打开'),
+                    h('button', { style: { ...styles.danger, padding: '2px 8px', fontSize: 12 }, onClick: confirmThen('确定删除这条资料索引？', () => removeRow('resources', item.id)) }, '删除'))))))))),
         h('div', { style: styles.section },
           h(SectionTitle, null, '资料溯源'),
           h('div', { style: styles.legend }, '按知识点或关键词反查：哪些资料讲到它、命中在哪一节 / 哪段摘要，支撑「每个结论可追溯」。'),
@@ -415,7 +427,7 @@
             ? h('div', { style: { ...styles.empty, marginTop: 10 } }, '还没有知识卡。')
             : h('div', { style: { display: 'grid', gap: 10, marginTop: 10 } },
               cardDisplayRows.map(card => card && card.__group
-                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
+                ? h(GroupBar, { key: 'group:' + card.__group.key, group: card.__group, hideEmpty: true, unit: ' 张', collapsed: !!collapsedCardGroups[card.__group.key], extra: h(GroupOtherButton, { onClick: () => setCollapsedCardGroups(collapsedOthers(cardGroups, card.__group.key)) }), onToggle: () => toggleCardGroup(card.__group.key) })
                 : h('div', { key: card.id, style: { border: BORDER, borderRadius: 10, padding: '10px 12px' } },
                 h('div', { style: { fontWeight: 700 }, title: oneLineText(card.title) }, clippedText(card.title, 80)),
                 h('div', { style: styles.muted }, card.subject + ' · ' + card.point),

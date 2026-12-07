@@ -303,7 +303,7 @@
         onClick: () => setTab(key),
       },
         h('span', { className: 'dsh-study-nav__label' }, label),
-        h('span', { className: 'dsh-study-nav__badge', 'aria-hidden': 'true' }, Array.from(String(label))[0] || label))
+        h('span', { className: 'dsh-study-nav__badge', 'aria-hidden': 'true' }, lang === 'zh' ? String(label) : ({ assessments: 'Tests', resources: 'Docs' }[key] || String(label))))
 
       // 详情打开时按需生成 L2 + 缩略图（用浏览器画布编码，宿主只负责落盘）
       const ensureL2 = async (item) => {
@@ -416,7 +416,7 @@
               'aria-expanded': !navCollapsed,
               onClick: toggleNav,
               style: { ...styles.button, padding: '2px 8px', fontSize: 11.5, lineHeight: 1.4, flex: '0 0 auto', whiteSpace: 'nowrap' },
-            }, navCollapsed ? '展开 ›' : '收起 ‹')),
+            }, navCollapsed ? '展开' : '收起 ‹')),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: 2 }, role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('app.name', '学习') + ' 页签' }, navItems)),
           h('div', { className: 'dsh-study-content', style: { flex: '1 1 auto', minWidth: 0 } },
             h('div', { style: styles.sub }, health ? '库根 ' + health.libraryRoot + (health.libraryExists ? '' : '（目录还不存在）') + ' · v' + health.version : ''),
